@@ -1,0 +1,50 @@
+﻿@page "/settings"
+@using Blazored.LocalStorage
+@using NshmCalculator.MudClient.Utilities
+@inject ISyncLocalStorageService LocalStorage
+
+<PageTitle>设置</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudSwitch T="bool" @bind-Value="@_autoRedirect" CheckedChanged="@OnCheckChanged" Color="MudBlazor.Color.Info" UnCheckedColor="MudBlazor.Color.Dark" Label="访问首页时跳转到最近一次访问的计算器" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudAlert Severity="Severity.Info">仅通过点击/输入链接跳转至首页时有效，在页面内部切换到首页不受该开关影响</MudAlert>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private bool _autoRedirect = false;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        InitStatus();
+    }
+
+    private void InitStatus()
+    {
+        if (LocalStorage.ContainKey(ConstText.AutoRedirectName))
+        {
+            _autoRedirect = LocalStorage.GetItem<bool>(ConstText.AutoRedirectName);
+        }
+        else
+        {
+            SaveStatus();
+        }
+    }
+
+    private void SaveStatus()
+    {
+        LocalStorage.SetItem(ConstText.AutoRedirectName, _autoRedirect);
+    }
+
+
+    private void OnCheckChanged(bool status)
+    {
+        _autoRedirect = status; 
+        SaveStatus();
+    }
+
+}
