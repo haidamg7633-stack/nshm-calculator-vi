@@ -72,6 +72,19 @@
     </script>
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script>
+        window.nshmDownloadFile = function (filename, content) {
+            const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+    </script>
     <script>navigator.serviceWorker.register('service-worker.js');</script>
     <script type="module">
         const { BrotliDecode } = await import(new URL('js/decode.min.js', document.baseURI).href);

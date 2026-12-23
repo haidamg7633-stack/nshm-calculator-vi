@@ -1,0 +1,391 @@
+@page "/ki-update"
+@using Size = MudBlazor.Size
+@using Blazored.LocalStorage
+@using NshmCalculator.MudClient.Utilities
+@using NshmCalculator.Shared
+@using NshmCalculator.Shared.Models.CalculatorModel.KI
+@inject ISyncLocalStorageService LocalStorage
+@inject ISnackbar Snackbar
+@inject KiUpdateConfig DefaultKiConfig
+@inject ILocalizationService L
+
+<PageTitle>@L.T("kiUpdate.pageTitle")</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudPaper Class="d-flex align-center justify-center py-6">
+            <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                <MudText Typo="Typo.h4" Align="MudBlazor.Align.Center">@L.T("kiUpdate.header")</MudText>
+                <MudChip Color="MudBlazor.Color.Info" Size="Size.Small">@L.T("kiUpdate.versionBadge")</MudChip>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudPaper Class="@(_denseMode ? "pa-3 mt-2" : "pa-4 mt-3")">
+            <MudTabs Elevation="1" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-4" Centered="true">
+                <MudTabPanel Text="@L.T("kiUpdate.tabInput")">
+                    <MudTable Items="@_pageModel.AttributeList" Breakpoint="Breakpoint.None" Striped="true" Dense="@_denseMode" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
+                            <MudTh>@L.T("kiUpdate.colInput")</MudTh>
+                            <MudTh>@L.T("kiUpdate.colMaxRate")</MudTh>
+                            <MudTh Style="text-align:right">@L.T("kiUpdate.colGain")</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="@L.T("kiUpdate.colAttr")">@L.T(context.LabelKey)</MudTd>
+                            <MudTd DataLabel="@L.T("kiUpdate.colInput")">
+                                <MudTextField T="double?" Value="context.InputValue" ValueChanged="@(v => OnInputValueChanged(context, v))"
+                                              Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
+                                              Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
+                                              AdornmentText="@(context.IsPercentInput ? "%" : "")"
+                                              Placeholder="0" />
+                            </MudTd>
+                            <MudTd DataLabel="@L.T("kiUpdate.colMaxRate")">
+                                @if (context.IsDirectAdd)
+                                {
+                                    <MudText Color="MudBlazor.Color.Default">—</MudText>
+                                }
+                                else
+                                {
+                                    <MudTextField T="double" Value="context.MaxRate" ValueChanged="@(v => OnMaxRateChanged(context, v))"
+                                                  Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
+                                                  Adornment="Adornment.End" AdornmentText="%" />
+                                }
+                            </MudTd>
+                            <MudTd DataLabel="@L.T("kiUpdate.colGain")" Style="text-align:right">
+                                <MudText Color="@(KiUpdateUtility.CalculateItemRate(context) > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)">
+                                    @($"{KiUpdateUtility.CalculateItemRate(context):F2}%")
+                                </MudText>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+
+                    <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="mt-4 flex-wrap">
+                        <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" StartIcon="@Icons.Material.Filled.Calculate" OnClick="RecalculateAndSave">
+                            @L.T("common.calculate")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Default" StartIcon="@Icons.Material.Filled.ClearAll" OnClick="ClearInputs">
+                            @L.T("kiUpdate.clearInputsBtn")
+                        </MudButton>
+                    </MudStack>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L.T("kiUpdate.tabBounds")">
+                    <MudTable Items="@_pageModel.AttributeList" Breakpoint="Breakpoint.None" Striped="true" Dense="@_denseMode" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
+                            <MudTh>@L.T("kiUpdate.colMaxVal")</MudTh>
+                            <MudTh>@L.T("kiUpdate.colMinVal")</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="@L.T("kiUpdate.colAttr")">@L.T(context.LabelKey)</MudTd>
+                            <MudTd DataLabel="@L.T("kiUpdate.colMaxVal")">
+                                @if (context.IsDirectAdd)
+                                {
+                                    <MudText Color="MudBlazor.Color.Default">—</MudText>
+                                }
+                                else
+                                {
+                                    <MudTextField T="double" Value="context.MaxValue" ValueChanged="@(v => OnMaxValueChanged(context, v))"
+                                                  Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
+                                                  Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
+                                                  AdornmentText="@(context.IsPercentInput ? "%" : "")" />
+                                }
+                            </MudTd>
+                            <MudTd DataLabel="@L.T("kiUpdate.colMinVal")">
+                                @if (context.IsDirectAdd)
+                                {
+                                    <MudText Color="MudBlazor.Color.Default">—</MudText>
+                                }
+                                else
+                                {
+                                    <MudTextField T="double" Value="context.MinValue" ValueChanged="@(v => OnMinValueChanged(context, v))"
+                                                  Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
+                                                  Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
+                                                  AdornmentText="@(context.IsPercentInput ? "%" : "")" />
+                                }
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+
+                    <MudStack Row="true" Justify="Justify.Center" Class="mt-4">
+                        <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Warning" StartIcon="@Icons.Material.Filled.RestartAlt" OnClick="ResetDefaults">
+                            @L.T("kiUpdate.resetDefaultsBtn")
+                        </MudButton>
+                    </MudStack>
+                </MudTabPanel>
+            </MudTabs>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudPaper Class="pa-4 mt-2">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="flex-wrap mb-3">
+                <MudText Typo="Typo.h6">@L.T("kiUpdate.resultTitle")</MudText>
+                <MudChip Color="MudBlazor.Color.Success" Size="Size.Large">
+                    @L.T("kiUpdate.totalRateChip", $"{_calcResult.TotalRatePct:F2}%")
+                </MudChip>
+            </MudStack>
+
+            @if (_calcResult.Items.Count > 0)
+            {
+                <MudTable Items="@_calcResult.Items" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Elevation="0">
+                    <HeaderContent>
+                        <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
+                        <MudTh Style="text-align:right">@L.T("kiUpdate.colInput")</MudTh>
+                        <MudTh Style="text-align:right">@L.T("kiUpdate.colGain")</MudTh>
+                        <MudTh Style="text-align:right">@L.T("kiUpdate.colShare")</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@L.T(context.LabelKey)</MudTd>
+                        <MudTd Style="text-align:right">@context.InputValue.ToString("0.##")</MudTd>
+                        <MudTd Style="text-align:right">@($"{context.GainRatePct:F2}%")</MudTd>
+                        <MudTd Style="text-align:right">@($"{context.ShareOfTotalPct:F1}%")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Info" Dense="true">@L.T("kiUpdate.emptyResultHint")</MudAlert>
+            }
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudPaper Class="pa-4 mt-2">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("kiUpdate.recordsTitle")</MudText>
+            <MudGrid Class="mb-3" Spacing="2">
+                <MudItem xs="12" sm="5">
+                    <MudTextField @bind-Value="_newRecordTitle" Label="@L.T("kiUpdate.recordNameLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="12" sm="5">
+                    <MudTextField @bind-Value="_newRecordRemark" Label="@L.T("kiUpdate.recordRemarkLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="12" sm="2" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" FullWidth="true" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveCurrentRecord">
+                        @L.T("kiUpdate.saveRecordBtn")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+
+            @if (_pageModel.Records.Count > 0)
+            {
+                <MudTable Items="@SortedRecords" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Elevation="0">
+                    <HeaderContent>
+                        <MudTh>@L.T("kiUpdate.recordNameLabel")</MudTh>
+                        <MudTh>@L.T("kiUpdate.recordRemarkLabel")</MudTh>
+                        <MudTh Style="text-align:right">@L.T("kiUpdate.colTotalRate")</MudTh>
+                        <MudTh Style="text-align:right">@L.T("kiUpdate.colActions")</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Title</MudTd>
+                        <MudTd>@context.Remark</MudTd>
+                        <MudTd Style="text-align:right">
+                            <MudChip Color="MudBlazor.Color.Info" Size="Size.Small">@($"{context.TotalRate:F2}%")</MudChip>
+                        </MudTd>
+                        <MudTd Style="text-align:right">
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="MudBlazor.Color.Info" OnClick="@(() => LoadRecord(context))">
+                                @L.T("kiUpdate.loadBtn")
+                            </MudButton>
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="MudBlazor.Color.Error" OnClick="@(() => DeleteRecord(context.Id))">
+                                @L.T("kiUpdate.deleteBtn")
+                            </MudButton>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Color="MudBlazor.Color.Default">@L.T("kiUpdate.noRecords")</MudText>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private KiUpdatePageModel _pageModel = new();
+    private KiUpdateCalculationResult _calcResult = new();
+    private bool _denseMode;
+    private string _newRecordTitle = string.Empty;
+    private string _newRecordRemark = string.Empty;
+
+    private IEnumerable<KiUpdateRecord> SortedRecords =>
+        _pageModel.Records.OrderByDescending(r => r.TotalRate).ThenByDescending(r => r.CreatedAt);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _denseMode = LocalStorage.ContainKey(ConstText.DenseModeName) && LocalStorage.GetItem<bool>(ConstText.DenseModeName);
+        LoadState();
+        RecalculateAll();
+        LocalStorage.SetItemAsString(ConstText.LastVisitName, "ki-update");
+    }
+
+    private void LoadState()
+    {
+        try
+        {
+            if (LocalStorage.ContainKey(ConstText.KiUpdateStorageKey))
+            {
+                _pageModel = LocalStorage.GetItem<KiUpdatePageModel>(ConstText.KiUpdateStorageKey) ?? new();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("KiUpdate LocalStorage error: " + ex);
+            _pageModel = new KiUpdatePageModel();
+        }
+
+        if (_pageModel.AttributeList == null || _pageModel.AttributeList.Count == 0)
+        {
+            _pageModel.AttributeList = DefaultKiConfig.AttributeArray.Select(a => a.Clone()).ToList();
+            _pageModel.ConfigVersion = DefaultKiConfig.InternalVersion;
+        }
+        else
+        {
+            // Bổ sung thuộc tính mới nếu config cập nhật
+            var existingKeys = new HashSet<string>(_pageModel.AttributeList.Select(a => a.Key), StringComparer.OrdinalIgnoreCase);
+            foreach (var defAttr in DefaultKiConfig.AttributeArray)
+            {
+                if (!existingKeys.Contains(defAttr.Key))
+                {
+                    _pageModel.AttributeList.Add(defAttr.Clone());
+                }
+            }
+        }
+
+        _pageModel.Records ??= new List<KiUpdateRecord>();
+    }
+
+    private void SaveState()
+    {
+        LocalStorage.SetItem(ConstText.KiUpdateStorageKey, _pageModel);
+    }
+
+    private void RecalculateAll()
+    {
+        _calcResult = KiUpdateUtility.Calculate(_pageModel.AttributeList);
+        foreach (var rec in _pageModel.Records)
+        {
+            KiUpdateUtility.RecalculateRecordTotalRate(rec, _pageModel.AttributeList);
+        }
+    }
+
+    private void OnInputValueChanged(KiUpdateAttribute attr, double? val)
+    {
+        attr.InputValue = val;
+        RecalculateAll();
+        SaveState();
+    }
+
+    private void OnMaxRateChanged(KiUpdateAttribute attr, double val)
+    {
+        attr.MaxRate = val;
+        RecalculateAll();
+        SaveState();
+    }
+
+    private void OnMaxValueChanged(KiUpdateAttribute attr, double val)
+    {
+        attr.MaxValue = val;
+        RecalculateAll();
+        SaveState();
+    }
+
+    private void OnMinValueChanged(KiUpdateAttribute attr, double val)
+    {
+        attr.MinValue = val;
+        SaveState();
+    }
+
+    private void RecalculateAndSave()
+    {
+        RecalculateAll();
+        SaveState();
+        Snackbar.Add(L.T("kiUpdate.calcDone"), Severity.Success);
+    }
+
+    private void ClearInputs()
+    {
+        foreach (var attr in _pageModel.AttributeList)
+        {
+            attr.InputValue = null;
+        }
+        RecalculateAll();
+        SaveState();
+    }
+
+    private void ResetDefaults()
+    {
+        var currentInputs = _pageModel.AttributeList
+            .Where(a => a.InputValue.HasValue)
+            .ToDictionary(a => a.Key, a => a.InputValue!.Value, StringComparer.OrdinalIgnoreCase);
+
+        _pageModel.AttributeList = DefaultKiConfig.AttributeArray.Select(a =>
+        {
+            var copy = a.Clone();
+            if (currentInputs.TryGetValue(copy.Key, out double val))
+            {
+                copy.InputValue = val;
+            }
+            return copy;
+        }).ToList();
+
+        RecalculateAll();
+        SaveState();
+        Snackbar.Add(L.T("kiUpdate.resetDone"), Severity.Info);
+    }
+
+    private void SaveCurrentRecord()
+    {
+        var filled = _pageModel.AttributeList
+            .Where(a => a.InputValue.HasValue && Math.Abs(a.InputValue.Value) > 1e-9)
+            .ToDictionary(a => a.Key, a => a.InputValue!.Value);
+
+        if (filled.Count == 0)
+        {
+            Snackbar.Add(L.T("kiUpdate.emptyInputWarn"), Severity.Warning);
+            return;
+        }
+
+        string title = string.IsNullOrWhiteSpace(_newRecordTitle)
+            ? L.T("kiUpdate.defaultRecordName", _pageModel.Records.Count + 1)
+            : _newRecordTitle.Trim();
+
+        int nextId = _pageModel.Records.Count > 0 ? _pageModel.Records.Max(r => r.Id) + 1 : 1;
+        var record = new KiUpdateRecord
+        {
+            Id = nextId,
+            Title = title,
+            Remark = _newRecordRemark.Trim(),
+            CreatedAt = DateTime.Now,
+            InputValues = filled
+        };
+
+        KiUpdateUtility.RecalculateRecordTotalRate(record, _pageModel.AttributeList);
+        _pageModel.Records.Add(record);
+        _newRecordTitle = string.Empty;
+        _newRecordRemark = string.Empty;
+        SaveState();
+        Snackbar.Add(L.T("kiUpdate.recordSaved", record.Title), Severity.Success);
+    }
+
+    private void LoadRecord(KiUpdateRecord record)
+    {
+        foreach (var attr in _pageModel.AttributeList)
+        {
+            attr.InputValue = record.InputValues.TryGetValue(attr.Key, out double val) ? val : null;
+        }
+        RecalculateAll();
+        SaveState();
+        Snackbar.Add(L.T("kiUpdate.recordLoaded", record.Title), Severity.Info);
+    }
+
+    private void DeleteRecord(int id)
+    {
+        _pageModel.Records.RemoveAll(r => r.Id == id);
+        SaveState();
+        Snackbar.Add(L.T("kiUpdate.recordDeleted"), Severity.Info);
+    }
+}

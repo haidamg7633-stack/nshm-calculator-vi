@@ -1,22 +1,91 @@
 ﻿@page "/settings"
+@using System.Text.Json
 @using Blazored.LocalStorage
+@using Microsoft.AspNetCore.Components.Forms
 @using NshmCalculator.MudClient.Utilities
+@using NshmCalculator.Shared
+@using NshmCalculator.Shared.Models.CalculatorModel.KI
+@using NshmCalculator.Shared.Models.PageModel
 @inject ISyncLocalStorageService LocalStorage
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@inject IJSRuntime JS
 @inject ILocalizationService L
 
 <PageTitle>@L.T("settings.pageTitle")</PageTitle>
 
 <MudGrid>
     <MudItem xs="12">
-        <MudSwitch T="bool" @bind-Value="@_autoRedirect" CheckedChanged="@OnCheckChanged" Color="MudBlazor.Color.Info" UnCheckedColor="MudBlazor.Color.Dark" Label="@L.T("settings.autoRedirectLabel")" />
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("settings.displaySection")</MudText>
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudSwitch T="bool" @bind-Value="@_autoRedirect" CheckedChanged="@OnAutoRedirectChanged" Color="MudBlazor.Color.Info" UnCheckedColor="MudBlazor.Color.Dark" Label="@L.T("settings.autoRedirectLabel")" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Info" Dense="true">@L.T("settings.autoRedirectInfo")</MudAlert>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudSwitch T="bool" @bind-Value="@_denseMode" CheckedChanged="@OnDenseModeChanged" Color="MudBlazor.Color.Info" UnCheckedColor="MudBlazor.Color.Dark" Label="@L.T("settings.denseModeLabel")" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Info" Dense="true">@L.T("settings.denseModeInfo")</MudAlert>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
     </MudItem>
+
     <MudItem xs="12">
-        <MudAlert Severity="Severity.Info">@L.T("settings.autoRedirectInfo")</MudAlert>
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("settings.backupSection")</MudText>
+            <MudStack Row="true" Spacing="3" Class="flex-wrap mb-3">
+                <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" StartIcon="@Icons.Material.Filled.Download" OnClick="ExportBackupJson">
+                    @L.T("settings.exportBtn")
+                </MudButton>
+                <MudFileUpload T="IBrowserFile" Accept=".json,application/json" FilesChanged="ImportBackupJson">
+                    <ButtonTemplate>
+                        <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="MudBlazor.Color.Info" StartIcon="@Icons.Material.Filled.Upload" for="@context.Id">
+                            @L.T("settings.importBtn")
+                        </MudButton>
+                    </ButtonTemplate>
+                </MudFileUpload>
+            </MudStack>
+            <MudAlert Severity="Severity.Info" Dense="true">@L.T("settings.backupInfo")</MudAlert>
+            @if (_importErrors.Count > 0)
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-3">
+                    @foreach (var err in _importErrors)
+                    {
+                        <div>@err</div>
+                    }
+                </MudAlert>
+            }
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("settings.clearSection")</MudText>
+            <MudStack Row="true" Spacing="4" Class="flex-wrap mb-3">
+                <MudCheckBox @bind-Value="_clearPve" Label="@L.T("settings.clearPve")" Color="MudBlazor.Color.Warning" Dense="true" />
+                <MudCheckBox @bind-Value="_clearKiUpdate" Label="@L.T("settings.clearKiUpdate")" Color="MudBlazor.Color.Warning" Dense="true" />
+                <MudCheckBox @bind-Value="_clearPrefs" Label="@L.T("settings.clearPrefs")" Color="MudBlazor.Color.Warning" Dense="true" />
+            </MudStack>
+            <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline" Disabled="@(!_clearPve && !_clearKiUpdate && !_clearPrefs)" OnClick="ClearSelectedStorage">
+                @L.T("settings.clearBtn")
+            </MudButton>
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">@L.T("settings.clearWarning")</MudAlert>
+        </MudPaper>
     </MudItem>
 </MudGrid>
 
 @code {
-    private bool _autoRedirect = false;
+    private bool _autoRedirect;
+    private bool _denseMode;
+    private bool _clearPve = true;
+    private bool _clearKiUpdate = true;
+    private bool _clearPrefs;
+    private List<string> _importErrors = new();
 
     protected override void OnInitialized()
     {
@@ -26,25 +95,138 @@
 
     private void InitStatus()
     {
-        if (LocalStorage.ContainKey(ConstText.AutoRedirectName))
-        {
-            _autoRedirect = LocalStorage.GetItem<bool>(ConstText.AutoRedirectName);
-        }
-        else
-        {
-            SaveStatus();
-        }
+        _autoRedirect = LocalStorage.ContainKey(ConstText.AutoRedirectName) && LocalStorage.GetItem<bool>(ConstText.AutoRedirectName);
+        _denseMode = LocalStorage.ContainKey(ConstText.DenseModeName) && LocalStorage.GetItem<bool>(ConstText.DenseModeName);
     }
 
-    private void SaveStatus()
+    private void OnAutoRedirectChanged(bool status)
     {
+        _autoRedirect = status;
         LocalStorage.SetItem(ConstText.AutoRedirectName, _autoRedirect);
     }
 
-    private void OnCheckChanged(bool status)
+    private void OnDenseModeChanged(bool status)
     {
-        _autoRedirect = status;
-        SaveStatus();
+        _denseMode = status;
+        LocalStorage.SetItem(ConstText.DenseModeName, _denseMode);
     }
 
+    private async Task ExportBackupJson()
+    {
+        _importErrors.Clear();
+        try
+        {
+            AttributePageModel? attrModel = null;
+            if (LocalStorage.ContainKey(ConstText.AttributeStorageKey))
+            {
+                attrModel = LocalStorage.GetItem<AttributePageModel>(ConstText.AttributeStorageKey);
+            }
+
+            KiUpdatePageModel? kiModel = null;
+            if (LocalStorage.ContainKey(ConstText.KiUpdateStorageKey))
+            {
+                kiModel = LocalStorage.GetItem<KiUpdatePageModel>(ConstText.KiUpdateStorageKey);
+            }
+
+            var bundle = new BackupBundle
+            {
+                SchemaVersion = KiUpdateUtility.CurrentBackupSchemaVersion,
+                SeasonTag = "2.1.2",
+                ExportedAt = DateTime.UtcNow.ToString("O"),
+                AutoRedirect = _autoRedirect,
+                DenseMode = _denseMode,
+                AttributePageModel = attrModel,
+                KiUpdatePageModel = kiModel
+            };
+
+            string json = JsonSerializer.Serialize(bundle, AppJsonContext.Default.BackupBundle);
+            string fileName = $"nshm_21_backup_{DateTime.Now:yyyyMMdd_HHmm}.json";
+            await JS.InvokeVoidAsync("nshmDownloadFile", fileName, json);
+            Snackbar.Add(L.T("settings.exportSuccess"), Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Export backup error: " + ex);
+            Snackbar.Add(L.T("settings.exportFail"), Severity.Error);
+        }
+    }
+
+    private async Task ImportBackupJson(IBrowserFile? file)
+    {
+        _importErrors.Clear();
+        if (file == null) return;
+
+        try
+        {
+            if (file.Size > KiUpdateUtility.MaxBackupBytes)
+            {
+                _importErrors.Add(L.T("settings.importTooLarge"));
+                return;
+            }
+
+            using var stream = file.OpenReadStream(KiUpdateUtility.MaxBackupBytes);
+            using var reader = new StreamReader(stream);
+            string content = await reader.ReadToEndAsync();
+
+            var (ok, bundle, errors) = KiUpdateUtility.ValidateAndParseBackupJson(content, AppJsonContext.Default.Options);
+            if (!ok || bundle == null)
+            {
+                _importErrors = errors;
+                Snackbar.Add(L.T("settings.importFail"), Severity.Error);
+                return;
+            }
+
+            if (bundle.AttributePageModel != null)
+            {
+                LocalStorage.SetItem(ConstText.AttributeStorageKey, bundle.AttributePageModel);
+            }
+
+            if (bundle.KiUpdatePageModel != null)
+            {
+                LocalStorage.SetItem(ConstText.KiUpdateStorageKey, bundle.KiUpdatePageModel);
+            }
+
+            _autoRedirect = bundle.AutoRedirect;
+            _denseMode = bundle.DenseMode;
+            LocalStorage.SetItem(ConstText.AutoRedirectName, _autoRedirect);
+            LocalStorage.SetItem(ConstText.DenseModeName, _denseMode);
+
+            Snackbar.Add(L.T("settings.importSuccess"), Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Import backup error: " + ex);
+            _importErrors.Add(L.T("settings.importFail"));
+        }
+    }
+
+    private async Task ClearSelectedStorage()
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            L.T("settings.clearConfirmTitle"),
+            L.T("settings.clearConfirmBody"),
+            yesText: L.T("settings.clearConfirmYes"),
+            cancelText: L.T("common.cancel"));
+
+        if (confirmed != true) return;
+
+        if (_clearPve)
+        {
+            LocalStorage.RemoveItem(ConstText.AttributeStorageKey);
+        }
+        if (_clearKiUpdate)
+        {
+            LocalStorage.RemoveItem(ConstText.KiUpdateStorageKey);
+        }
+        if (_clearPrefs)
+        {
+            LocalStorage.RemoveItem(ConstText.AutoRedirectName);
+            LocalStorage.RemoveItem(ConstText.DenseModeName);
+            LocalStorage.RemoveItem(ConstText.LastVisitName);
+            _autoRedirect = false;
+            _denseMode = false;
+        }
+
+        Snackbar.Add(L.T("settings.clearSuccess"), Severity.Success);
+    }
 }

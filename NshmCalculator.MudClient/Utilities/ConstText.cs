@@ -20,11 +20,19 @@ public static class ConstText
 
     public const string AutoRedirectName = "autoRedirect";
 
+    public const string DenseModeName = "denseMode";
+
+    public const string AttributeStorageKey = "_attributePageModel";
+
+    public const string KiUpdateStorageKey = "_kiUpdatePageModel";
+
     public const string UpdateLogPath = "data/updatelog.json";
 
     public const string TipsJsonPath = "data/tipsContent.json";
 
     public const string GameConfigPath = "data/gameData.json";
+
+    public const string KiUpdateConfigPath = "data/config_KiUpdate.json";
 
     public const string LocalizationPath = "Localization/vi_VN.json";
 }

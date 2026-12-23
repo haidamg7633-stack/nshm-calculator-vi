@@ -1,0 +1,17 @@
+{
+  "Version": "2.1.2",
+  "InternalVersion": 20261223001,
+  "AttributeArray": [
+    { "Key": "attack", "LabelKey": "kiUpdate.attr.attack", "MaxValue": 179, "MinValue": 120, "MaxRate": 1.35, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "breakDefense", "LabelKey": "kiUpdate.attr.breakDefense", "MaxValue": 262, "MinValue": 180, "MaxRate": 1.25, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "hit", "LabelKey": "kiUpdate.attr.hit", "MaxValue": 77, "MinValue": 52, "MaxRate": 1.15, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "crit", "LabelKey": "kiUpdate.attr.crit", "MaxValue": 91, "MinValue": 60, "MaxRate": 1.05, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "elementalAttack", "LabelKey": "kiUpdate.attr.elementalAttack", "MaxValue": 106, "MinValue": 70, "MaxRate": 1.20, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "restraintFlat", "LabelKey": "kiUpdate.attr.restraintFlat", "MaxValue": 133, "MinValue": 90, "MaxRate": 1.00, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "restraintPct", "LabelKey": "kiUpdate.attr.restraintPct", "MaxValue": 1.2, "MinValue": 0.4, "MaxRate": 1.10, "InputValue": null, "IsPercentInput": true, "IsDirectAdd": false },
+    { "Key": "strength", "LabelKey": "kiUpdate.attr.strength", "MaxValue": 29, "MinValue": 18, "MaxRate": 1.20, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "agility", "LabelKey": "kiUpdate.attr.agility", "MaxValue": 29, "MinValue": 18, "MaxRate": 1.05, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "minMaxAttack", "LabelKey": "kiUpdate.attr.minMaxAttack", "MaxValue": 234, "MinValue": 150, "MaxRate": 0.85, "InputValue": null, "IsPercentInput": false, "IsDirectAdd": false },
+    { "Key": "lingYun", "LabelKey": "kiUpdate.attr.lingYun", "MaxValue": 0, "MinValue": 0, "MaxRate": 0, "InputValue": null, "IsPercentInput": true, "IsDirectAdd": true }
+  ]
+}

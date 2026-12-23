@@ -10,6 +10,7 @@ using System.Text.Json;
 using NshmCalculator.MudClient;
 using NshmCalculator.Shared.Localization;
 using NshmCalculator.Shared.Models.BaseModel;
+using NshmCalculator.Shared.Models.CalculatorModel.KI;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -43,6 +44,7 @@ builder.Services.AddBlazoredLocalStorage();
 UpdateLog[] updateLogs = new UpdateLog[] { };
 Dictionary<string, string> tipsDictionary = new Dictionary<string, string>();
 GameData gameData = new GameData();
+KiUpdateConfig kiUpdateConfig = new KiUpdateConfig();
 ILocalizationService localizationService = new LocalizationService();
 
 long timeTicks = DateTime.Now.Ticks;
@@ -83,10 +85,24 @@ if (!string.IsNullOrEmpty(tipsJson))
     }
 }
 
+try
+{
+    var kiUpdateJson = await client.GetStringAsync(ConstText.KiUpdateConfigPath + $"?t={timeTicks}");
+    if (!string.IsNullOrEmpty(kiUpdateJson))
+    {
+        kiUpdateConfig = JsonSerializer.Deserialize(kiUpdateJson, AppJsonContext.Default.KiUpdateConfig) ?? new KiUpdateConfig();
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine("KiUpdate config load fallback: " + ex.Message);
+}
+
 
 builder.Services.AddSingleton(updateLogs);
 builder.Services.AddSingleton(tipsDictionary);
 builder.Services.AddSingleton(gameData);
+builder.Services.AddSingleton(kiUpdateConfig);
 builder.Services.AddSingleton(localizationService);
 /*后面如果动态配置项多了考虑直接做一个大类*/
 

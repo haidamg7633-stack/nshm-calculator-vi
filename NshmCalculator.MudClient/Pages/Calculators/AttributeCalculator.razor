@@ -33,10 +33,10 @@
         </MudPaper>
     </MudItem>
     <MudItem xs="12">
-        <MudPaper Class="pa-4 mt-4">
+        <MudPaper Class="@(_denseMode ? "pa-3 mt-3 dense-form" : "pa-4 mt-4")">
             <EditForm Model="@_attributePageModel" OnValidSubmit="Calculate" OnInvalidSubmit="WarningTips">
                 <ObjectGraphDataAnnotationsValidator />
-                <MudGrid>
+                <MudGrid Spacing="@(_denseMode ? 1 : 3)">
                     <MudItem xs="12">
                         <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.playerBasePanel")</MudText>
                     </MudItem>
@@ -255,8 +255,11 @@
         LocalStorage.SetItem(nameof(_attributePageModel), _attributePageModel);
     }
 
+    private bool _denseMode;
+
     private void GetInfo()
     {
+        _denseMode = LocalStorage.ContainKey(ConstText.DenseModeName) && LocalStorage.GetItem<bool>(ConstText.DenseModeName);
         try
         {
             _attributePageModel = LocalStorage.GetItem<AttributePageModel>(nameof(_attributePageModel)) ?? new();

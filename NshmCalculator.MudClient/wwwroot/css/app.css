@@ -224,3 +224,15 @@ html, body {
         font-size: 0.85rem;
     }
 }
+
+/* Chế độ bố cục thu gọn (Dense Mode) */
+.dense-form .mud-input-control {
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+}
+
+.dense-form .mud-input-slot {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    min-height: 38px !important;
+}
