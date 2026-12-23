@@ -52,7 +52,7 @@
 
         <MudGrid Spacing="@(_denseMode ? 2 : 3)">
             @* ================= LEFT COLUMN: SYSTEMATIC GUIDED INPUTS ================= *@
-            <MudItem xs="12" lg="7">
+            <MudItem xs="12" lg="6">
                 <MudStack Spacing="@(_denseMode ? 2 : 3)">
                     @* STEP 1: TARGET DUMMY 2.1 *@
                     <div class="nshm-card">
@@ -594,12 +594,12 @@
                 </MudStack>
             </MudItem>
 
-            @* ================= RIGHT COLUMN: STICKY TRANSPARENT RESULT DASHBOARD ================= *@
-            <MudItem xs="12" lg="5">
+            @* ================= RIGHT COLUMN: ALWAYS-PINNED RESULT & ANALYTICS DASHBOARD ================= *@
+            <MudItem xs="12" lg="6">
                 <div class="nshm-sticky-col">
                     <MudStack Spacing="@(_denseMode ? 2 : 3)">
                         @* HERO KPI + BEFORE -> AFTER *@
-                        <div class="nshm-card">
+                        <div class="nshm-card nshm-card-compact">
                             <div class="@GetHeroBoxClass()">
                                 <div class="nshm-hero-label">
                                     @(ActiveDeltaCount > 0 ? L.T("attr.heroTitleDelta") : L.T("attr.heroTitleBase"))
@@ -640,340 +640,347 @@
                             </div>
                         </div>
 
-                        @* REAL-COMBAT CAP GAUGES & CRIT BREAKDOWN *@
+                        @* PINNED RESULTS & ANALYTICS TABS *@
                         <div class="nshm-card">
-                            <div class="nshm-card-title mb-3">
-                                <MudIcon Icon="@Icons.Material.Rounded.Speed" Size="Size.Small" Color="MudBlazor.Color.Primary" />
-                                <span>@L.T("attr.gaugesTitle")</span>
-                            </div>
+                            <MudTabs Color="MudBlazor.Color.Primary" Rounded="true" ApplyEffectsToContainer="true" ActivePanelIndexChanged="OnAnalyticsTabChanged">
+                                @* TAB 0: OVERVIEW (CAP GAUGES + CRIT SPLIT + TOP 3 PRIORITY) *@
+                                <MudTabPanel Text="@L.T("attr.rightTabOverview")">
+                                    <div class="pt-4">
+                                        <div class="nshm-card-title mb-3">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Speed" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                            <span>@L.T("attr.gaugesTitle")</span>
+                                        </div>
 
-                            <div class="nshm-gauge-list">
-                                @* Hit Rate *@
-                                <div class="nshm-gauge-item">
-                                    <div class="nshm-gauge-head">
-                                        <span class="nshm-gauge-label">@L.T("attr.gaugeHit")</span>
-                                        <span class="nshm-gauge-value">
-                                            <span>@_attributePageModel.PageCalculateInfo.HitRate.ToString("P2")</span>
-                                            <span class="@(IsHitCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-warning")">
-                                                @(IsHitCapReached ? L.T("attr.capReached") : L.T("attr.capMissing", MissingHitToFull))
-                                            </span>
-                                        </span>
+                                        <div class="nshm-gauge-list">
+                                            @* Hit Rate *@
+                                            <div class="nshm-gauge-item">
+                                                <div class="nshm-gauge-head">
+                                                    <span class="nshm-gauge-label">@L.T("attr.gaugeHit")</span>
+                                                    <span class="nshm-gauge-value">
+                                                        <span>@_attributePageModel.PageCalculateInfo.HitRate.ToString("P2")</span>
+                                                        <span class="@(IsHitCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-warning")">
+                                                            @(IsHitCapReached ? L.T("attr.capReached") : L.T("attr.capMissing", MissingHitToFull))
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <MudProgressLinear Value="@(_attributePageModel.PageCalculateInfo.HitRate * 100.0)"
+                                                                   Color="@(IsHitCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Warning)"
+                                                                   Rounded="true" Size="Size.Medium" />
+                                            </div>
+
+                                            @* Defense Penetration *@
+                                            <div class="nshm-gauge-item">
+                                                <div class="nshm-gauge-head">
+                                                    <span class="nshm-gauge-label">@L.T("attr.gaugeDefPen")</span>
+                                                    <span class="nshm-gauge-value">
+                                                        <span>@_defensePenetration.ToString("P2")</span>
+                                                        <span class="@(IsDefCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                            @(IsDefCapReached ? L.T("attr.capReached") : L.T("attr.capRemainDef", RemainingDefense))
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <MudProgressLinear Value="@(_defensePenetration * 100.0)"
+                                                                   Color="@(IsDefCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Primary)"
+                                                                   Rounded="true" Size="Size.Medium" />
+                                            </div>
+
+                                            @* Elemental Penetration *@
+                                            <div class="nshm-gauge-item">
+                                                <div class="nshm-gauge-head">
+                                                    <span class="nshm-gauge-label">@L.T("attr.gaugeElePen")</span>
+                                                    <span class="nshm-gauge-value">
+                                                        <span>@_elementalPenetration.ToString("P2")</span>
+                                                        <span class="@(IsEleCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                            @(IsEleCapReached ? L.T("attr.capReached") : L.T("attr.capRemainEle", RemainingElementRes))
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <MudProgressLinear Value="@(_elementalPenetration * 100.0)"
+                                                                   Color="@(IsEleCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Info)"
+                                                                   Rounded="true" Size="Size.Medium" />
+                                            </div>
+                                        </div>
+
+                                        <MudDivider Class="my-4" />
+
+                                        <div class="nshm-field-caption mb-2">@L.T("attr.gaugeCritTitle")</div>
+                                        <div class="nshm-crit-split">
+                                            <div class="nshm-mini-metric">
+                                                <div class="nshm-mini-metric-label">
+                                                    <span>@L.T("attr.critOnHitLabel")</span>
+                                                    <MudTooltip Text="@L.T("attr.critOnHitHint")">
+                                                        <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
+                                                    </MudTooltip>
+                                                </div>
+                                                <div class="nshm-mini-metric-val">@_attributePageModel.PageCalculateInfo.CalCriticalRate.ToString("P2")</div>
+                                            </div>
+                                            <div class="nshm-mini-metric">
+                                                <div class="nshm-mini-metric-label">
+                                                    <span>@L.T("attr.critOverallLabel")</span>
+                                                    <MudTooltip Text="@L.T("attr.critOverallHint")">
+                                                        <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
+                                                    </MudTooltip>
+                                                </div>
+                                                <div class="nshm-mini-metric-val">@_overallCritRate.ToString("P2")</div>
+                                            </div>
+                                        </div>
+
+                                        <MudDivider Class="my-4" />
+
+                                        <div class="nshm-card-title">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Leaderboard" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                            <span>@L.T("attr.topPriorityTitle")</span>
+                                        </div>
+                                        <div class="nshm-card-desc mb-3">@L.T("attr.topPriorityDesc")</div>
+
+                                        <div class="nshm-priority-list">
+                                            @for (int idx = 0; idx < _topMarginalStats.Count; idx++)
+                                            {
+                                                var item = _topMarginalStats[idx];
+                                                <div class="nshm-priority-row">
+                                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                                        <span class="@(idx == 0 ? "nshm-rank-badge rank-1" : "nshm-rank-badge")">#@(idx + 1)</span>
+                                                        <MudText Typo="Typo.body2" Style="font-weight:600;">@L.T(item.LabelKey)</MudText>
+                                                    </MudStack>
+                                                    <span class="@(idx == 0 ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                        @($"+{item.GainPermille:F3}‰")
+                                                    </span>
+                                                </div>
+                                            }
+                                        </div>
                                     </div>
-                                    <MudProgressLinear Value="@(_attributePageModel.PageCalculateInfo.HitRate * 100.0)"
-                                                       Color="@(IsHitCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Warning)"
-                                                       Rounded="true" Size="Size.Medium" />
-                                </div>
+                                </MudTabPanel>
 
-                                @* Defense Penetration *@
-                                <div class="nshm-gauge-item">
-                                    <div class="nshm-gauge-head">
-                                        <span class="nshm-gauge-label">@L.T("attr.gaugeDefPen")</span>
-                                        <span class="nshm-gauge-value">
-                                            <span>@_defensePenetration.ToString("P2")</span>
-                                            <span class="@(IsDefCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
-                                                @(IsDefCapReached ? L.T("attr.capReached") : L.T("attr.capRemainDef", RemainingDefense))
-                                            </span>
-                                        </span>
-                                    </div>
-                                    <MudProgressLinear Value="@(_defensePenetration * 100.0)"
-                                                       Color="@(IsDefCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Primary)"
-                                                       Rounded="true" Size="Size.Medium" />
-                                </div>
+                                @* TAB 1: MARGINAL CHART *@
+                                <MudTabPanel Text="@L.T("attr.rightTabChart")">
+                                    <MudGrid Class="pt-4">
+                                        <MudItem xs="12">
+                                            <ApexChart TItem="DataPoint" @ref="_dataChart" Options="_options" Width="@("100%")" Height="340" Title="@GetTitle()">
+                                                @foreach (var (key, value) in _pointDictionary)
+                                                {
+                                                    <ApexPointSeries TItem="DataPoint"
+                                                                     Items="value"
+                                                                     Name="@L.T(key)"
+                                                                     XValue="@(e => e.X)"
+                                                                     YValue="@(e => Convert.ToDecimal(e.Y * 1000))"
+                                                                     SeriesType="SeriesType.Line" />
+                                                }
+                                            </ApexChart>
+                                        </MudItem>
+                                        <MudItem xs="12" Class="d-flex justify-end">
+                                            <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Primary" Size="Size.Small"
+                                                       StartIcon="@Icons.Material.Rounded.ZoomOutMap" OnClick="ReRenderChart">
+                                                @L.T("attr.resetZoom")
+                                            </MudButton>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudTabPanel>
 
-                                @* Elemental Penetration *@
-                                <div class="nshm-gauge-item">
-                                    <div class="nshm-gauge-head">
-                                        <span class="nshm-gauge-label">@L.T("attr.gaugeElePen")</span>
-                                        <span class="nshm-gauge-value">
-                                            <span>@_elementalPenetration.ToString("P2")</span>
-                                            <span class="@(IsEleCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
-                                                @(IsEleCapReached ? L.T("attr.capReached") : L.T("attr.capRemainEle", RemainingElementRes))
-                                            </span>
-                                        </span>
-                                    </div>
-                                    <MudProgressLinear Value="@(_elementalPenetration * 100.0)"
-                                                       Color="@(IsEleCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Info)"
-                                                       Rounded="true" Size="Size.Medium" />
-                                </div>
-                            </div>
+                                @* TAB 2: INTERNAL ARTS RANKING & SWAP *@
+                                <MudTabPanel Text="@L.T("attr.rightTabIa")">
+                                    <MudGrid Class="pt-4" Spacing="3">
+                                        <MudItem xs="12">
+                                            <div class="nshm-input-group">
+                                                <div class="nshm-group-header">
+                                                    <span class="nshm-group-title">@L.T("ia.swapTitle")</span>
+                                                    <span class="@(_swapDeltaPct > 0.0005 ? "nshm-pill nshm-pill-success" : _swapDeltaPct < -0.0005 ? "nshm-pill nshm-pill-danger" : "nshm-pill nshm-pill-neutral")">
+                                                        @L.T("ia.swapResultChip", $"{(_swapDeltaPct >= 0 ? "+" : "")}{_swapDeltaPct * 100.0:F2}%")
+                                                    </span>
+                                                </div>
+                                                <MudGrid Spacing="2" Class="align-center">
+                                                    <MudItem xs="12" sm="4">
+                                                        <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@(v => { _swapFromArtId = v; RecalculateInternalArtSwap(); })"
+                                                                   Label="@L.T("ia.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                            @foreach (var eq in EquippedPersonalArtIds)
+                                                            {
+                                                                var def = InternalArtCatalog.InternalArts.FirstOrDefault(a => a.Id == eq);
+                                                                if (def != null)
+                                                                {
+                                                                    <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
+                                                                }
+                                                            }
+                                                        </MudSelect>
+                                                    </MudItem>
+                                                    <MudItem xs="12" sm="4">
+                                                        <MudSelect T="string" Value="@_swapToArtId" ValueChanged="@(v => { _swapToArtId = v; RecalculateInternalArtSwap(); })"
+                                                                   Label="@L.T("ia.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                            @foreach (var art in PersonalInternalArts)
+                                                            {
+                                                                <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                                            }
+                                                        </MudSelect>
+                                                    </MudItem>
+                                                    <MudItem xs="12" sm="4">
+                                                        <MudSelect T="InternalArtTier" Value="@_swapToTier" ValueChanged="@(t => { _swapToTier = t; RecalculateInternalArtSwap(); })"
+                                                                   Label="@L.T("ia.swapToTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                                                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                                                        </MudSelect>
+                                                    </MudItem>
+                                                </MudGrid>
+                                            </div>
+                                        </MudItem>
 
-                            <MudDivider Class="my-4" />
+                                        <MudItem xs="12">
+                                            <MudTable Items="@_internalArtRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
+                                                <HeaderContent>
+                                                    <MudTh>@L.T("ia.colName")</MudTh>
+                                                    <MudTh>@L.T("ia.colSummary")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("ia.colNormalGain")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("ia.colLingYunGain")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("ia.colStatus")</MudTh>
+                                                </HeaderContent>
+                                                <RowTemplate Context="iaRow">
+                                                    <MudTd>
+                                                        <div><strong>@L.T(iaRow.LabelKey)</strong></div>
+                                                        <div style="font-size:0.72rem;color:var(--nshm-text-muted);">@L.T(iaRow.ElementKey)</div>
+                                                    </MudTd>
+                                                    <MudTd Style="font-size:0.78rem;">@L.T(iaRow.SummaryKey)</MudTd>
+                                                    <MudTd Style="text-align:right">
+                                                        <MudText Color="@(iaRow.NormalGainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;font-size:0.82rem;">
+                                                            @($"+{iaRow.NormalGainPct * 100.0:F2}%")
+                                                        </MudText>
+                                                    </MudTd>
+                                                    <MudTd Style="text-align:right">
+                                                        <MudText Color="@(iaRow.LingYunGainPct > 0 ? MudBlazor.Color.Info : MudBlazor.Color.Default)" Style="font-weight:600;font-size:0.82rem;">
+                                                            @($"+{iaRow.LingYunGainPct * 100.0:F2}%")
+                                                        </MudText>
+                                                    </MudTd>
+                                                    <MudTd Style="text-align:right">
+                                                        @if (iaRow.IsEquipped)
+                                                        {
+                                                            <span class="nshm-pill nshm-pill-success">
+                                                                @(iaRow.EquippedTier == InternalArtTier.LingYun ? L.T("ia.tierLingYun") : L.T("ia.tierNormal"))
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.caption">—</MudText>
+                                                        }
+                                                    </MudTd>
+                                                </RowTemplate>
+                                            </MudTable>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudTabPanel>
 
-                            <div class="nshm-field-caption mb-2">@L.T("attr.gaugeCritTitle")</div>
-                            <div class="nshm-crit-split">
-                                <div class="nshm-mini-metric">
-                                    <div class="nshm-mini-metric-label">
-                                        <span>@L.T("attr.critOnHitLabel")</span>
-                                        <MudTooltip Text="@L.T("attr.critOnHitHint")">
-                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
-                                        </MudTooltip>
-                                    </div>
-                                    <div class="nshm-mini-metric-val">@_attributePageModel.PageCalculateInfo.CalCriticalRate.ToString("P2")</div>
-                                </div>
-                                <div class="nshm-mini-metric">
-                                    <div class="nshm-mini-metric-label">
-                                        <span>@L.T("attr.critOverallLabel")</span>
-                                        <MudTooltip Text="@L.T("attr.critOverallHint")">
-                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
-                                        </MudTooltip>
-                                    </div>
-                                    <div class="nshm-mini-metric-val">@_overallCritRate.ToString("P2")</div>
-                                </div>
-                            </div>
-                        </div>
+                                @* TAB 3: TRAITS (MAJOR COMBAT-ONLY + MINOR COMBAT VS PANEL REFERENCE) *@
+                                <MudTabPanel Text="@L.T("attr.rightTabTraits")">
+                                    <MudGrid Class="pt-4" Spacing="3">
+                                        <MudItem xs="12">
+                                            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                                                @L.T("trait.panelReferenceBanner")
+                                            </MudAlert>
+                                        </MudItem>
 
-                        @* TOP 3 MARGINAL STAT PRIORITY *@
-                        <div class="nshm-card">
-                            <div class="nshm-card-title">
-                                <MudIcon Icon="@Icons.Material.Rounded.Leaderboard" Size="Size.Small" Color="MudBlazor.Color.Primary" />
-                                <span>@L.T("attr.topPriorityTitle")</span>
-                            </div>
-                            <div class="nshm-card-desc mb-3">@L.T("attr.topPriorityDesc")</div>
+                                        <MudItem xs="12">
+                                            <div class="nshm-input-group">
+                                                <div class="nshm-group-header">
+                                                    <span class="nshm-group-title">@L.T("trait.swapTitle")</span>
+                                                    <span class="@(_traitSwapDeltaPct > 0.0005 ? "nshm-pill nshm-pill-success" : _traitSwapDeltaPct < -0.0005 ? "nshm-pill nshm-pill-danger" : "nshm-pill nshm-pill-neutral")">
+                                                        @L.T("trait.swapResultChip", $"{(_traitSwapDeltaPct >= 0 ? "+" : "")}{_traitSwapDeltaPct * 100.0:F2}%")
+                                                    </span>
+                                                </div>
+                                                <MudGrid Spacing="2" Class="align-center">
+                                                    <MudItem xs="12" sm="6">
+                                                        <MudSelect T="string" Value="@_traitSwapFromId" ValueChanged="@(v => { _traitSwapFromId = v; RecalculateTraitSwap(); })"
+                                                                   Label="@L.T("trait.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                            @foreach (var eq in EquippedMinorTraitIds)
+                                                            {
+                                                                var def = TraitCatalog.Traits.FirstOrDefault(t => t.Id == eq);
+                                                                if (def != null)
+                                                                {
+                                                                    <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
+                                                                }
+                                                            }
+                                                        </MudSelect>
+                                                    </MudItem>
+                                                    <MudItem xs="12" sm="6">
+                                                        <MudSelect T="string" Value="@_traitSwapToId" ValueChanged="@(v => { _traitSwapToId = v; RecalculateTraitSwap(); })"
+                                                                   Label="@L.T("trait.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                            @foreach (var minor in MinorTraits)
+                                                            {
+                                                                <MudSelectItem T="string" Value="@minor.Id">@L.T(minor.LabelKey)</MudSelectItem>
+                                                            }
+                                                        </MudSelect>
+                                                    </MudItem>
+                                                </MudGrid>
+                                            </div>
+                                        </MudItem>
 
-                            <div class="nshm-priority-list">
-                                @for (int idx = 0; idx < _topMarginalStats.Count; idx++)
-                                {
-                                    var item = _topMarginalStats[idx];
-                                    <div class="nshm-priority-row">
-                                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                                            <span class="@(idx == 0 ? "nshm-rank-badge rank-1" : "nshm-rank-badge")">#@(idx + 1)</span>
-                                            <MudText Typo="Typo.body2" Style="font-weight:600;">@L.T(item.LabelKey)</MudText>
-                                        </MudStack>
-                                        <span class="@(idx == 0 ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
-                                            @($"+{item.GainPermille:F3}‰")
-                                        </span>
-                                    </div>
-                                }
-                            </div>
+                                        <MudItem xs="12">
+                                            <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.majorTableTitle")</MudText>
+                                            <MudTable Items="@_majorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
+                                                <HeaderContent>
+                                                    <MudTh>@L.T("trait.colName")</MudTh>
+                                                    <MudTh>@L.T("trait.colSummary")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("trait.colMajorGain")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("trait.colStatus")</MudTh>
+                                                </HeaderContent>
+                                                <RowTemplate Context="majorRow">
+                                                    <MudTd>
+                                                        <div><strong>@L.T(majorRow.LabelKey)</strong></div>
+                                                        <div style="font-size:0.72rem;color:var(--nshm-text-muted);">@L.T(majorRow.SourceKey)</div>
+                                                    </MudTd>
+                                                    <MudTd Style="font-size:0.78rem;">@L.T(majorRow.SummaryKey)</MudTd>
+                                                    <MudTd Style="text-align:right">
+                                                        <MudText Color="@(majorRow.GainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;font-size:0.82rem;">
+                                                            @($"+{majorRow.GainPct * 100.0:F2}%")
+                                                        </MudText>
+                                                    </MudTd>
+                                                    <MudTd Style="text-align:right">
+                                                        @if (majorRow.IsEquipped)
+                                                        {
+                                                            <span class="nshm-pill nshm-pill-success">@L.T("trait.statusEquipped")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.caption">—</MudText>
+                                                        }
+                                                    </MudTd>
+                                                </RowTemplate>
+                                            </MudTable>
+                                        </MudItem>
+
+                                        <MudItem xs="12">
+                                            <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.minorTableTitle")</MudText>
+                                            <MudTable Items="@_minorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
+                                                <HeaderContent>
+                                                    <MudTh>@L.T("trait.colName")</MudTh>
+                                                    <MudTh>@L.T("trait.colType")</MudTh>
+                                                    <MudTh>@L.T("trait.colSummary")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("trait.colMinorGain")</MudTh>
+                                                </HeaderContent>
+                                                <RowTemplate Context="minorRow">
+                                                    <MudTd>
+                                                        <div>
+                                                            <strong>@L.T(minorRow.LabelKey)</strong>
+                                                            @if (minorRow.IsEquipped)
+                                                            {
+                                                                <span class="nshm-pill nshm-pill-success ml-1">@L.T("trait.statusEquipped")</span>
+                                                            }
+                                                        </div>
+                                                        <div style="font-size:0.72rem;color:var(--nshm-text-muted);">@L.T(minorRow.SourceKey)</div>
+                                                    </MudTd>
+                                                    <MudTd>
+                                                        <span class="@(minorRow.IsPanelReference ? "nshm-pill nshm-pill-warning" : "nshm-pill nshm-pill-info")">
+                                                            @(minorRow.IsPanelReference ? L.T("trait.typePanelRef") : L.T("trait.typeCombat"))
+                                                        </span>
+                                                    </MudTd>
+                                                    <MudTd Style="font-size:0.78rem;">@L.T(minorRow.SummaryKey)</MudTd>
+                                                    <MudTd Style="text-align:right">
+                                                        <MudText Color="@(minorRow.IsPanelReference ? MudBlazor.Color.Warning : MudBlazor.Color.Success)" Style="font-weight:600;font-size:0.82rem;">
+                                                            @(minorRow.IsPanelReference ? $"≈ {minorRow.GainPct * 100.0:F2}%" : $"+{minorRow.GainPct * 100.0:F2}%")
+                                                        </MudText>
+                                                    </MudTd>
+                                                </RowTemplate>
+                                            </MudTable>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudTabPanel>
+                            </MudTabs>
                         </div>
                     </MudStack>
-                </div>
-            </MudItem>
-
-            @* ================= BOTTOM FULL-WIDTH ANALYTICS TABS ================= *@
-            <MudItem xs="12">
-                <div class="nshm-card">
-                    <div class="nshm-card-title mb-2">
-                        <MudIcon Icon="@Icons.Material.Rounded.Insights" Size="Size.Small" Color="MudBlazor.Color.Primary" />
-                        <span>@L.T("attr.analyticsTitle")</span>
-                    </div>
-
-                    <MudTabs Color="MudBlazor.Color.Primary" Rounded="true" ApplyEffectsToContainer="true" ActivePanelIndexChanged="OnAnalyticsTabChanged">
-                        <MudTabPanel Text="@L.T("attr.tabChart")">
-                            <MudGrid Class="pt-4">
-                                <MudItem xs="12">
-                                    <ApexChart TItem="DataPoint" @ref="_dataChart" Options="_options" Width="@("100%")" Height="360" Title="@GetTitle()">
-                                        @foreach (var (key, value) in _pointDictionary)
-                                        {
-                                            <ApexPointSeries TItem="DataPoint"
-                                                             Items="value"
-                                                             Name="@L.T(key)"
-                                                             XValue="@(e => e.X)"
-                                                             YValue="@(e => Convert.ToDecimal(e.Y * 1000))"
-                                                             SeriesType="SeriesType.Line" />
-                                        }
-                                    </ApexChart>
-                                </MudItem>
-                                <MudItem xs="12" Class="d-flex justify-end">
-                                    <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Primary" Size="Size.Small"
-                                               StartIcon="@Icons.Material.Rounded.ZoomOutMap" OnClick="ReRenderChart">
-                                        @L.T("attr.resetZoom")
-                                    </MudButton>
-                                </MudItem>
-                            </MudGrid>
-                        </MudTabPanel>
-
-                        <MudTabPanel Text="@L.T("ia.tabRanking")">
-                            <MudGrid Class="pt-4" Spacing="3">
-                                <MudItem xs="12">
-                                    <div class="nshm-input-group">
-                                        <div class="nshm-group-header">
-                                            <span class="nshm-group-title">@L.T("ia.swapTitle")</span>
-                                            <span class="@(_swapDeltaPct > 0.0005 ? "nshm-pill nshm-pill-success" : _swapDeltaPct < -0.0005 ? "nshm-pill nshm-pill-danger" : "nshm-pill nshm-pill-neutral")">
-                                                @L.T("ia.swapResultChip", $"{(_swapDeltaPct >= 0 ? "+" : "")}{_swapDeltaPct * 100.0:F2}%")
-                                            </span>
-                                        </div>
-                                        <MudGrid Spacing="2" Class="align-center">
-                                            <MudItem xs="12" sm="4">
-                                                <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@(v => { _swapFromArtId = v; RecalculateInternalArtSwap(); })"
-                                                           Label="@L.T("ia.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                    @foreach (var eq in EquippedPersonalArtIds)
-                                                    {
-                                                        var def = InternalArtCatalog.InternalArts.FirstOrDefault(a => a.Id == eq);
-                                                        if (def != null)
-                                                        {
-                                                            <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
-                                                        }
-                                                    }
-                                                </MudSelect>
-                                            </MudItem>
-                                            <MudItem xs="12" sm="4">
-                                                <MudSelect T="string" Value="@_swapToArtId" ValueChanged="@(v => { _swapToArtId = v; RecalculateInternalArtSwap(); })"
-                                                           Label="@L.T("ia.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                    @foreach (var art in PersonalInternalArts)
-                                                    {
-                                                        <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
-                                                    }
-                                                </MudSelect>
-                                            </MudItem>
-                                            <MudItem xs="12" sm="4">
-                                                <MudSelect T="InternalArtTier" Value="@_swapToTier" ValueChanged="@(t => { _swapToTier = t; RecalculateInternalArtSwap(); })"
-                                                           Label="@L.T("ia.swapToTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
-                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
-                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
-                                                </MudSelect>
-                                            </MudItem>
-                                        </MudGrid>
-                                    </div>
-                                </MudItem>
-
-                                <MudItem xs="12">
-                                    <MudTable Items="@_internalArtRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
-                                        <HeaderContent>
-                                            <MudTh>@L.T("ia.colName")</MudTh>
-                                            <MudTh>@L.T("ia.colElement")</MudTh>
-                                            <MudTh>@L.T("ia.colSummary")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("ia.colNormalGain")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("ia.colLingYunGain")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("ia.colStatus")</MudTh>
-                                        </HeaderContent>
-                                        <RowTemplate Context="iaRow">
-                                            <MudTd><strong>@L.T(iaRow.LabelKey)</strong></MudTd>
-                                            <MudTd>@L.T(iaRow.ElementKey)</MudTd>
-                                            <MudTd>@L.T(iaRow.SummaryKey)</MudTd>
-                                            <MudTd Style="text-align:right">
-                                                <MudText Color="@(iaRow.NormalGainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;">
-                                                    @($"+{iaRow.NormalGainPct * 100.0:F2}%")
-                                                </MudText>
-                                            </MudTd>
-                                            <MudTd Style="text-align:right">
-                                                <MudText Color="@(iaRow.LingYunGainPct > 0 ? MudBlazor.Color.Info : MudBlazor.Color.Default)" Style="font-weight:600;">
-                                                    @($"+{iaRow.LingYunGainPct * 100.0:F2}%")
-                                                </MudText>
-                                            </MudTd>
-                                            <MudTd Style="text-align:right">
-                                                @if (iaRow.IsEquipped)
-                                                {
-                                                    <span class="nshm-pill nshm-pill-success">
-                                                        @(iaRow.EquippedTier == InternalArtTier.LingYun ? L.T("ia.statusEquippedLingYun") : L.T("ia.statusEquippedNormal"))
-                                                    </span>
-                                                }
-                                                else
-                                                {
-                                                    <MudText Typo="Typo.caption">@L.T("ia.statusUnequipped")</MudText>
-                                                }
-                                            </MudTd>
-                                        </RowTemplate>
-                                    </MudTable>
-                                </MudItem>
-                            </MudGrid>
-                        </MudTabPanel>
-
-                        <MudTabPanel Text="@L.T("trait.tabRanking")">
-                            <MudGrid Class="pt-4" Spacing="3">
-                                <MudItem xs="12">
-                                    <div class="nshm-input-group">
-                                        <div class="nshm-group-header">
-                                            <span class="nshm-group-title">@L.T("trait.swapTitle")</span>
-                                            <span class="@(_traitSwapDeltaPct > 0.0005 ? "nshm-pill nshm-pill-success" : _traitSwapDeltaPct < -0.0005 ? "nshm-pill nshm-pill-danger" : "nshm-pill nshm-pill-neutral")">
-                                                @L.T("trait.swapResultChip", $"{(_traitSwapDeltaPct >= 0 ? "+" : "")}{_traitSwapDeltaPct * 100.0:F2}%")
-                                            </span>
-                                        </div>
-                                        <MudGrid Spacing="2" Class="align-center">
-                                            <MudItem xs="12" sm="6">
-                                                <MudSelect T="string" Value="@_traitSwapFromId" ValueChanged="@(v => { _traitSwapFromId = v; RecalculateTraitSwap(); })"
-                                                           Label="@L.T("trait.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                    @foreach (var eq in EquippedMinorTraitIds)
-                                                    {
-                                                        var def = TraitCatalog.Traits.FirstOrDefault(t => t.Id == eq);
-                                                        if (def != null)
-                                                        {
-                                                            <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
-                                                        }
-                                                    }
-                                                </MudSelect>
-                                            </MudItem>
-                                            <MudItem xs="12" sm="6">
-                                                <MudSelect T="string" Value="@_traitSwapToId" ValueChanged="@(v => { _traitSwapToId = v; RecalculateTraitSwap(); })"
-                                                           Label="@L.T("trait.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                    @foreach (var minor in MinorTraits)
-                                                    {
-                                                        <MudSelectItem T="string" Value="@minor.Id">@L.T(minor.LabelKey)</MudSelectItem>
-                                                    }
-                                                </MudSelect>
-                                            </MudItem>
-                                        </MudGrid>
-                                    </div>
-                                </MudItem>
-
-                                <MudItem xs="12">
-                                    <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.majorTableTitle")</MudText>
-                                    <MudTable Items="@_majorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
-                                        <HeaderContent>
-                                            <MudTh>@L.T("trait.colName")</MudTh>
-                                            <MudTh>@L.T("trait.colSource")</MudTh>
-                                            <MudTh>@L.T("trait.colSummary")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("trait.colGain")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("trait.colStatus")</MudTh>
-                                        </HeaderContent>
-                                        <RowTemplate Context="majorRow">
-                                            <MudTd><strong>@L.T(majorRow.LabelKey)</strong></MudTd>
-                                            <MudTd>@L.T(majorRow.SourceKey)</MudTd>
-                                            <MudTd>@L.T(majorRow.SummaryKey)</MudTd>
-                                            <MudTd Style="text-align:right">
-                                                <MudText Color="@(majorRow.GainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;">
-                                                    @($"+{majorRow.GainPct * 100.0:F2}%")
-                                                </MudText>
-                                            </MudTd>
-                                            <MudTd Style="text-align:right">
-                                                @if (majorRow.IsEquipped)
-                                                {
-                                                    <span class="nshm-pill nshm-pill-success">@L.T("trait.statusEquipped")</span>
-                                                }
-                                                else
-                                                {
-                                                    <MudText Typo="Typo.caption">@L.T("trait.statusUnequipped")</MudText>
-                                                }
-                                            </MudTd>
-                                        </RowTemplate>
-                                    </MudTable>
-                                </MudItem>
-
-                                <MudItem xs="12">
-                                    <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.minorTableTitle")</MudText>
-                                    <MudTable Items="@_minorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
-                                        <HeaderContent>
-                                            <MudTh>@L.T("trait.colName")</MudTh>
-                                            <MudTh>@L.T("trait.colSource")</MudTh>
-                                            <MudTh>@L.T("trait.colSummary")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("trait.colGain")</MudTh>
-                                            <MudTh Style="text-align:right">@L.T("trait.colStatus")</MudTh>
-                                        </HeaderContent>
-                                        <RowTemplate Context="minorRow">
-                                            <MudTd><strong>@L.T(minorRow.LabelKey)</strong></MudTd>
-                                            <MudTd>@L.T(minorRow.SourceKey)</MudTd>
-                                            <MudTd>@L.T(minorRow.SummaryKey)</MudTd>
-                                            <MudTd Style="text-align:right">
-                                                <MudText Color="@(minorRow.GainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;">
-                                                    @($"+{minorRow.GainPct * 100.0:F2}%")
-                                                </MudText>
-                                            </MudTd>
-                                            <MudTd Style="text-align:right">
-                                                @if (minorRow.IsEquipped)
-                                                {
-                                                    <span class="nshm-pill nshm-pill-success">@L.T("trait.statusEquipped")</span>
-                                                }
-                                                else
-                                                {
-                                                    <MudText Typo="Typo.caption">@L.T("trait.statusUnequipped")</MudText>
-                                                }
-                                            </MudTd>
-                                        </RowTemplate>
-                                    </MudTable>
-                                </MudItem>
-                            </MudGrid>
-                        </MudTabPanel>
-                    </MudTabs>
                 </div>
             </MudItem>
         </MudGrid>
@@ -1422,7 +1429,7 @@
 
     private async Task OnAnalyticsTabChanged(int tabIndex)
     {
-        if (tabIndex == 0)
+        if (tabIndex == 1)
         {
             await UpdateChartSafeAsync();
         }

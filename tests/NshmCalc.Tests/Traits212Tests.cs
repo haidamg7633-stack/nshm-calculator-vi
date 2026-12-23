@@ -179,16 +179,39 @@ public class Traits212Tests
         double dpsQiDisciple = TraitUtility.EvaluateExpectedDps(baseInfo, dummy, discipleSetup, 0.11, null, ["minor_qixiang"], catalog);
         Assert.True(dpsQiDisciple > dpsQiNonDisciple, "Đệ tử Trạch Trạch Môn phải nhận thêm +1% Khắc Chế Boss từ Kỳ Tưởng Thiên Khai");
 
-        // 6. Không cộng trùng chuyển hóa Ngũ Duy giữa Đại Đặc Chất & Tiểu Đặc Chất cùng phái (Thực Tàn Nguyệt + Cô Hồng Ảnh)
-        var aggMajorOnly = TraitUtility.AggregateTraits(emptySetup, dummy, "major_suimeng", [], catalog);
-        var aggBoth = TraitUtility.AggregateTraits(emptySetup, dummy, "major_suimeng", ["minor_guhongying"], catalog);
-        Assert.Equal(aggMajorOnly.PanelCritFlat, aggBoth.PanelCritFlat, precision: 6);
+        // 6. Nội Tại Lớn CHỈ tính tính năng thực chiến ngoài chỉ số bảng (không cộng/trừ chuyển hóa Ngũ Duy)
+        var aggMajorSuiMeng = TraitUtility.AggregateTraits(emptySetup, dummy, "major_suimeng", [], catalog);
+        Assert.Equal(0.0, aggMajorSuiMeng.PanelCritFlat, precision: 6);
+        Assert.Equal(80.0, aggMajorSuiMeng.CombatIgnoreEleFlat, precision: 6);
+        Assert.Equal(0.10, aggMajorSuiMeng.CombatEleDmgBonusPct, precision: 6);
 
-        // 7. Xếp hạng 6 Nội Tại Lớn + 18 Nội Tại Nhỏ đều dương và hữu hạn
+        // Huyết Thuẫn không có tính năng tăng sát thương ngoài bảng -> GainPct = 0.0
+        // Thực Tàn Nguyệt / Đan Diễm Ngưng Băng / Long Tuyền Minh / Lâm Cơ Chế Biến có tính năng thực chiến -> GainPct > 0
         var (majors, minors) = TraitUtility.EvaluateAllTraitsRanking(baseInfo, dummy, emptySetup, 0.11, cfg.Traits);
         Assert.Equal(6, majors.Count);
         Assert.Equal(18, minors.Count);
-        Assert.All(majors, m => Assert.True(double.IsFinite(m.GainPct) && m.GainPct > 0, $"{m.Id} phải có GainPct > 0"));
+
+        var xueHeMajor = majors.Single(m => m.Id == "major_xuehe");
+        Assert.Equal(0.0, xueHeMajor.GainPct, precision: 6);
+
+        var suiMengMajor = majors.Single(m => m.Id == "major_suimeng");
+        var shenXiangMajor = majors.Single(m => m.Id == "major_shenxiang");
+        var longYinMajor = majors.Single(m => m.Id == "major_longyin");
+        var xuanJiMajor = majors.Single(m => m.Id == "major_xuanji");
+        Assert.True(suiMengMajor.GainPct > 0);
+        Assert.True(shenXiangMajor.GainPct > 0);
+        Assert.True(longYinMajor.GainPct > 0);
+        Assert.True(xuanJiMajor.GainPct > 0);
+
+        // Phân tách rõ Nội Tại Nhỏ Thực chiến (IsPanelReference=false) vs Tham chiếu bảng (IsPanelReference=true)
+        Assert.False(minors.Single(m => m.Id == "minor_zhejing").IsPanelReference);
+        Assert.False(minors.Single(m => m.Id == "minor_jingubotu").IsPanelReference);
+        Assert.False(minors.Single(m => m.Id == "minor_resong").IsPanelReference);
+        Assert.False(minors.Single(m => m.Id == "minor_lieyanqiang").IsPanelReference);
+        Assert.False(minors.Single(m => m.Id == "minor_yixianqian").IsPanelReference);
+        Assert.True(minors.Single(m => m.Id == "minor_daoyi").IsPanelReference);
+        Assert.True(minors.Single(m => m.Id == "minor_qixiang").IsPanelReference);
+        Assert.True(minors.Single(m => m.Id == "minor_thanhlong").IsPanelReference);
         Assert.All(minors, m => Assert.True(double.IsFinite(m.GainPct) && m.GainPct > 0, $"{m.Id} phải có GainPct > 0"));
     }
 }

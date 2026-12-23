@@ -1,6 +1,6 @@
 html, body {
     font-family: 'Be Vietnam Pro', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -220,15 +220,17 @@ code {
     font-weight: 600;
 }
 
+.mud-layout,
+.mud-main-content,
 .nshm-main-content {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip !important;
 }
 
 .nshm-page-container {
-    max-width: 1440px;
+    max-width: 1560px;
     margin: 0 auto;
-    padding: 20px 24px 36px;
+    padding: 18px 22px 36px;
 }
 
 @media (max-width: 600px) {
@@ -469,15 +471,31 @@ code {
     border-width: 1.5px !important;
 }
 
-/* Sticky Result Dashboard */
+/* Sticky Result & Analytics Dashboard (Always Visible on Scroll) */
 .nshm-sticky-col {
     position: sticky;
-    top: 72px;
+    top: 64px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+}
+
+.nshm-sticky-col::-webkit-scrollbar {
+    width: 6px;
+}
+
+.nshm-sticky-col::-webkit-scrollbar-thumb {
+    background: var(--nshm-border-strong);
+    border-radius: 999px;
 }
 
 @media (max-width: 1279px) {
     .nshm-sticky-col {
         position: static;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
     }
 }
 

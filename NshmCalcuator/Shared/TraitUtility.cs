@@ -115,16 +115,22 @@ public static class TraitUtility
                 agg.PanelCritFlat += Math.Max(def.LevelCritSlope * level + def.LevelCritOffset, 0.0);
             }
 
-            // Chuyển hóa Ngũ Duy (chống cộng trùng giữa Nội Tại Lớn và Nội Tại Nhỏ cùng phái)
-            bool canApplyConversion = string.IsNullOrEmpty(def.ConversionGroup) || appliedConversionGroups.Add(def.ConversionGroup);
-            if (canApplyConversion)
+            // Chuyển hóa Ngũ Duy:
+            // - Nội Tại Lớn (Major): KHÔNG cộng/trừ chuyển hóa Ngũ Duy vì chỉ số cuối đã nhập sẵn trên bảng nhân vật;
+            //   Nội Tại Lớn chỉ đánh giá tính năng thực chiến ngoài chỉ số bảng.
+            // - Nội Tại Nhỏ (Minor): chỉ dùng làm giá trị quy đổi tham chiếu để so sánh độ hiệu quả khi đổi nội tại.
+            if (def.Category == TraitCategory.Minor)
             {
-                agg.PanelHitFlat += def.AgilityToHitRatio * agility;
-                agg.PanelCritFlat += def.AgilityToCritRatio * agility;
-                agg.PanelElementalFlat += def.AgilityToElementalRatio * agility;
-                agg.PanelAttackFlat += def.VitalityToAttackRatio * vitality;
-                agg.PanelBreakDefenseFlat += def.VitalityToBreakDefenseRatio * vitality;
-                agg.PanelAttackFlat += def.EnduranceToAttackRatio * endurance;
+                bool canApplyConversion = string.IsNullOrEmpty(def.ConversionGroup) || appliedConversionGroups.Add(def.ConversionGroup);
+                if (canApplyConversion)
+                {
+                    agg.PanelHitFlat += def.AgilityToHitRatio * agility;
+                    agg.PanelCritFlat += def.AgilityToCritRatio * agility;
+                    agg.PanelElementalFlat += def.AgilityToElementalRatio * agility;
+                    agg.PanelAttackFlat += def.VitalityToAttackRatio * vitality;
+                    agg.PanelBreakDefenseFlat += def.VitalityToBreakDefenseRatio * vitality;
+                    agg.PanelAttackFlat += def.EnduranceToAttackRatio * endurance;
+                }
             }
 
             // Chỉ số In-Combat chung
@@ -344,6 +350,7 @@ public static class TraitUtility
                     SourceKey = def.SourceKey,
                     SummaryKey = def.SummaryKey,
                     Category = TraitCategory.Major,
+                    IsPanelReference = false,
                     GainPct = dpsNoMajor > 0 ? (dpsWithMajor - dpsNoMajor) / dpsNoMajor : 0.0,
                     IsEquipped = string.Equals(setup.MajorTraitId, def.Id, StringComparison.OrdinalIgnoreCase)
                 });
@@ -371,6 +378,7 @@ public static class TraitUtility
                     SourceKey = def.SourceKey,
                     SummaryKey = def.SummaryKey,
                     Category = TraitCategory.Minor,
+                    IsPanelReference = def.IsPanel,
                     GainPct = dpsWithout > 0 ? (dpsWith - dpsWithout) / dpsWithout : 0.0,
                     IsEquipped = isEquipped
                 });

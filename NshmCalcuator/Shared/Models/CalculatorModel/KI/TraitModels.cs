@@ -162,6 +162,7 @@ public class TraitRankingRow
     public string SourceKey { get; set; } = string.Empty;
     public string SummaryKey { get; set; } = string.Empty;
     public TraitCategory Category { get; set; }
+    public bool IsPanelReference { get; set; }
     public double GainPct { get; set; }
     public bool IsEquipped { get; set; }
 }
