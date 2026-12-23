@@ -1,4 +1,5 @@
-﻿@page "/attribute"
+﻿@page "/"
+@page "/attribute"
 
 @using Blazored.LocalStorage
 @using NshmCalculator.MudClient.Components
@@ -45,9 +46,6 @@
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseBreakDefense" For="@(() => _attributePageModel.PageCalculateInfo.BaseBreakDefense)" Label="基础破防" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseBreakAirShield" For="@(() => _attributePageModel.PageCalculateInfo.BaseBreakAirShield)" HelperText="填入数字即可" Label="基础破盾" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseElementAttack" For="@(() => _attributePageModel.PageCalculateInfo.BaseElementAttack)" Label="基础元素攻击" HelperText="技能属性对应的的元素攻击的值" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
@@ -92,9 +90,6 @@
                     <MudItem xs="6" sm="4" md="3">
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _attributePageModel.PageEnemyInfo.AntiElementAttack)" Label="敌方元素抗性" Variant="Variant.Outlined" />
                     </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AirShield" For="@(() => _attributePageModel.PageEnemyInfo.AirShield)" Label="敌方气盾" Variant="Variant.Outlined" />
-                    </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true" />
                     </MudItem>
@@ -123,9 +118,6 @@
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseBreakDefense" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseBreakDefense)" Label="新增破防" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseBreakAirShield" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseBreakAirShield)" HelperText="填入数字即可" Label="新增破盾" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseElementAttack" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseElementAttack)" Label="新增元素攻击" Variant="Variant.Outlined" />
@@ -276,12 +268,12 @@
         }
 
         _optionArray = GameConfig.EnemyData.Keys.ToArray();
-        if (string.IsNullOrEmpty(_attributePageModel.LastEnemy))
+        if (_optionArray.Length > 0 && (string.IsNullOrEmpty(_attributePageModel.LastEnemy) || !GameConfig.EnemyData.ContainsKey(_attributePageModel.LastEnemy)))
         {
             _attributePageModel.LastEnemy = _optionArray.First();
         }
 
-        if ( GameConfig.EnemyData.TryGetValue(_attributePageModel.LastEnemy, out var enemy))
+        if (!string.IsNullOrEmpty(_attributePageModel.LastEnemy) && GameConfig.EnemyData.TryGetValue(_attributePageModel.LastEnemy, out var enemy))
         {
             _attributePageModel.PageEnemyInfo = (EnemyInfo)enemy.Clone();
         }
@@ -289,6 +281,11 @@
         {
             _attributePageModel.PageEnemyInfo = new EnemyInfo();
         }
+
+        // PvE 2.1 锁定气盾与破盾为 0，避免旧缓存残留误扣攻击
+        _attributePageModel.PageCalculateInfo.BaseBreakAirShield = 0;
+        _attributePageModel.PageCalculateInfo.IncreaseBreakAirShield = 0;
+        _attributePageModel.PageEnemyInfo.AirShield = 0;
 
 
         _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips));
@@ -479,6 +476,7 @@
         else
         {
             _attributePageModel.PageEnemyInfo = (EnemyInfo)enemy.Clone();
+            _attributePageModel.PageEnemyInfo.AirShield = 0;
         }
     }
 

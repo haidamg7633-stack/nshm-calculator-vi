@@ -56,9 +56,6 @@
                         <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _kiPageModel.PageCalculateInfo.BaseCriticalHits)" Label="基础会心" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseBreakAirShield" For="@(() => _kiPageModel.PageCalculateInfo.BaseBreakAirShield)" Label="基础破盾" Variant="Variant.Outlined"/>
-                    </MudItem>
-                    <MudItem xs="6" sm="4">
                         <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _kiPageModel.PageCalculateInfo.BaseCriticalRate)" Label="基础会伤" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
@@ -84,9 +81,6 @@
                     </MudItem>
                     <MudItem xs="6" sm="4">
                         <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _kiPageModel.PageEnemyInfo.AntiElementAttack)" Label="敌方元素抗性" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AirShield" For="@(() => _kiPageModel.PageEnemyInfo.AirShield)" Label="敌方气盾" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center justify-center">
                         <MudChip Color="Color.Info">满命中(1.3调整)：@_kiPageModel.PageEnemyInfo.FullHit</MudChip>
@@ -270,7 +264,18 @@
 
     private void GetInfo()
     {
-        _kiPageModel = LocalStorage.GetItem<KIPageModel>(nameof(_kiPageModel)) ?? new();
+        try
+        {
+            _kiPageModel = LocalStorage.GetItem<KIPageModel>(nameof(_kiPageModel)) ?? new();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("内功收益计算器出现异常:" + e);
+            _kiPageModel = new();
+        }
+
+        _kiPageModel.PageCalculateInfo.BaseBreakAirShield = 0;
+        _kiPageModel.PageEnemyInfo.AirShield = 0;
     }
 
     private Task Calculate(EditContext context)

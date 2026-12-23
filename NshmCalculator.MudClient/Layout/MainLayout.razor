@@ -85,13 +85,18 @@
         AutoJump();
     }
 
+    private static readonly HashSet<string> AllowedRoutes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "attribute", "damagerate", "ki"
+    };
+
     private void AutoJump()
     {
         var route = LocalStorage.ContainKey(ConstText.LastVisitName) ? LocalStorage.GetItemAsString(ConstText.LastVisitName) : null;
         bool autoRedirect = LocalStorage.ContainKey(ConstText.AutoRedirectName) && LocalStorage.GetItem<bool>(ConstText.AutoRedirectName);
-        if (autoRedirect && !string.IsNullOrEmpty(route))
+        if (autoRedirect && !string.IsNullOrEmpty(route) && AllowedRoutes.Contains(route))
         {
-            NavigationManager.NavigateTo($"/{route}");
+            NavigationManager.NavigateTo(route == "attribute" ? "/" : $"/{route}");
         }
     }
 

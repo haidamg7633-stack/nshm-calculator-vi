@@ -17,7 +17,7 @@ public class AttributePageModel
         BaseCriticalHits = 4200,
         BaseCriticalRate = 165,
         BaseRestrainedRate = 42,
-        BaseBreakAirShield = 800,
+        BaseBreakAirShield = 0,
         BaseIgnoreAntiElement = 1300,
         BaseZtCriticalHitsRate = 5
     };
