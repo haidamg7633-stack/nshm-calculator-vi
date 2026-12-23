@@ -419,7 +419,7 @@
                                         <div class="nshm-ia-slot-row">
                                             <MudSelect T="string" Value="@slot.ArtId" ValueChanged="@(v => OnInternalArtSlotChanged(slotIdx, v))"
                                                        Label="@L.T("ia.slotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                @foreach (var art in PersonalInternalArts)
+                                                @foreach (var art in GetSelectableInternalArtsForSlot(slotIdx))
                                                 {
                                                     <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
                                                 }
@@ -452,6 +452,9 @@
                                                 <MudSelectItem T="int" Value="@tier">@L.T("ia.metalTierOption", tier)</MudSelectItem>
                                             }
                                         </MudSelect>
+                                        <MudText Typo="Typo.caption" Class="d-block mt-1" Style="color:var(--nshm-text-muted);">
+                                            @L.T("ia.metalSyncHint")
+                                        </MudText>
                                     </MudItem>
                                 </MudGrid>
 
@@ -564,6 +567,12 @@
                                         <MudText Typo="Typo.caption" Class="d-block mt-1" Style="color:var(--nshm-text-muted);">
                                             @L.T("trait.classFilterHint")
                                         </MudText>
+                                        @if (string.Equals(_attributePageModel.TraitSetup.PlayerClass, "xuehe", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <div class="mt-2">
+                                                <span class="nshm-pill nshm-pill-info">@L.T("trait.xueheAutoBadge")</span>
+                                            </div>
+                                        }
                                     </MudItem>
 
                                     @for (int i = 0; i < _attributePageModel.TraitSetup.MinorTraitIds.Count; i++)
@@ -573,7 +582,7 @@
                                         <MudItem xs="12" sm="6">
                                             <MudSelect T="string" Value="@selectedId" ValueChanged="@(v => OnMinorTraitChanged(slotIdx, v))"
                                                        Label="@L.T("trait.minorSlotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                @foreach (var minor in MinorTraits)
+                                                @foreach (var minor in GetSelectableMinorTraitsForSlot(slotIdx))
                                                 {
                                                     <MudSelectItem T="string" Value="@minor.Id">@L.T(minor.LabelKey)</MudSelectItem>
                                                 }
@@ -588,6 +597,9 @@
                                                        Color="MudBlazor.Color.Primary" Dense="true" Label="@L.T("trait.wuGouSwitch")" />
                                             <MudSwitch T="bool" Checked="@_attributePageModel.TraitSetup.IsZhaiZhaiMenDisciple" CheckedChanged="OnZhaiZhaiChanged"
                                                        Color="MudBlazor.Color.Primary" Dense="true" Label="@L.T("trait.zhaiZhaiSwitch")" />
+                                            <MudText Typo="Typo.caption" Style="color:var(--nshm-text-muted);">
+                                                @L.T("trait.lockedNotice")
+                                            </MudText>
                                         </MudStack>
                                     </MudItem>
                                 </MudGrid>
@@ -622,6 +634,12 @@
                                         ? L.T("attr.heroDeltaSub", L.T(_attributePageModel.LastEnemy))
                                         : L.T("attr.heroBaseSub"))
                                 </div>
+                                @if (_combatSnapshot.HasActiveCombatBuffs)
+                                {
+                                    <div class="mt-2">
+                                        <span class="nshm-pill nshm-pill-info">@L.T("attr.combatDpsLine", _combatSnapshot.ExpectedDps.ToString("N2"))</span>
+                                    </div>
+                                }
 
                                 <div class="nshm-compare-grid">
                                     <div class="nshm-compare-row nshm-compare-head">
@@ -649,9 +667,15 @@
                                 @* TAB 0: OVERVIEW (CAP GAUGES + CRIT SPLIT + TOP 3 PRIORITY) *@
                                 <MudTabPanel Text="@L.T("attr.rightTabOverview")">
                                     <div class="pt-4">
-                                        <div class="nshm-card-title mb-3">
-                                            <MudIcon Icon="@Icons.Material.Rounded.Speed" Size="Size.Small" Color="MudBlazor.Color.Primary" />
-                                            <span>@L.T("attr.gaugesTitle")</span>
+                                        <div class="nshm-card-header mb-2">
+                                            <div class="nshm-card-title">
+                                                <MudIcon Icon="@Icons.Material.Rounded.Speed" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                                <span>@L.T("attr.gaugesTitle")</span>
+                                            </div>
+                                            @if (_combatSnapshot.HasActiveCombatBuffs)
+                                            {
+                                                <span class="nshm-pill nshm-pill-info">@L.T("attr.unifiedActiveBadge")</span>
+                                            }
                                         </div>
 
                                         <div class="nshm-gauge-list">
@@ -660,53 +684,71 @@
                                                 <div class="nshm-gauge-head">
                                                     <span class="nshm-gauge-label">@L.T("attr.gaugeHit")</span>
                                                     <span class="nshm-gauge-value">
-                                                        <span>@_attributePageModel.PageCalculateInfo.HitRate.ToString("P2")</span>
-                                                        <span class="@(IsHitCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-warning")">
-                                                            @(IsHitCapReached ? L.T("attr.capReached") : L.T("attr.capMissing", MissingHitToFull))
+                                                        <span>@_combatSnapshot.HitRate.ToString("P2")</span>
+                                                        <span class="@(IsCombatHitCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-warning")">
+                                                            @(IsCombatHitCapReached ? L.T("attr.capReached") : L.T("attr.capMissing", CombatMissingHit))
                                                         </span>
                                                     </span>
                                                 </div>
-                                                <MudProgressLinear Value="@(_attributePageModel.PageCalculateInfo.HitRate * 100.0)"
-                                                                   Color="@(IsHitCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Warning)"
+                                                <MudProgressLinear Value="@(_combatSnapshot.HitRate * 100.0)"
+                                                                   Color="@(IsCombatHitCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Warning)"
                                                                    Rounded="true" Size="Size.Medium" />
                                             </div>
 
                                             @* Defense Penetration *@
                                             <div class="nshm-gauge-item">
                                                 <div class="nshm-gauge-head">
-                                                    <span class="nshm-gauge-label">@L.T("attr.gaugeDefPen")</span>
+                                                    <span class="nshm-gauge-label">
+                                                        @L.T("attr.gaugeDefPen")
+                                                        @if (_combatSnapshot.BonusBreakDefenseInCombat >= 1.0)
+                                                        {
+                                                            <span class="nshm-pill nshm-pill-info ml-1">@L.T("attr.combatBonusInline", _combatSnapshot.BonusBreakDefenseInCombat.ToString("0"))</span>
+                                                        }
+                                                    </span>
                                                     <span class="nshm-gauge-value">
-                                                        <span>@_defensePenetration.ToString("P2")</span>
-                                                        <span class="@(IsDefCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
-                                                            @(IsDefCapReached ? L.T("attr.capReached") : L.T("attr.capRemainDef", RemainingDefense))
+                                                        <span>@_combatSnapshot.DefensePenetration.ToString("P2")</span>
+                                                        <span class="@(IsCombatDefCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                            @(IsCombatDefCapReached ? L.T("attr.capReached") : L.T("attr.capRemainDef", CombatRemainingDefense))
                                                         </span>
                                                     </span>
                                                 </div>
-                                                <MudProgressLinear Value="@(_defensePenetration * 100.0)"
-                                                                   Color="@(IsDefCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Primary)"
+                                                <MudProgressLinear Value="@(_combatSnapshot.DefensePenetration * 100.0)"
+                                                                   Color="@(IsCombatDefCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Primary)"
                                                                    Rounded="true" Size="Size.Medium" />
                                             </div>
 
                                             @* Elemental Penetration *@
                                             <div class="nshm-gauge-item">
                                                 <div class="nshm-gauge-head">
-                                                    <span class="nshm-gauge-label">@L.T("attr.gaugeElePen")</span>
+                                                    <span class="nshm-gauge-label">
+                                                        @L.T("attr.gaugeElePen")
+                                                        @if (_combatSnapshot.BonusIgnoreEleInCombat >= 1.0)
+                                                        {
+                                                            <span class="nshm-pill nshm-pill-info ml-1">@L.T("attr.combatBonusInline", _combatSnapshot.BonusIgnoreEleInCombat.ToString("0"))</span>
+                                                        }
+                                                    </span>
                                                     <span class="nshm-gauge-value">
-                                                        <span>@_elementalPenetration.ToString("P2")</span>
-                                                        <span class="@(IsEleCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
-                                                            @(IsEleCapReached ? L.T("attr.capReached") : L.T("attr.capRemainEle", RemainingElementRes))
+                                                        <span>@_combatSnapshot.ElementalPenetration.ToString("P2")</span>
+                                                        <span class="@(IsCombatEleCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                            @(IsCombatEleCapReached ? L.T("attr.capReached") : L.T("attr.capRemainEle", CombatRemainingElementRes))
                                                         </span>
                                                     </span>
                                                 </div>
-                                                <MudProgressLinear Value="@(_elementalPenetration * 100.0)"
-                                                                   Color="@(IsEleCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Info)"
+                                                <MudProgressLinear Value="@(_combatSnapshot.ElementalPenetration * 100.0)"
+                                                                   Color="@(IsCombatEleCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Info)"
                                                                    Rounded="true" Size="Size.Medium" />
                                             </div>
                                         </div>
 
                                         <MudDivider Class="my-4" />
 
-                                        <div class="nshm-field-caption mb-2">@L.T("attr.gaugeCritTitle")</div>
+                                        <div class="nshm-field-caption mb-2">
+                                            @L.T("attr.gaugeCritTitle")
+                                            @if (_combatSnapshot.BonusCritInCombat >= 1.0)
+                                            {
+                                                <span class="nshm-pill nshm-pill-info ml-1">@L.T("attr.combatBonusInline", _combatSnapshot.BonusCritInCombat.ToString("0"))</span>
+                                            }
+                                        </div>
                                         <div class="nshm-crit-split">
                                             <div class="nshm-mini-metric">
                                                 <div class="nshm-mini-metric-label">
@@ -715,7 +757,7 @@
                                                         <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
                                                     </MudTooltip>
                                                 </div>
-                                                <div class="nshm-mini-metric-val">@_attributePageModel.PageCalculateInfo.CalCriticalRate.ToString("P2")</div>
+                                                <div class="nshm-mini-metric-val">@_combatSnapshot.CritRateOnHit.ToString("P2")</div>
                                             </div>
                                             <div class="nshm-mini-metric">
                                                 <div class="nshm-mini-metric-label">
@@ -724,7 +766,7 @@
                                                         <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
                                                     </MudTooltip>
                                                 </div>
-                                                <div class="nshm-mini-metric-val">@_overallCritRate.ToString("P2")</div>
+                                                <div class="nshm-mini-metric-val">@_combatSnapshot.CritRateOverall.ToString("P2")</div>
                                             </div>
                                         </div>
 
@@ -792,7 +834,7 @@
                                                 </div>
                                                 <MudGrid Spacing="2" Class="align-center">
                                                     <MudItem xs="12" sm="4">
-                                                        <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@(v => { _swapFromArtId = v; RecalculateInternalArtSwap(); })"
+                                                        <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@OnSwapFromInternalArtChanged"
                                                                    Label="@L.T("ia.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
                                                             @foreach (var eq in EquippedPersonalArtIds)
                                                             {
@@ -807,7 +849,7 @@
                                                     <MudItem xs="12" sm="4">
                                                         <MudSelect T="string" Value="@_swapToArtId" ValueChanged="@(v => { _swapToArtId = v; RecalculateInternalArtSwap(); })"
                                                                    Label="@L.T("ia.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                            @foreach (var art in PersonalInternalArts)
+                                                            @foreach (var art in GetValidSwapToInternalArts())
                                                             {
                                                                 <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
                                                             }
@@ -821,6 +863,22 @@
                                                         </MudSelect>
                                                     </MudItem>
                                                 </MudGrid>
+
+                                                @{
+                                                    var iaDiffs = BuildSwapDiffBadges(_iaSwapDetail);
+                                                }
+                                                @if (iaDiffs.Count > 0)
+                                                {
+                                                    <div class="mt-3">
+                                                        <div class="nshm-field-caption mb-1">@L.T("trait.swapBreakdownTitle")</div>
+                                                        <MudStack Row="true" Spacing="1" Class="flex-wrap">
+                                                            @foreach (var badge in iaDiffs)
+                                                            {
+                                                                <span class="@(badge.IsPositive ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-danger")">@badge.Text</span>
+                                                            }
+                                                        </MudStack>
+                                                    </div>
+                                                }
                                             </div>
                                         </MudItem>
 
@@ -901,7 +959,7 @@
                                                     <MudItem xs="12" sm="6">
                                                         <MudSelect T="string" Value="@_traitSwapToId" ValueChanged="@(v => { _traitSwapToId = v; RecalculateTraitSwap(); })"
                                                                    Label="@L.T("trait.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                            @foreach (var minor in MinorTraits)
+                                                            @foreach (var minor in GetValidSwapToMinorTraits())
                                                             {
                                                                 <MudSelectItem T="string" Value="@minor.Id">@L.T(minor.LabelKey)</MudSelectItem>
                                                             }
@@ -910,7 +968,7 @@
                                                 </MudGrid>
 
                                                 @{
-                                                    var swapDiffs = BuildTraitSwapDiffBadges();
+                                                    var swapDiffs = BuildSwapDiffBadges(_traitSwapDetail);
                                                 }
                                                 <div class="mt-3">
                                                     @if (swapDiffs.Count > 0)
@@ -1048,6 +1106,7 @@
     private double _defensePenetration;
     private double _elementalPenetration;
     private double _overallCritRate;
+    private UnifiedCombatSnapshot _combatSnapshot = new();
     private List<MarginalStatItem> _topMarginalStats = new();
 
     private List<InternalArtRankingRow> _internalArtRanking = new();
@@ -1055,6 +1114,7 @@
     private string? _swapToArtId;
     private InternalArtTier _swapToTier = InternalArtTier.Normal;
     private double _swapDeltaPct;
+    private TraitSwapDetail _iaSwapDetail = new();
 
     private static readonly (string Id, string LabelKey)[] PlayerClasses =
     [
@@ -1109,6 +1169,77 @@
     private int MissingHitToFull => Math.Max((_attributePageModel.PageEnemyInfo?.FullHit ?? 0) - TotalHit, 0);
     private int RemainingDefense => Math.Max((_attributePageModel.PageEnemyInfo?.Defense ?? 0) - TotalBreakDefense, 0);
     private int RemainingElementRes => Math.Max((_attributePageModel.PageEnemyInfo?.AntiElementAttack ?? 0) - TotalIgnoreElement, 0);
+
+    private int CombatMissingHit => Math.Max((_attributePageModel.PageEnemyInfo?.FullHit ?? 0) - (int)Math.Round(_combatSnapshot.EffectiveHit), 0);
+    private int CombatRemainingDefense => Math.Max((_attributePageModel.PageEnemyInfo?.Defense ?? 0) - (int)Math.Round(_combatSnapshot.EffectiveBreakDefense), 0);
+    private int CombatRemainingElementRes => Math.Max((_attributePageModel.PageEnemyInfo?.AntiElementAttack ?? 0) - (int)Math.Round(_combatSnapshot.EffectiveIgnoreEle), 0);
+
+    private bool IsCombatHitCapReached => _combatSnapshot.HitRate >= 0.999999 || CombatMissingHit == 0;
+    private bool IsCombatDefCapReached => CombatRemainingDefense == 0;
+    private bool IsCombatEleCapReached => CombatRemainingElementRes == 0;
+
+    private IEnumerable<InternalArtDefinition> GetSelectableInternalArtsForSlot(int slotIndex)
+    {
+        var takenOther = _attributePageModel.InternalArtSetup.EquippedSlots
+            .Select((s, idx) => (s.ArtId, idx))
+            .Where(x => x.idx != slotIndex && !string.IsNullOrWhiteSpace(x.ArtId))
+            .Select(x => x.ArtId!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return PersonalInternalArts.Where(a => !takenOther.Contains(a.Id));
+    }
+
+    private IEnumerable<InternalArtDefinition> GetValidSwapToInternalArts()
+    {
+        var equippedOther = EquippedPersonalArtIds
+            .Where(id => string.IsNullOrEmpty(_swapFromArtId) || !string.Equals(id, _swapFromArtId, StringComparison.OrdinalIgnoreCase))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return PersonalInternalArts.Where(a => !equippedOther.Contains(a.Id));
+    }
+
+    private IEnumerable<TraitDefinition> GetSelectableMinorTraitsForSlot(int slotIndex)
+    {
+        var takenOther = _attributePageModel.TraitSetup.MinorTraitIds
+            .Select((id, idx) => (id, idx))
+            .Where(x => x.idx != slotIndex && !string.IsNullOrWhiteSpace(x.id))
+            .Select(x => x.id!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return MinorTraits.Where(t => !takenOther.Contains(t.Id));
+    }
+
+    private IEnumerable<TraitDefinition> GetValidSwapToMinorTraits()
+    {
+        var equippedAll = EquippedMinorTraitIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return MinorTraits.Where(t => !equippedAll.Contains(t.Id));
+    }
+
+    private void SanitizeEquippedSlots()
+    {
+        _attributePageModel.InternalArtSetup.EnsureSixSlots();
+        var seenIa = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var validIaIds = PersonalInternalArts.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var slot in _attributePageModel.InternalArtSetup.EquippedSlots)
+        {
+            if (string.IsNullOrWhiteSpace(slot.ArtId) || !validIaIds.Contains(slot.ArtId) || !seenIa.Add(slot.ArtId))
+            {
+                slot.ArtId = null;
+            }
+        }
+
+        _attributePageModel.TraitSetup.EnsureSixSlots();
+        var seenTr = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var validMinorIds = MinorTraits.Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < _attributePageModel.TraitSetup.MinorTraitIds.Count; i++)
+        {
+            var id = _attributePageModel.TraitSetup.MinorTraitIds[i];
+            if (string.IsNullOrWhiteSpace(id) || !validMinorIds.Contains(id) || !seenTr.Add(id))
+            {
+                _attributePageModel.TraitSetup.MinorTraitIds[i] = null;
+            }
+        }
+    }
 
     private bool IsHitCapReached => _attributePageModel.PageCalculateInfo.HitRate >= 0.999999 || MissingHitToFull == 0;
     private bool IsDefCapReached => RemainingDefense == 0;
@@ -1196,6 +1327,7 @@
         _attributePageModel.InternalArtSetup.EnsureSixSlots();
         _attributePageModel.TraitSetup ??= new TraitSetup();
         _attributePageModel.TraitSetup.EnsureSixSlots();
+        SanitizeEquippedSlots();
     }
 
     private void InitParameters()
@@ -1380,6 +1512,17 @@
         _defensePenetration = CalculatorUtility.CalculateDefensePenetration(totalBreakDefense, enemyInfo.Defense, enemyInfo.DefenseCoe);
         _elementalPenetration = CalculatorUtility.CalculateElementalPenetration(totalIgnoreAntiElement, enemyInfo.AntiElementAttack, enemyInfo.AntiElementCoe);
         _overallCritRate = CalculatorUtility.CalculateOverallCriticalRate(totalHit, totalCriticalHits, totalZtCritRate, enemyInfo);
+
+        var iaCatalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var traitCatalog = TraitCatalog.Traits.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        _combatSnapshot = UnifiedCombatEngine.EvaluateCurrent(
+            calculateInfo,
+            enemyInfo,
+            _attributePageModel.InternalArtSetup,
+            _attributePageModel.TraitSetup,
+            iaCatalog,
+            traitCatalog,
+            includeDeltaInputs: true);
     }
 
     private void BuildMarginalSeries()
@@ -1387,53 +1530,57 @@
         var calculateInfo = _attributePageModel.PageCalculateInfo;
         var enemyInfo = _attributePageModel.PageEnemyInfo;
 
-        int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
-        int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
-        int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
-        int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
-        int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
-        int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
-        int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
-        double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
+        int effAttack = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveAttack, 0.0));
+        int effRestraint = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveRestraint, 0.0));
+        int effElementAttack = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveElemental, 0.0));
+        int effBreakDefense = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveBreakDefense, 0.0));
+        int effIgnoreAntiElement = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveIgnoreEle, 0.0));
+        int effHit = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveHit, 0.0));
+        int effCriticalHits = (int)Math.Round(Math.Max(_combatSnapshot.EffectiveCrit, 0.0));
+        double effCritSubRate = _combatSnapshot.EffectiveCritDmgPct;
         double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
 
-        double oldAttack = calculateInfo.BaseDamageFunValue;
-        double oldElement = calculateInfo.BaseDamageFunValue;
-        double oldBreakDefense = calculateInfo.BaseDamageFunValue;
-        double oldHit = calculateInfo.CriticalDamageFunValue;
-        double oldCritical = calculateInfo.CriticalDamageFunValue;
-        double oldRestraint = calculateInfo.BaseDamageFunValue;
-        double oldIgnoreElement = calculateInfo.BaseDamageFunValue;
+        double baseBaseDmg = CalculatorUtility.CalculateBaseDamage(effAttack, effRestraint, effElementAttack, effBreakDefense, Rate1, Rate2, 0, effIgnoreAntiElement, enemyInfo);
+        double baseNonCrit = CalculatorUtility.CalculateNonCriticalDamage(baseBaseDmg, _combatSnapshot.EffectiveRestraintPct);
+        double baseCritDmg = CalculatorUtility.CalculateCriticalDamage(baseNonCrit, effHit, effCritSubRate, effCriticalHits, totalZtCritRate, enemyInfo, out _);
+
+        double oldAttack = baseBaseDmg;
+        double oldElement = baseBaseDmg;
+        double oldBreakDefense = baseBaseDmg;
+        double oldHit = baseCritDmg;
+        double oldCritical = baseCritDmg;
+        double oldRestraint = baseBaseDmg;
+        double oldIgnoreElement = baseBaseDmg;
 
         for (int i = 1; i <= 20; i++)
         {
             int delta = i * BaseIncreaseNum;
 
-            var calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack + delta, totalRestraint, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            var calculateDamage = CalculatorUtility.CalculateBaseDamage(effAttack + delta, effRestraint, effElementAttack, effBreakDefense, Rate1, Rate2, 0, effIgnoreAntiElement, enemyInfo);
             _pointDictionary[LabelArray[0]][i - 1].Y = oldAttack <= 0 ? 0 : (calculateDamage - oldAttack) / oldAttack;
             oldAttack = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack + delta, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(effAttack, effRestraint, effElementAttack + delta, effBreakDefense, Rate1, Rate2, 0, effIgnoreAntiElement, enemyInfo);
             _pointDictionary[LabelArray[1]][i - 1].Y = oldElement <= 0 ? 0 : (calculateDamage - oldElement) / oldElement;
             oldElement = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense + delta, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(effAttack, effRestraint, effElementAttack, effBreakDefense + delta, Rate1, Rate2, 0, effIgnoreAntiElement, enemyInfo);
             _pointDictionary[LabelArray[2]][i - 1].Y = oldBreakDefense <= 0 ? 0 : (calculateDamage - oldBreakDefense) / oldBreakDefense;
             oldBreakDefense = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit + delta, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out _);
+            calculateDamage = CalculatorUtility.CalculateCriticalDamage(baseNonCrit, effHit + delta, effCritSubRate, effCriticalHits, totalZtCritRate, enemyInfo, out _);
             _pointDictionary[LabelArray[3]][i - 1].Y = oldHit <= 0 ? 0 : (calculateDamage - oldHit) / oldHit;
             oldHit = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits + delta, totalZtCritRate, enemyInfo, out _);
+            calculateDamage = CalculatorUtility.CalculateCriticalDamage(baseNonCrit, effHit, effCritSubRate, effCriticalHits + delta, totalZtCritRate, enemyInfo, out _);
             _pointDictionary[LabelArray[4]][i - 1].Y = oldCritical <= 0 ? 0 : (calculateDamage - oldCritical) / oldCritical;
             oldCritical = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint + delta, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(effAttack, effRestraint + delta, effElementAttack, effBreakDefense, Rate1, Rate2, 0, effIgnoreAntiElement, enemyInfo);
             _pointDictionary[LabelArray[5]][i - 1].Y = oldRestraint <= 0 ? 0 : (calculateDamage - oldRestraint) / oldRestraint;
             oldRestraint = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement + delta, enemyInfo);
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(effAttack, effRestraint, effElementAttack, effBreakDefense, Rate1, Rate2, 0, effIgnoreAntiElement + delta, enemyInfo);
             _pointDictionary[LabelArray[6]][i - 1].Y = oldIgnoreElement <= 0 ? 0 : (calculateDamage - oldIgnoreElement) / oldIgnoreElement;
             oldIgnoreElement = calculateDamage;
         }
@@ -1481,7 +1628,29 @@
 
     #region Internal Arts Handlers
 
-    private void OnInternalArtSlotChanged(int index, string? artId)
+    private async Task RefreshAllUnifiedAsync()
+    {
+        SanitizeEquippedSlots();
+        ComputeCoreMetrics();
+        BuildMarginalSeries();
+        RecalculateInternalArts();
+        RecalculateTraits();
+        SaveInfo();
+        await UpdateChartSafeAsync();
+    }
+
+    private void OnSwapFromInternalArtChanged(string? artId)
+    {
+        _swapFromArtId = artId;
+        var validTo = GetValidSwapToInternalArts().Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(_swapToArtId) && !validTo.Contains(_swapToArtId))
+        {
+            _swapToArtId = null;
+        }
+        RecalculateInternalArtSwap();
+    }
+
+    private async Task OnInternalArtSlotChanged(int index, string? artId)
     {
         _attributePageModel.InternalArtSetup.EnsureSixSlots();
         _attributePageModel.InternalArtSetup.EquippedSlots[index].ArtId = artId;
@@ -1489,47 +1658,45 @@
         {
             _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier = InternalArtTier.Normal;
         }
-        RecalculateInternalArts();
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnInternalArtTierChanged(int index, InternalArtTier tier)
+    private async Task OnInternalArtTierChanged(int index, InternalArtTier tier)
     {
         _attributePageModel.InternalArtSetup.EnsureSixSlots();
         _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier = tier;
-        RecalculateInternalArts();
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnTeamLingXiChanged(InternalArtTier tier)
+    private async Task OnTeamLingXiChanged(InternalArtTier tier)
     {
         _attributePageModel.InternalArtSetup.TeamLingXiTier = tier;
-        RecalculateInternalArts();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnMetalTierChanged(int tier)
+    private async Task OnMetalTierChanged(int tier)
     {
+        int oldTier = _attributePageModel.InternalArtSetup.MetalZhouTianTier;
         _attributePageModel.InternalArtSetup.MetalZhouTianTier = tier;
-        RecalculateInternalArts();
-        SaveInfo();
+        double deltaCritPct = InternalArtUtility.GetMetalZhouTianCritRatePct(tier) - InternalArtUtility.GetMetalZhouTianCritRatePct(oldTier);
+        if (Math.Abs(deltaCritPct) > 1e-9)
+        {
+            _attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate =
+                Math.Clamp(Math.Round(_attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate + deltaCritPct, 2), 0.0, 100.0);
+        }
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnBasePanelAttackPctChanged(double val)
+    private async Task OnBasePanelAttackPctChanged(double val)
     {
         _attributePageModel.InternalArtSetup.BasePanelAttackPct = Math.Clamp(val, -0.5, 2.0);
-        RecalculateInternalArts();
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnSkillTagShareChanged(double val)
+    private async Task OnSkillTagShareChanged(double val)
     {
         _attributePageModel.InternalArtSetup.SkillTagShare = Math.Clamp(val, 0.0, 1.0);
-        RecalculateInternalArts();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
     private void RecalculateInternalArts()
@@ -1538,14 +1705,29 @@
         {
             _internalArtRanking = new List<InternalArtRankingRow>();
             _swapDeltaPct = 0.0;
+            _iaSwapDetail = new TraitSwapDetail();
             return;
         }
 
-        _internalArtRanking = InternalArtUtility.EvaluateAllInternalArtsRanking(
+        _internalArtRanking = UnifiedCombatEngine.EvaluateInternalArtsRanking(
             _attributePageModel.PageCalculateInfo,
             _attributePageModel.PageEnemyInfo,
             _attributePageModel.InternalArtSetup,
-            InternalArtCatalog.InternalArts);
+            _attributePageModel.TraitSetup,
+            InternalArtCatalog.InternalArts,
+            TraitCatalog.Traits,
+            includeDeltaInputs: true);
+
+        var equippedSet = EquippedPersonalArtIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(_swapFromArtId) && !equippedSet.Contains(_swapFromArtId))
+        {
+            _swapFromArtId = null;
+        }
+        var validTo = GetValidSwapToInternalArts().Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(_swapToArtId) && !validTo.Contains(_swapToArtId))
+        {
+            _swapToArtId = null;
+        }
         RecalculateInternalArtSwap();
     }
 
@@ -1554,10 +1736,12 @@
         if (InternalArtCatalog.InternalArts.Length == 0 || _attributePageModel.PageEnemyInfo == null)
         {
             _swapDeltaPct = 0.0;
+            _iaSwapDetail = new TraitSwapDetail();
             return;
         }
 
-        var catalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var iaCatalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var traitCatalog = TraitCatalog.Traits.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
         var candidate = _attributePageModel.InternalArtSetup.EquippedSlots
             .Where(s => string.IsNullOrEmpty(_swapFromArtId) || !string.Equals(s.ArtId, _swapFromArtId, StringComparison.OrdinalIgnoreCase))
             .Select(s => s.Clone())
@@ -1569,102 +1753,78 @@
             candidate.Add(new InternalArtSlotSelection { ArtId = _swapToArtId, Tier = _swapToTier });
         }
 
-        _swapDeltaPct = InternalArtUtility.CompareSlotSets(
+        _iaSwapDetail = UnifiedCombatEngine.CompareInternalArtSwap(
             _attributePageModel.PageCalculateInfo,
             _attributePageModel.PageEnemyInfo,
             _attributePageModel.InternalArtSetup,
+            _attributePageModel.TraitSetup,
             candidate,
             _attributePageModel.InternalArtSetup.TeamLingXiTier,
-            catalog);
+            iaCatalog,
+            traitCatalog,
+            includeDeltaInputs: true);
+        _swapDeltaPct = _iaSwapDetail.DeltaPct;
     }
 
     #endregion
 
     #region Traits Handlers
 
-    private void OnPlayerClassChanged(string cls)
+    private async Task OnPlayerClassChanged(string cls)
     {
         _attributePageModel.TraitSetup.PlayerClass = cls;
-        // Tự động loại bỏ nội tại độc quyền của môn phái cũ khỏi 6 ô
-        var allowed = TraitUtility.GetAvailableMinorTraits(TraitCatalog.Traits, cls)
-            .Select(t => t.Id)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _attributePageModel.TraitSetup.EnsureSixSlots();
-        for (int i = 0; i < _attributePageModel.TraitSetup.MinorTraitIds.Count; i++)
-        {
-            var id = _attributePageModel.TraitSetup.MinorTraitIds[i];
-            if (!string.IsNullOrEmpty(id) && !allowed.Contains(id))
-            {
-                _attributePageModel.TraitSetup.MinorTraitIds[i] = null;
-            }
-        }
-        if (!string.IsNullOrEmpty(_traitSwapFromId) && !allowed.Contains(_traitSwapFromId)) _traitSwapFromId = null;
-        if (!string.IsNullOrEmpty(_traitSwapToId) && !allowed.Contains(_traitSwapToId)) _traitSwapToId = null;
-        RecalculateTraits();
-        SaveInfo();
+        _traitSwapFromId = null;
+        _traitSwapToId = null;
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnMajorTraitChanged(string? traitId)
+    private async Task OnMajorTraitChanged(string? traitId)
     {
         _attributePageModel.TraitSetup.MajorTraitId = traitId;
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnMinorTraitChanged(int index, string? traitId)
+    private async Task OnMinorTraitChanged(int index, string? traitId)
     {
         _attributePageModel.TraitSetup.EnsureSixSlots();
         _attributePageModel.TraitSetup.MinorTraitIds[index] = traitId;
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnTraitLevelChanged(int val)
+    private async Task OnTraitLevelChanged(int val)
     {
         _attributePageModel.TraitSetup.TraitLevel = Math.Clamp(val, 1, 60);
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnAgilityChanged(int val)
+    private async Task OnAgilityChanged(int val)
     {
         _attributePageModel.TraitSetup.Agility = Math.Clamp(val, 0, 5000);
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnVitalityChanged(int val)
+    private async Task OnVitalityChanged(int val)
     {
         _attributePageModel.TraitSetup.Vitality = Math.Clamp(val, 0, 5000);
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnEnduranceChanged(int val)
+    private async Task OnEnduranceChanged(int val)
     {
         _attributePageModel.TraitSetup.Endurance = Math.Clamp(val, 0, 5000);
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnWuGouChanged(bool val)
+    private async Task OnWuGouChanged(bool val)
     {
         _attributePageModel.TraitSetup.HasWuGouUpgrade = val;
-        RecalculateTraits();
-        SaveInfo();
+        await RefreshAllUnifiedAsync();
     }
 
-    private void OnZhaiZhaiChanged(bool val)
+    private async Task OnZhaiZhaiChanged(bool val)
     {
         _attributePageModel.TraitSetup.IsZhaiZhaiMenDisciple = val;
-        RecalculateTraits();
-        SaveInfo();
-    }
-
-    private double GetEffectiveTraitBasePanelAttackPct()
-    {
-        var iaCatalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
-        return TraitUtility.GetEffectiveBasePanelAttackPct(_attributePageModel.InternalArtSetup, iaCatalog);
+        await RefreshAllUnifiedAsync();
     }
 
     private void RecalculateTraits()
@@ -1678,16 +1838,28 @@
             return;
         }
 
-        double effPanelAtkPct = GetEffectiveTraitBasePanelAttackPct();
-        var (majors, minors) = TraitUtility.EvaluateAllTraitsRanking(
+        var (majors, minors) = UnifiedCombatEngine.EvaluateTraitsRanking(
             _attributePageModel.PageCalculateInfo,
             _attributePageModel.PageEnemyInfo,
+            _attributePageModel.InternalArtSetup,
             _attributePageModel.TraitSetup,
-            effPanelAtkPct,
-            TraitCatalog.Traits);
+            InternalArtCatalog.InternalArts,
+            TraitCatalog.Traits,
+            includeDeltaInputs: true);
 
         _majorTraitRanking = majors;
         _minorTraitRanking = minors;
+
+        var equippedSet = EquippedMinorTraitIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(_traitSwapFromId) && !equippedSet.Contains(_traitSwapFromId))
+        {
+            _traitSwapFromId = null;
+        }
+        var validTo = GetValidSwapToMinorTraits().Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(_traitSwapToId) && !validTo.Contains(_traitSwapToId))
+        {
+            _traitSwapToId = null;
+        }
         RecalculateTraitSwap();
     }
 
@@ -1700,7 +1872,8 @@
             return;
         }
 
-        var catalog = TraitCatalog.Traits.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var iaCatalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var traitCatalog = TraitCatalog.Traits.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
         var candidateMinors = _attributePageModel.TraitSetup.MinorTraitIds
             .Where(id => string.IsNullOrEmpty(_traitSwapFromId) || !string.Equals(id, _traitSwapFromId, StringComparison.OrdinalIgnoreCase))
             .ToList();
@@ -1711,21 +1884,22 @@
             candidateMinors.Add(_traitSwapToId);
         }
 
-        _traitSwapDetail = TraitUtility.CompareTraitSetsDetailed(
+        _traitSwapDetail = UnifiedCombatEngine.CompareTraitSwap(
             _attributePageModel.PageCalculateInfo,
             _attributePageModel.PageEnemyInfo,
+            _attributePageModel.InternalArtSetup,
             _attributePageModel.TraitSetup,
-            GetEffectiveTraitBasePanelAttackPct(),
             _attributePageModel.TraitSetup.MajorTraitId,
             candidateMinors,
-            catalog);
+            iaCatalog,
+            traitCatalog,
+            includeDeltaInputs: true);
         _traitSwapDeltaPct = _traitSwapDetail.DeltaPct;
     }
 
-    private List<(string Text, bool IsPositive)> BuildTraitSwapDiffBadges()
+    private List<(string Text, bool IsPositive)> BuildSwapDiffBadges(TraitSwapDetail d)
     {
         var list = new List<(string, bool)>();
-        var d = _traitSwapDetail;
         void AddFlat(double val, string labelKey)
         {
             if (Math.Abs(val) >= 0.5)

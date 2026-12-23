@@ -147,13 +147,14 @@
       "LabelKey": "ia.name.hanjinque",
       "ElementKey": "ia.elem.fireMetal",
       "SummaryKey": "ia.sum.hanjinque",
-      "ImpactType": 2,
+      "ImpactType": 0,
       "IsTeamBuff": false,
       "Normal": {
         "RestraintPct": 0.02,
         "CritToRestraintStep": 200,
         "CritToRestraintPerStep": 40,
         "CritToRestraintCap": 600,
+        "IsPanelRestraint": true,
         "DefaultUptime": 1.0
       },
       "LingYun": {
@@ -161,6 +162,7 @@
         "CritToRestraintStep": 100,
         "CritToRestraintPerStep": 25,
         "CritToRestraintCap": 750,
+        "IsPanelRestraint": true,
         "DefaultUptime": 1.0
       }
     },

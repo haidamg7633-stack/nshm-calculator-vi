@@ -188,21 +188,24 @@ public class Traits212Tests
         // Huyết Thuẫn không có tính năng tăng sát thương ngoài bảng -> GainPct = 0.0
         var (majors, minors) = TraitUtility.EvaluateAllTraitsRanking(baseInfo, dummy, emptySetup, 0.11, cfg.Traits);
         Assert.Equal(6, majors.Count);
-        // Toái Mộng chỉ thấy 12 nội tại chung + 1 nội tại độc quyền bản phái (Cô Hồng Ảnh) = 13
-        Assert.Equal(13, minors.Count);
+        // Toái Mộng thấy 11 nội tại chung chưa khóa + 1 nội tại độc quyền bản phái (Cô Hồng Ảnh) = 12 (Rẽ Sóng tạm khóa)
+        Assert.Equal(12, minors.Count);
         Assert.Contains(minors, m => m.Id == "minor_guhongying");
+        Assert.DoesNotContain(minors, m => m.Id == "minor_resong");
         Assert.DoesNotContain(minors, m => m.Id == "minor_jiangu");
         Assert.DoesNotContain(minors, m => m.Id == "minor_miaoyin");
         Assert.DoesNotContain(minors, m => m.Id == "minor_cangqiao");
         Assert.DoesNotContain(minors, m => m.Id == "minor_jianguling");
         Assert.DoesNotContain(minors, m => m.Id == "minor_xuepo");
 
-        // Kiểm tra lọc môn phái cho Huyết Hà: chỉ thấy Kiên Cốt Linh Căn, không thấy Cô Hồng Ảnh
+        // Kiểm tra lọc môn phái cho Huyết Hà: thấy Kiên Cốt Linh Căn, không thấy Cô Hồng Ảnh & Rẽ Sóng;
+        // Liệt Diễm Thương là mặc định nên không xuất hiện trong dropdown 6 ô tùy chọn
         var xueHeSetup = new TraitSetup { PlayerClass = "xuehe", MajorTraitId = "major_xuehe", MinorTraitIds = [null, null, null, null, null, null] };
         var (_, xueHeMinors) = TraitUtility.EvaluateAllTraitsRanking(baseInfo, dummy, xueHeSetup, 0.11, cfg.Traits);
-        Assert.Equal(13, xueHeMinors.Count);
+        Assert.Equal(12, xueHeMinors.Count);
         Assert.Contains(xueHeMinors, m => m.Id == "minor_jiangu");
         Assert.DoesNotContain(xueHeMinors, m => m.Id == "minor_guhongying");
+        Assert.DoesNotContain(TraitUtility.GetAvailableMinorTraits(cfg.Traits, "xuehe"), t => t.Id == "minor_lieyanqiang");
 
         var xueHeMajor = majors.Single(m => m.Id == "major_xuehe");
         Assert.Equal(0.0, xueHeMajor.GainPct, precision: 6);
@@ -219,7 +222,6 @@ public class Traits212Tests
         // Phân tách rõ Nội Tại Nhỏ Thực chiến (IsPanelReference=false) vs Tham chiếu bảng (IsPanelReference=true)
         Assert.False(minors.Single(m => m.Id == "minor_zhejing").IsPanelReference);
         Assert.False(minors.Single(m => m.Id == "minor_jingubotu").IsPanelReference);
-        Assert.False(minors.Single(m => m.Id == "minor_resong").IsPanelReference);
         Assert.False(minors.Single(m => m.Id == "minor_lieyanqiang").IsPanelReference);
         Assert.False(minors.Single(m => m.Id == "minor_yixianqian").IsPanelReference);
         Assert.True(minors.Single(m => m.Id == "minor_daoyi").IsPanelReference);

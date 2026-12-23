@@ -178,7 +178,7 @@ public class InternalArts212Tests
         var cfg = LoadConfig();
         var catalog = cfg.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
         var dummy = LoadHeroDummy();
-        var setup = new InternalArtSetup();
+        var setup = new InternalArtSetup { MetalZhouTianTier = 0 };
 
         // Đối chiếu end-to-end với Crit thấp (2500 -> chưa chạm trần)
         var lowCritBase = CreateSuiMengBase();

@@ -18,6 +18,9 @@ public class TraitDefinition
     /// <summary>True nếu là Nội Tại Nhỏ độc quyền chỉ môn phái OwnerClass mới mang được</summary>
     public bool ClassExclusive { get; set; }
 
+    /// <summary>True nếu nội tại đang tạm khóa chờ xác thực cơ chế (không cho chọn và không đưa vào tính toán/xếp hạng)</summary>
+    public bool IsLocked { get; set; }
+
     /// <summary>Mức độ xác thực số liệu: "verified_vng" | "upstream_ref" | "needs_confirm"</summary>
     public string VerificationLevel { get; set; } = "upstream_ref";
 
@@ -92,10 +95,10 @@ public class TraitSetup
     /// <summary>Môn phái hiện tại (suimeng, shenxiang, longyin, xuanji, jiuling, xuehe, tieyi, suwen)</summary>
     public string PlayerClass { get; set; } = "suimeng";
 
-    /// <summary>Nội Tại Lớn (Đại Đặc Chất) đang mang</summary>
-    public string? MajorTraitId { get; set; } = "major_suimeng";
+    /// <summary>Nội Tại Lớn (Đại Đặc Chất) đang mang (mặc định để trống để tránh trừ nhầm khi người dùng mới chưa cấu hình)</summary>
+    public string? MajorTraitId { get; set; }
 
-    /// <summary>6 ô Nội Tại Nhỏ đang mang</summary>
+    /// <summary>6 ô Nội Tại Nhỏ đang mang (mặc định để trống hết)</summary>
     public List<string?> MinorTraitIds { get; set; } = CreateDefaultMinorSlots();
 
     /// <summary>Cấp kỹ năng / Nội Tại (mặc định 31 chuẩn 2.1.2 VNG)</summary>
@@ -117,7 +120,7 @@ public class TraitSetup
     public bool IsZhaiZhaiMenDisciple { get; set; }
 
     public static List<string?> CreateDefaultMinorSlots() =>
-        ["minor_daoyi", "minor_woshu", "minor_cuihungu", "minor_qixiang", "minor_zhejing", null];
+        [null, null, null, null, null, null];
 
     public void EnsureSixSlots()
     {

@@ -35,6 +35,9 @@ public class InternalArtEffect
     public double CritToRestraintStep { get; set; }
     public double CritToRestraintPerStep { get; set; }
     public double CritToRestraintCap { get; set; }
+
+    /// <summary>True nếu hiệu ứng Khắc Chế Thủ Lĩnh (cả % và điểm chuyển từ Chí Mạng, như Hám Kim Khuyết) cộng thẳng vào bảng nhân vật (Panel)</summary>
+    public bool IsPanelRestraint { get; set; }
 }
 
 public class InternalArtDefinition
@@ -107,6 +110,7 @@ public sealed record CritToRestraintBonusRule(double Step, double PerStep, doubl
 public class AggregatedInternalArtEffects
 {
     public double PanelAttackPct { get; set; }
+    public double PanelRestraintPct { get; set; }
     public double AttackFlat { get; set; }
     public double BreakDefenseFlat { get; set; }
     public double ElementalAttackFlat { get; set; }
@@ -119,6 +123,7 @@ public class AggregatedInternalArtEffects
     public double SkillDmgBonusPct { get; set; }
     public double ExtraProcGainSum { get; set; }
     public bool ExcludesMetalZhouTianCritDmg { get; set; }
+    public List<CritToRestraintBonusRule> PanelCritToRestraintRules { get; } = new();
     public List<CritToRestraintBonusRule> CritToRestraintRules { get; } = new();
 }
 

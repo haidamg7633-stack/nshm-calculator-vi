@@ -34,6 +34,11 @@ public static class TraitUtility
 
     public static bool IsTraitAvailableForClass(TraitDefinition def, string? playerClass)
     {
+        if (def.IsLocked)
+        {
+            return false;
+        }
+
         if (!def.ClassExclusive)
         {
             return true;
@@ -43,10 +48,27 @@ public static class TraitUtility
             && string.Equals(def.OwnerClass, playerClass, StringComparison.OrdinalIgnoreCase);
     }
 
+    public static bool IsMinorTraitSelectableInSlot(TraitDefinition def, string? playerClass)
+    {
+        if (def.Category != TraitCategory.Minor || !IsTraitAvailableForClass(def, playerClass))
+        {
+            return false;
+        }
+
+        // Huyết Hà có Liệt Diễm Thương là nội tại mặc định cố định -> không cho lắp trùng vào 6 ô tùy chọn
+        if (string.Equals(playerClass, "xuehe", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(def.Id, "minor_lieyanqiang", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
     public static IEnumerable<TraitDefinition> GetAvailableMinorTraits(
         IEnumerable<TraitDefinition> catalogList,
         string? playerClass) =>
-        catalogList.Where(t => t.Category == TraitCategory.Minor && IsTraitAvailableForClass(t, playerClass));
+        catalogList.Where(t => IsMinorTraitSelectableInSlot(t, playerClass));
 
     public static double CalculateJinGuUptime(bool hasWuGouUpgrade)
     {
@@ -300,8 +322,8 @@ public static class TraitUtility
 
         double rawBreakDef = Math.Max(baseInfo.BaseBreakDefense - baseline.PanelBreakDefenseFlat, 0.0);
         double rawRestraint = Math.Max(baseInfo.BaseRestraint - baseline.PanelRestraintFlat, 0.0);
-        double rawRestraintPct = baseInfo.BaseRestrainedRate / 100.0 - baseline.PanelRestraintPct;
-        double rawCritDmg = (baseInfo.BaseCriticalRate - 100.0) / 100.0 - baseline.PanelCritDmgPct;
+        double rawRestraintPct = Math.Max(baseInfo.BaseRestrainedRate / 100.0 - baseline.PanelRestraintPct, 0.0);
+        double rawCritDmg = Math.Max((baseInfo.BaseCriticalRate - 100.0) / 100.0 - baseline.PanelCritDmgPct, 0.0);
         double rawIgnoreEle = Math.Max(baseInfo.BaseIgnoreAntiElement - baseline.PanelIgnoreEleFlat, 0.0);
 
         // 2. Áp dụng Panel Traits + In-Combat Traits của Candidate
@@ -482,7 +504,7 @@ public static class TraitUtility
             }
             else
             {
-                // Chỉ hiển thị Nội Tại Nhỏ hợp lệ với môn phái đang chọn (lọc nội tại độc quyền phái khác)
+                // Chỉ hiển thị Nội Tại Nhỏ hợp lệ với môn phái đang chọn (lọc nội tại bị khóa và độc quyền phái khác)
                 if (!IsTraitAvailableForClass(def, setup.PlayerClass))
                 {
                     continue;
