@@ -186,10 +186,23 @@ public class Traits212Tests
         Assert.Equal(0.10, aggMajorSuiMeng.CombatEleDmgBonusPct, precision: 6);
 
         // Huyết Thuẫn không có tính năng tăng sát thương ngoài bảng -> GainPct = 0.0
-        // Thực Tàn Nguyệt / Đan Diễm Ngưng Băng / Long Tuyền Minh / Lâm Cơ Chế Biến có tính năng thực chiến -> GainPct > 0
         var (majors, minors) = TraitUtility.EvaluateAllTraitsRanking(baseInfo, dummy, emptySetup, 0.11, cfg.Traits);
         Assert.Equal(6, majors.Count);
-        Assert.Equal(18, minors.Count);
+        // Toái Mộng chỉ thấy 12 nội tại chung + 1 nội tại độc quyền bản phái (Cô Hồng Ảnh) = 13
+        Assert.Equal(13, minors.Count);
+        Assert.Contains(minors, m => m.Id == "minor_guhongying");
+        Assert.DoesNotContain(minors, m => m.Id == "minor_jiangu");
+        Assert.DoesNotContain(minors, m => m.Id == "minor_miaoyin");
+        Assert.DoesNotContain(minors, m => m.Id == "minor_cangqiao");
+        Assert.DoesNotContain(minors, m => m.Id == "minor_jianguling");
+        Assert.DoesNotContain(minors, m => m.Id == "minor_xuepo");
+
+        // Kiểm tra lọc môn phái cho Huyết Hà: chỉ thấy Kiên Cốt Linh Căn, không thấy Cô Hồng Ảnh
+        var xueHeSetup = new TraitSetup { PlayerClass = "xuehe", MajorTraitId = "major_xuehe", MinorTraitIds = [null, null, null, null, null, null] };
+        var (_, xueHeMinors) = TraitUtility.EvaluateAllTraitsRanking(baseInfo, dummy, xueHeSetup, 0.11, cfg.Traits);
+        Assert.Equal(13, xueHeMinors.Count);
+        Assert.Contains(xueHeMinors, m => m.Id == "minor_jiangu");
+        Assert.DoesNotContain(xueHeMinors, m => m.Id == "minor_guhongying");
 
         var xueHeMajor = majors.Single(m => m.Id == "major_xuehe");
         Assert.Equal(0.0, xueHeMajor.GainPct, precision: 6);
@@ -213,5 +226,19 @@ public class Traits212Tests
         Assert.True(minors.Single(m => m.Id == "minor_qixiang").IsPanelReference);
         Assert.True(minors.Single(m => m.Id == "minor_thanhlong").IsPanelReference);
         Assert.All(minors, m => Assert.True(double.IsFinite(m.GainPct) && m.GainPct > 0, $"{m.Id} phải có GainPct > 0"));
+
+        // 7. Kiểm tra cơ chế So Sánh Đổi 1-1 chi tiết (Case 1 đang mang Kỳ Tưởng Thiên Khai -> Case 2 tháo Kỳ Tưởng lắp Chiết Kinh)
+        var swapBaseSetup = new TraitSetup
+        {
+            PlayerClass = "suimeng",
+            MajorTraitId = "major_suimeng",
+            MinorTraitIds = ["minor_qixiang", null, null, null, null, null],
+            IsZhaiZhaiMenDisciple = false
+        };
+        var swapDetail = TraitUtility.CompareTraitSetsDetailed(
+            baseInfo, dummy, swapBaseSetup, 0.11, "major_suimeng", ["minor_zhejing", null, null, null, null, null], catalog);
+        Assert.Equal(-800.0, swapDetail.RestraintDelta, precision: 4);
+        Assert.Equal(-0.01, swapDetail.RestraintPctDelta, precision: 6);
+        Assert.Equal(180.0, swapDetail.IgnoreEleDelta, precision: 4);
     }
 }

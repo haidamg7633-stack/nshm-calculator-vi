@@ -6,15 +6,47 @@ namespace NshmCalculator.Shared;
 
 /// <summary>
 /// Lõi tính toán thuần cho hệ thống Nội Tại Lớn (6 phái DPS) và Nội Tại Nhỏ PvE mùa 2.1.2.
-/// Đảm bảo:
-/// 1. Hoàn nguyên chính xác chỉ số Panel (% và điểm phẳng + chuyển hóa Ngũ Duy) tránh nhân trùng.
-/// 2. Không cộng trùng nhóm chuyển hóa Ngũ Duy giữa Nội Tại Lớn và Nội Tại Nhỏ cùng phái.
-/// 3. Dùng trực tiếp lõi CalculatorUtility mùa 2.1 (DefenseLimitRate = 0.0, AirShield = 0).
+/// Nguyên tắc bất biến:
+/// 1. Bảng chỉ số Mục 2 là trạng thái Panel khi đang mang Bộ Hiện Tại (Baseline).
+/// 2. Nội Tại Nhỏ độc quyền bản phái (Cô Hồng Ảnh, Kiên Cốt Linh Căn, Diệu Âm Nhập Thần, Tàng Xảo, Kiếm Cốt Lăng, Tuyết Phách)
+///    chỉ khả dụng và hiển thị cho đúng môn phái sở hữu.
+/// 3. Nội Tại Lớn CHỈ đánh giá tính năng thực chiến ngoài chỉ số bảng (không cộng/trừ chuyển hóa Ngũ Duy đã nằm trên bảng).
+/// 4. So sánh đổi 1-1: trừ (hoàn nguyên) phần chỉ số/hiệu ứng của nội tại bị tháo và cộng đúng phần của nội tại mới lắp,
+///    đồng thời liên kết trực tiếp % Công bảng từ Phá Phủ (Mục 4) để tránh sai số hoàn nguyên.
 /// </summary>
 public static class TraitUtility
 {
     private const double DefaultRate1 = 468.0;
     private const double DefaultRate2 = 0.35;
+
+    private readonly record struct EvaluatedCombatSnapshot(
+        double ExpectedDps,
+        double Attack,
+        double BreakDefense,
+        double Elemental,
+        double Restraint,
+        double RestraintPct,
+        double Hit,
+        double Crit,
+        double CritDmgPct,
+        double IgnoreEle,
+        double CombatExtraDpsPct);
+
+    public static bool IsTraitAvailableForClass(TraitDefinition def, string? playerClass)
+    {
+        if (!def.ClassExclusive)
+        {
+            return true;
+        }
+
+        return !string.IsNullOrWhiteSpace(playerClass)
+            && string.Equals(def.OwnerClass, playerClass, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static IEnumerable<TraitDefinition> GetAvailableMinorTraits(
+        IEnumerable<TraitDefinition> catalogList,
+        string? playerClass) =>
+        catalogList.Where(t => t.Category == TraitCategory.Minor && IsTraitAvailableForClass(t, playerClass));
 
     public static double CalculateJinGuUptime(bool hasWuGouUpgrade)
     {
@@ -26,8 +58,31 @@ public static class TraitUtility
     public static double CalculateReSongExpectedRestraint(bool hasWuGouUpgrade)
     {
         double baseVal = hasWuGouUpgrade ? 180.0 : 150.0;
-        // Trung bình có trọng số theo tiến trình HP Boss: 100%->80% (20%), 80%->55% tuyến tính 300->600 (25%), 55%->0% (55%)
+        // Ước lượng tạm theo 3 mốc (cần xác nhận điều kiện kích hoạt % 80/55 từ tab mô tả game VNG)
         return 0.20 * baseVal + 0.25 * 450.0 + 0.55 * 600.0;
+    }
+
+    /// <summary>
+    /// Tính tổng % Công bảng nền đang có sẵn trên bảng Mục 2 (gồm BasePanelAttackPct + Phá Phủ nếu đang lắp ở Mục 4)
+    /// để liên kết chặt chẽ giữa Mục 4 (Nội Công) và Mục 5 (Nội Tại) khi hoàn nguyên Công Kích.
+    /// </summary>
+    public static double GetEffectiveBasePanelAttackPct(
+        InternalArtSetup? internalArtSetup,
+        IReadOnlyDictionary<string, InternalArtDefinition>? internalArtCatalog)
+    {
+        double basePct = internalArtSetup?.BasePanelAttackPct ?? 0.11;
+        if (internalArtSetup == null || internalArtCatalog == null || internalArtCatalog.Count == 0)
+        {
+            return basePct;
+        }
+
+        var iaAgg = InternalArtUtility.AggregateSlots(
+            internalArtSetup.EquippedSlots,
+            internalArtSetup.TeamLingXiTier,
+            internalArtSetup.SkillTagShare,
+            internalArtCatalog);
+
+        return basePct + iaAgg.PanelAttackPct;
     }
 
     public static AggregatedTraitEffects AggregateTraits(
@@ -58,7 +113,12 @@ public static class TraitUtility
 
         foreach (var minorId in minorTraitIds)
         {
-            if (!string.IsNullOrWhiteSpace(minorId) && seen.Add(minorId))
+            if (string.IsNullOrWhiteSpace(minorId) || !seen.Add(minorId))
+            {
+                continue;
+            }
+
+            if (catalog.TryGetValue(minorId, out var minorDef) && IsTraitAvailableForClass(minorDef, playerClass))
             {
                 activeIds.Add(minorId);
             }
@@ -116,9 +176,8 @@ public static class TraitUtility
             }
 
             // Chuyển hóa Ngũ Duy:
-            // - Nội Tại Lớn (Major): KHÔNG cộng/trừ chuyển hóa Ngũ Duy vì chỉ số cuối đã nhập sẵn trên bảng nhân vật;
-            //   Nội Tại Lớn chỉ đánh giá tính năng thực chiến ngoài chỉ số bảng.
-            // - Nội Tại Nhỏ (Minor): chỉ dùng làm giá trị quy đổi tham chiếu để so sánh độ hiệu quả khi đổi nội tại.
+            // - Nội Tại Lớn (Major): KHÔNG cộng/trừ chuyển hóa Ngũ Duy vì chỉ số cuối đã nằm sẵn trên bảng Mục 2.
+            // - Nội Tại Nhỏ độc quyền phái (Minor): áp dụng chính xác để tháo/lắp/đổi 1-1 cho đúng môn phái sở hữu.
             if (def.Category == TraitCategory.Minor)
             {
                 bool canApplyConversion = string.IsNullOrEmpty(def.ConversionGroup) || appliedConversionGroups.Add(def.ConversionGroup);
@@ -208,11 +267,7 @@ public static class TraitUtility
         return agg;
     }
 
-    /// <summary>
-    /// Đánh giá DPS kỳ vọng PvE 2.1.2 cho tổ hợp Nội Tại ứng viên (`candidateMajorId`, `candidateMinorIds`)
-    /// trên nền hồ sơ bảng nhân vật hiện tại vốn đang trang bị `setup.MajorTraitId` + `setup.MinorTraitIds`.
-    /// </summary>
-    public static double EvaluateExpectedDps(
+    private static EvaluatedCombatSnapshot EvaluateSnapshot(
         AttributeCalculateInfo baseInfo,
         EnemyInfo enemy,
         TraitSetup setup,
@@ -220,9 +275,9 @@ public static class TraitUtility
         string? candidateMajorId,
         IEnumerable<string?> candidateMinorIds,
         IReadOnlyDictionary<string, TraitDefinition> catalog,
-        double rate1 = DefaultRate1,
-        double rate2 = DefaultRate2,
-        bool candidateIncludeOwnClassAutoPassive = true)
+        double rate1,
+        double rate2,
+        bool candidateIncludeOwnClassAutoPassive)
     {
         setup.EnsureSixSlots();
         var baseline = AggregateTraits(setup, enemy, setup.MajorTraitId, setup.MinorTraitIds, catalog, includeOwnClassAutoPassive: true);
@@ -230,7 +285,7 @@ public static class TraitUtility
 
         double safeBasePanelAtkPct = Math.Max(basePanelAttackPct, -0.5);
 
-        // 1. Hoàn nguyên nền trước khi áp dụng bộ Nội Tại ứng viên (đảm bảo candidate == baseline => 0 sai số)
+        // 1. Hoàn nguyên nền bảng Mục 2 về trạng thái chưa có Panel Traits của Baseline
         double baseAtkMult = Math.Max(1.0 + safeBasePanelAtkPct + baseline.PanelAttackPct, 0.05);
         double rawAttack = Math.Max(baseInfo.BaseAttack / baseAtkMult - baseline.PanelAttackFlat, 0.0);
 
@@ -249,7 +304,7 @@ public static class TraitUtility
         double rawCritDmg = (baseInfo.BaseCriticalRate - 100.0) / 100.0 - baseline.PanelCritDmgPct;
         double rawIgnoreEle = Math.Max(baseInfo.BaseIgnoreAntiElement - baseline.PanelIgnoreEleFlat, 0.0);
 
-        // 2. Tính chỉ số thực chiến cho bộ ứng viên
+        // 2. Áp dụng Panel Traits + In-Combat Traits của Candidate
         double candPanelAtkMult = Math.Max(1.0 + safeBasePanelAtkPct + candidate.PanelAttackPct, 0.05);
         double candFinalAtkMult = Math.Max(candPanelAtkMult + candidate.CombatAttackPct, 0.05);
         double effectiveAttack = (rawAttack + candidate.PanelAttackFlat + candidate.CombatAttackFlat) * candFinalAtkMult;
@@ -257,7 +312,6 @@ public static class TraitUtility
         double candHitMult = Math.Max(1.0 + candidate.PanelHitPct, 0.05);
         double effectiveHit = (rawHit + candidate.PanelHitFlat) * candHitMult;
 
-        // Cơ chế đặc biệt Huyền Cơ Đại Đặc Chất (Lâm Cơ Chế Biến): Chính Xác dư trên Đỡ Đòn mục tiêu (tối đa 250) x 2.4 -> Phá Phòng
         bool candidateHasLinJi = string.Equals(candidateMajorId, "major_xuanji", StringComparison.OrdinalIgnoreCase);
         double linJiBreakDef = candidateHasLinJi
             ? 2.4 * Math.Clamp(effectiveHit - Math.Max(enemy.Block, 0), 0.0, 250.0)
@@ -298,12 +352,39 @@ public static class TraitUtility
             enemy,
             out _);
 
-        return expectedDamage * (1.0 + candidate.CombatExtraDpsPct) * (1.0 + candidate.ExtraProcGainSum);
+        double totalDps = expectedDamage * (1.0 + candidate.CombatExtraDpsPct) * (1.0 + candidate.ExtraProcGainSum);
+
+        return new EvaluatedCombatSnapshot(
+            totalDps,
+            effectiveAttack,
+            effectiveBreakDef,
+            effectiveEle,
+            effectiveRestraint,
+            effectiveRestraintPct,
+            effectiveHit,
+            effectiveCrit,
+            effectiveCritDmg,
+            effectiveIgnoreEle,
+            candidate.CombatExtraDpsPct + candidate.ExtraProcGainSum);
     }
 
-    /// <summary>
-    /// So sánh % DPS thay đổi giữa bộ Nội Tại hiện tại và bộ ứng viên.
-    /// </summary>
+    public static double EvaluateExpectedDps(
+        AttributeCalculateInfo baseInfo,
+        EnemyInfo enemy,
+        TraitSetup setup,
+        double basePanelAttackPct,
+        string? candidateMajorId,
+        IEnumerable<string?> candidateMinorIds,
+        IReadOnlyDictionary<string, TraitDefinition> catalog,
+        double rate1 = DefaultRate1,
+        double rate2 = DefaultRate2,
+        bool candidateIncludeOwnClassAutoPassive = true)
+    {
+        return EvaluateSnapshot(
+            baseInfo, enemy, setup, basePanelAttackPct, candidateMajorId, candidateMinorIds,
+            catalog, rate1, rate2, candidateIncludeOwnClassAutoPassive).ExpectedDps;
+    }
+
     public static double CompareTraitSets(
         AttributeCalculateInfo baseInfo,
         EnemyInfo enemy,
@@ -313,15 +394,56 @@ public static class TraitUtility
         IEnumerable<string?> candidateMinorIds,
         IReadOnlyDictionary<string, TraitDefinition> catalog)
     {
-        double dpsA = EvaluateExpectedDps(baseInfo, enemy, setup, basePanelAttackPct, setup.MajorTraitId, setup.MinorTraitIds, catalog);
-        if (dpsA <= 0) return 0.0;
-        double dpsB = EvaluateExpectedDps(baseInfo, enemy, setup, basePanelAttackPct, candidateMajorId, candidateMinorIds, catalog);
-        return (dpsB - dpsA) / dpsA;
+        return CompareTraitSetsDetailed(
+            baseInfo, enemy, setup, basePanelAttackPct, candidateMajorId, candidateMinorIds, catalog).DeltaPct;
     }
 
     /// <summary>
-    /// Xếp hạng hiệu quả biên (% DPS) cho 6 Nội Tại Lớn (so với không mang Nội Tại Lớn)
-    /// và toàn bộ Nội Tại Nhỏ PvE 2.1.2 (so với tháo ra / lắp thêm).
+    /// So sánh chi tiết bộ Nội Tại hiện tại (Case 1) vs bộ Nội Tại ứng viên sau khi tháo/lắp (Case 2),
+    /// trả về chênh lệch % DPS kèm đúng mức tăng/giảm của từng chỉ số thực chiến.
+    /// </summary>
+    public static TraitSwapDetail CompareTraitSetsDetailed(
+        AttributeCalculateInfo baseInfo,
+        EnemyInfo enemy,
+        TraitSetup setup,
+        double basePanelAttackPct,
+        string? candidateMajorId,
+        IEnumerable<string?> candidateMinorIds,
+        IReadOnlyDictionary<string, TraitDefinition> catalog)
+    {
+        var snapBefore = EvaluateSnapshot(
+            baseInfo, enemy, setup, basePanelAttackPct, setup.MajorTraitId, setup.MinorTraitIds,
+            catalog, DefaultRate1, DefaultRate2, candidateIncludeOwnClassAutoPassive: true);
+
+        var snapAfter = EvaluateSnapshot(
+            baseInfo, enemy, setup, basePanelAttackPct, candidateMajorId, candidateMinorIds,
+            catalog, DefaultRate1, DefaultRate2, candidateIncludeOwnClassAutoPassive: true);
+
+        double deltaPct = snapBefore.ExpectedDps > 0
+            ? (snapAfter.ExpectedDps - snapBefore.ExpectedDps) / snapBefore.ExpectedDps
+            : 0.0;
+
+        return new TraitSwapDetail
+        {
+            BeforeDps = snapBefore.ExpectedDps,
+            AfterDps = snapAfter.ExpectedDps,
+            DeltaPct = deltaPct,
+            AttackDelta = snapAfter.Attack - snapBefore.Attack,
+            BreakDefenseDelta = snapAfter.BreakDefense - snapBefore.BreakDefense,
+            ElementalDelta = snapAfter.Elemental - snapBefore.Elemental,
+            RestraintDelta = snapAfter.Restraint - snapBefore.Restraint,
+            RestraintPctDelta = snapAfter.RestraintPct - snapBefore.RestraintPct,
+            HitDelta = snapAfter.Hit - snapBefore.Hit,
+            CritDelta = snapAfter.Crit - snapBefore.Crit,
+            CritDmgPctDelta = snapAfter.CritDmgPct - snapBefore.CritDmgPct,
+            IgnoreEleDelta = snapAfter.IgnoreEle - snapBefore.IgnoreEle,
+            CombatExtraDpsPctDelta = snapAfter.CombatExtraDpsPct - snapBefore.CombatExtraDpsPct
+        };
+    }
+
+    /// <summary>
+    /// Xếp hạng hiệu quả biên (% DPS) cho 6 Nội Tại Lớn (kèm % chênh lệch so với Nội Tại Lớn đang mang)
+    /// và danh sách Nội Tại Nhỏ ĐÃ LỌC THEO MÔN PHÁI ĐANG CHƠI.
     /// </summary>
     public static (List<TraitRankingRow> MajorRanking, List<TraitRankingRow> MinorRanking) EvaluateAllTraitsRanking(
         AttributeCalculateInfo baseInfo,
@@ -336,6 +458,7 @@ public static class TraitUtility
         var majorRows = new List<TraitRankingRow>();
         var minorRows = new List<TraitRankingRow>();
 
+        double dpsCurrent = EvaluateExpectedDps(baseInfo, enemy, setup, basePanelAttackPct, setup.MajorTraitId, setup.MinorTraitIds, catalog);
         double dpsNoMajor = EvaluateExpectedDps(baseInfo, enemy, setup, basePanelAttackPct, null, setup.MinorTraitIds, catalog);
 
         foreach (var def in catalogList)
@@ -351,12 +474,20 @@ public static class TraitUtility
                     SummaryKey = def.SummaryKey,
                     Category = TraitCategory.Major,
                     IsPanelReference = false,
+                    VerificationLevel = def.VerificationLevel,
                     GainPct = dpsNoMajor > 0 ? (dpsWithMajor - dpsNoMajor) / dpsNoMajor : 0.0,
+                    DeltaVsEquippedPct = dpsCurrent > 0 ? (dpsWithMajor - dpsCurrent) / dpsCurrent : 0.0,
                     IsEquipped = string.Equals(setup.MajorTraitId, def.Id, StringComparison.OrdinalIgnoreCase)
                 });
             }
             else
             {
+                // Chỉ hiển thị Nội Tại Nhỏ hợp lệ với môn phái đang chọn (lọc nội tại độc quyền phái khác)
+                if (!IsTraitAvailableForClass(def, setup.PlayerClass))
+                {
+                    continue;
+                }
+
                 bool isXueHeLocked = string.Equals(setup.PlayerClass, "xuehe", StringComparison.OrdinalIgnoreCase)
                     && string.Equals(def.Id, "minor_lieyanqiang", StringComparison.OrdinalIgnoreCase);
                 bool isEquipped = isXueHeLocked || setup.MinorTraitIds.Any(id => string.Equals(id, def.Id, StringComparison.OrdinalIgnoreCase));
@@ -379,7 +510,9 @@ public static class TraitUtility
                     SummaryKey = def.SummaryKey,
                     Category = TraitCategory.Minor,
                     IsPanelReference = def.IsPanel,
+                    VerificationLevel = def.VerificationLevel,
                     GainPct = dpsWithout > 0 ? (dpsWith - dpsWithout) / dpsWithout : 0.0,
+                    DeltaVsEquippedPct = 0.0,
                     IsEquipped = isEquipped
                 });
             }

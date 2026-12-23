@@ -15,6 +15,12 @@ public class TraitDefinition
     public TraitCategory Category { get; set; }
     public string? OwnerClass { get; set; }
 
+    /// <summary>True nếu là Nội Tại Nhỏ độc quyền chỉ môn phái OwnerClass mới mang được</summary>
+    public bool ClassExclusive { get; set; }
+
+    /// <summary>Mức độ xác thực số liệu: "verified_vng" | "upstream_ref" | "needs_confirm"</summary>
+    public string VerificationLevel { get; set; } = "upstream_ref";
+
     /// <summary>
     /// Nhóm loại trừ trùng lặp chuyển hóa Ngũ Duy giữa Nội Tại Lớn và Nội Tại Nhỏ cùng phái
     /// (ví dụ Thực Tàn Nguyệt & Cô Hồng Ảnh cùng nhóm "suimeng_conv").
@@ -163,6 +169,25 @@ public class TraitRankingRow
     public string SummaryKey { get; set; } = string.Empty;
     public TraitCategory Category { get; set; }
     public bool IsPanelReference { get; set; }
+    public string VerificationLevel { get; set; } = "upstream_ref";
     public double GainPct { get; set; }
+    public double DeltaVsEquippedPct { get; set; }
     public bool IsEquipped { get; set; }
+}
+
+public class TraitSwapDetail
+{
+    public double BeforeDps { get; set; }
+    public double AfterDps { get; set; }
+    public double DeltaPct { get; set; }
+    public double AttackDelta { get; set; }
+    public double BreakDefenseDelta { get; set; }
+    public double ElementalDelta { get; set; }
+    public double RestraintDelta { get; set; }
+    public double RestraintPctDelta { get; set; }
+    public double HitDelta { get; set; }
+    public double CritDelta { get; set; }
+    public double CritDmgPctDelta { get; set; }
+    public double IgnoreEleDelta { get; set; }
+    public double CombatExtraDpsPctDelta { get; set; }
 }

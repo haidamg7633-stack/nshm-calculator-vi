@@ -561,6 +561,9 @@
 
                                     <MudItem xs="12">
                                         <MudDivider Class="my-1" />
+                                        <MudText Typo="Typo.caption" Class="d-block mt-1" Style="color:var(--nshm-text-muted);">
+                                            @L.T("trait.classFilterHint")
+                                        </MudText>
                                     </MudItem>
 
                                     @for (int i = 0; i < _attributePageModel.TraitSetup.MinorTraitIds.Count; i++)
@@ -905,6 +908,26 @@
                                                         </MudSelect>
                                                     </MudItem>
                                                 </MudGrid>
+
+                                                @{
+                                                    var swapDiffs = BuildTraitSwapDiffBadges();
+                                                }
+                                                <div class="mt-3">
+                                                    @if (swapDiffs.Count > 0)
+                                                    {
+                                                        <div class="nshm-field-caption mb-1">@L.T("trait.swapBreakdownTitle")</div>
+                                                        <MudStack Row="true" Spacing="1" Class="flex-wrap">
+                                                            @foreach (var badge in swapDiffs)
+                                                            {
+                                                                <span class="@(badge.IsPositive ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-danger")">@badge.Text</span>
+                                                            }
+                                                        </MudStack>
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudText Typo="Typo.caption" Style="color:var(--nshm-text-muted);">@L.T("trait.swapNoChange")</MudText>
+                                                    }
+                                                </div>
                                             </div>
                                         </MudItem>
 
@@ -915,7 +938,7 @@
                                                     <MudTh>@L.T("trait.colName")</MudTh>
                                                     <MudTh>@L.T("trait.colSummary")</MudTh>
                                                     <MudTh Style="text-align:right">@L.T("trait.colMajorGain")</MudTh>
-                                                    <MudTh Style="text-align:right">@L.T("trait.colStatus")</MudTh>
+                                                    <MudTh Style="text-align:right">@L.T("trait.colVsEquipped")</MudTh>
                                                 </HeaderContent>
                                                 <RowTemplate Context="majorRow">
                                                     <MudTd>
@@ -935,7 +958,9 @@
                                                         }
                                                         else
                                                         {
-                                                            <MudText Typo="Typo.caption">—</MudText>
+                                                            <MudText Color="@(majorRow.DeltaVsEquippedPct > 0.0005 ? MudBlazor.Color.Success : majorRow.DeltaVsEquippedPct < -0.0005 ? MudBlazor.Color.Error : MudBlazor.Color.Default)" Style="font-weight:600;font-size:0.82rem;">
+                                                                @($"{(majorRow.DeltaVsEquippedPct >= 0 ? "+" : "")}{majorRow.DeltaVsEquippedPct * 100.0:F2}%")
+                                                            </MudText>
                                                         }
                                                     </MudTd>
                                                 </RowTemplate>
@@ -943,7 +968,7 @@
                                         </MudItem>
 
                                         <MudItem xs="12">
-                                            <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.minorTableTitle")</MudText>
+                                            <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.minorTableTitle", L.T($"trait.class.{_attributePageModel.TraitSetup.PlayerClass}"))</MudText>
                                             <MudTable Items="@_minorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
                                                 <HeaderContent>
                                                     <MudTh>@L.T("trait.colName")</MudTh>
@@ -960,7 +985,10 @@
                                                                 <span class="nshm-pill nshm-pill-success ml-1">@L.T("trait.statusEquipped")</span>
                                                             }
                                                         </div>
-                                                        <div style="font-size:0.72rem;color:var(--nshm-text-muted);">@L.T(minorRow.SourceKey)</div>
+                                                        <div class="d-flex align-center gap-1 flex-wrap mt-1">
+                                                            <span style="font-size:0.72rem;color:var(--nshm-text-muted);">@L.T(minorRow.SourceKey)</span>
+                                                            <span class="@GetVerificationBadgeClass(minorRow.VerificationLevel)">@GetVerificationBadgeText(minorRow.VerificationLevel)</span>
+                                                        </div>
                                                     </MudTd>
                                                     <MudTd>
                                                         <span class="@(minorRow.IsPanelReference ? "nshm-pill nshm-pill-warning" : "nshm-pill nshm-pill-info")">
@@ -1045,18 +1073,25 @@
     private string? _traitSwapFromId;
     private string? _traitSwapToId;
     private double _traitSwapDeltaPct;
+    private TraitSwapDetail _traitSwapDetail = new();
 
     private IEnumerable<TraitDefinition> MajorTraits =>
         TraitCatalog.Traits.Where(t => t.Category == TraitCategory.Major);
 
     private IEnumerable<TraitDefinition> MinorTraits =>
-        TraitCatalog.Traits.Where(t => t.Category == TraitCategory.Minor);
+        TraitUtility.GetAvailableMinorTraits(TraitCatalog.Traits, _attributePageModel.TraitSetup.PlayerClass);
 
-    private IEnumerable<string> EquippedMinorTraitIds =>
-        _attributePageModel.TraitSetup.MinorTraitIds
-            .Where(id => !string.IsNullOrWhiteSpace(id))
-            .Select(id => id!)
-            .Distinct(StringComparer.OrdinalIgnoreCase);
+    private IEnumerable<string> EquippedMinorTraitIds
+    {
+        get
+        {
+            var availableIds = MinorTraits.Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return _attributePageModel.TraitSetup.MinorTraitIds
+                .Where(id => !string.IsNullOrWhiteSpace(id) && availableIds.Contains(id!))
+                .Select(id => id!)
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+        }
+    }
 
     private IEnumerable<InternalArtDefinition> PersonalInternalArts =>
         InternalArtCatalog.InternalArts.Where(a => !a.IsTeamBuff);
@@ -1455,6 +1490,7 @@
             _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier = InternalArtTier.Normal;
         }
         RecalculateInternalArts();
+        RecalculateTraits();
         SaveInfo();
     }
 
@@ -1463,6 +1499,7 @@
         _attributePageModel.InternalArtSetup.EnsureSixSlots();
         _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier = tier;
         RecalculateInternalArts();
+        RecalculateTraits();
         SaveInfo();
     }
 
@@ -1484,6 +1521,7 @@
     {
         _attributePageModel.InternalArtSetup.BasePanelAttackPct = Math.Clamp(val, -0.5, 2.0);
         RecalculateInternalArts();
+        RecalculateTraits();
         SaveInfo();
     }
 
@@ -1547,6 +1585,21 @@
     private void OnPlayerClassChanged(string cls)
     {
         _attributePageModel.TraitSetup.PlayerClass = cls;
+        // Tự động loại bỏ nội tại độc quyền của môn phái cũ khỏi 6 ô
+        var allowed = TraitUtility.GetAvailableMinorTraits(TraitCatalog.Traits, cls)
+            .Select(t => t.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _attributePageModel.TraitSetup.EnsureSixSlots();
+        for (int i = 0; i < _attributePageModel.TraitSetup.MinorTraitIds.Count; i++)
+        {
+            var id = _attributePageModel.TraitSetup.MinorTraitIds[i];
+            if (!string.IsNullOrEmpty(id) && !allowed.Contains(id))
+            {
+                _attributePageModel.TraitSetup.MinorTraitIds[i] = null;
+            }
+        }
+        if (!string.IsNullOrEmpty(_traitSwapFromId) && !allowed.Contains(_traitSwapFromId)) _traitSwapFromId = null;
+        if (!string.IsNullOrEmpty(_traitSwapToId) && !allowed.Contains(_traitSwapToId)) _traitSwapToId = null;
         RecalculateTraits();
         SaveInfo();
     }
@@ -1608,6 +1661,12 @@
         SaveInfo();
     }
 
+    private double GetEffectiveTraitBasePanelAttackPct()
+    {
+        var iaCatalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        return TraitUtility.GetEffectiveBasePanelAttackPct(_attributePageModel.InternalArtSetup, iaCatalog);
+    }
+
     private void RecalculateTraits()
     {
         if (TraitCatalog.Traits.Length == 0 || _attributePageModel.PageEnemyInfo == null)
@@ -1615,14 +1674,16 @@
             _majorTraitRanking = new List<TraitRankingRow>();
             _minorTraitRanking = new List<TraitRankingRow>();
             _traitSwapDeltaPct = 0.0;
+            _traitSwapDetail = new TraitSwapDetail();
             return;
         }
 
+        double effPanelAtkPct = GetEffectiveTraitBasePanelAttackPct();
         var (majors, minors) = TraitUtility.EvaluateAllTraitsRanking(
             _attributePageModel.PageCalculateInfo,
             _attributePageModel.PageEnemyInfo,
             _attributePageModel.TraitSetup,
-            _attributePageModel.InternalArtSetup.BasePanelAttackPct,
+            effPanelAtkPct,
             TraitCatalog.Traits);
 
         _majorTraitRanking = majors;
@@ -1635,6 +1696,7 @@
         if (TraitCatalog.Traits.Length == 0 || _attributePageModel.PageEnemyInfo == null)
         {
             _traitSwapDeltaPct = 0.0;
+            _traitSwapDetail = new TraitSwapDetail();
             return;
         }
 
@@ -1649,15 +1711,62 @@
             candidateMinors.Add(_traitSwapToId);
         }
 
-        _traitSwapDeltaPct = TraitUtility.CompareTraitSets(
+        _traitSwapDetail = TraitUtility.CompareTraitSetsDetailed(
             _attributePageModel.PageCalculateInfo,
             _attributePageModel.PageEnemyInfo,
             _attributePageModel.TraitSetup,
-            _attributePageModel.InternalArtSetup.BasePanelAttackPct,
+            GetEffectiveTraitBasePanelAttackPct(),
             _attributePageModel.TraitSetup.MajorTraitId,
             candidateMinors,
             catalog);
+        _traitSwapDeltaPct = _traitSwapDetail.DeltaPct;
     }
+
+    private List<(string Text, bool IsPositive)> BuildTraitSwapDiffBadges()
+    {
+        var list = new List<(string, bool)>();
+        var d = _traitSwapDetail;
+        void AddFlat(double val, string labelKey)
+        {
+            if (Math.Abs(val) >= 0.5)
+            {
+                list.Add(($"{(val >= 0 ? "+" : "")}{val:0.#} {L.T(labelKey)}", val > 0));
+            }
+        }
+        void AddPct(double val, string label)
+        {
+            if (Math.Abs(val) >= 0.0005)
+            {
+                list.Add(($"{(val >= 0 ? "+" : "")}{val * 100.0:0.##}% {label}", val > 0));
+            }
+        }
+
+        AddFlat(d.AttackDelta, "chart.attack");
+        AddFlat(d.BreakDefenseDelta, "chart.breakDefense");
+        AddFlat(d.ElementalDelta, "chart.elementAttack");
+        AddFlat(d.RestraintDelta, "chart.bossRestraint");
+        AddPct(d.RestraintPctDelta, L.T("chart.bossRestraint"));
+        AddFlat(d.HitDelta, "chart.hit");
+        AddFlat(d.CritDelta, "chart.crit");
+        AddPct(d.CritDmgPctDelta, L.T("stat.baseCritDamageShort"));
+        AddFlat(d.IgnoreEleDelta, "chart.ignoreElement");
+        AddPct(d.CombatExtraDpsPctDelta, "DPS");
+        return list;
+    }
+
+    private string GetVerificationBadgeClass(string level) => level switch
+    {
+        "verified_vng" => "nshm-pill nshm-pill-success",
+        "needs_confirm" => "nshm-pill nshm-pill-danger",
+        _ => "nshm-pill nshm-pill-neutral"
+    };
+
+    private string GetVerificationBadgeText(string level) => level switch
+    {
+        "verified_vng" => L.T("trait.verVerified"),
+        "needs_confirm" => L.T("trait.verNeedsConfirm"),
+        _ => L.T("trait.verUpstream")
+    };
 
     #endregion
 
