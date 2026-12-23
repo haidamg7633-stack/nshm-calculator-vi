@@ -756,6 +756,44 @@ code {
     overflow-x: auto;
 }
 
+/* Internal Arts 6-Slot Responsive Grid (Zero Overlap) */
+.nshm-ia-slot-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 1500px) {
+    .nshm-ia-slot-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+    }
+}
+
+.nshm-ia-slot-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 124px;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.nshm-ia-slot-row > * {
+    min-width: 0;
+}
+
+.nshm-ia-slot-row .mud-select,
+.nshm-ia-slot-row .mud-input-control {
+    min-width: 0;
+    width: 100%;
+}
+
+.nshm-ia-slot-row .mud-select-input .mud-input-slot {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Dense Mode */
 .dense-form .mud-input-control {
     margin-top: 2px !important;

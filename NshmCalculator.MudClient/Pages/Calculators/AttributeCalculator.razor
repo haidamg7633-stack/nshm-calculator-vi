@@ -409,35 +409,33 @@
                         </div>
 
                         <MudExpansionPanels Elevation="0" Outlined="true">
-                            <MudExpansionPanel Dense="true" Text="@L.T("ia.panelTitle")">
-                                <MudGrid Spacing="2">
+                            <MudExpansionPanel Dense="true" Text="@L.T("ia.expandSlotsSummary", EquippedPersonalArtIds.Count())">
+                                <div class="nshm-ia-slot-grid">
                                     @for (int i = 0; i < _attributePageModel.InternalArtSetup.EquippedSlots.Count; i++)
                                     {
                                         int slotIdx = i;
                                         var slot = _attributePageModel.InternalArtSetup.EquippedSlots[slotIdx];
-                                        <MudItem xs="12" sm="6">
-                                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
-                                                <MudSelect T="string" Value="@slot.ArtId" ValueChanged="@(v => OnInternalArtSlotChanged(slotIdx, v))"
-                                                           Label="@L.T("ia.slotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                                    @foreach (var art in PersonalInternalArts)
-                                                    {
-                                                        <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
-                                                    }
-                                                </MudSelect>
-                                                <MudSelect T="InternalArtTier" Value="@slot.Tier" ValueChanged="@(t => OnInternalArtTierChanged(slotIdx, t))"
-                                                           Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Style="max-width:116px" Disabled="@string.IsNullOrEmpty(slot.ArtId)">
-                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
-                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
-                                                </MudSelect>
-                                            </MudStack>
-                                        </MudItem>
+                                        <div class="nshm-ia-slot-row">
+                                            <MudSelect T="string" Value="@slot.ArtId" ValueChanged="@(v => OnInternalArtSlotChanged(slotIdx, v))"
+                                                       Label="@L.T("ia.slotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                @foreach (var art in PersonalInternalArts)
+                                                {
+                                                    <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                                }
+                                            </MudSelect>
+                                            <MudSelect T="InternalArtTier" Value="@slot.Tier" ValueChanged="@(t => OnInternalArtTierChanged(slotIdx, t))"
+                                                       Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Disabled="@string.IsNullOrEmpty(slot.ArtId)">
+                                                <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                                                <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                                            </MudSelect>
+                                        </div>
                                     }
+                                </div>
 
-                                    <MudItem xs="12">
-                                        <MudDivider Class="my-1" />
-                                    </MudItem>
+                                <MudDivider Class="my-3" />
 
-                                    <MudItem xs="6" sm="3">
+                                <MudGrid Spacing="2">
+                                    <MudItem xs="12" sm="6">
                                         <MudSelect T="InternalArtTier" Value="@_attributePageModel.InternalArtSetup.TeamLingXiTier" ValueChanged="OnTeamLingXiChanged"
                                                    Label="@L.T("ia.teamLingXiLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
                                             <MudSelectItem T="InternalArtTier" Value="InternalArtTier.None">@L.T("ia.tierNone")</MudSelectItem>
@@ -445,7 +443,7 @@
                                             <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
                                         </MudSelect>
                                     </MudItem>
-                                    <MudItem xs="6" sm="3">
+                                    <MudItem xs="12" sm="6">
                                         <MudSelect T="int" Value="@_attributePageModel.InternalArtSetup.MetalZhouTianTier" ValueChanged="OnMetalTierChanged"
                                                    Label="@L.T("ia.metalTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
                                             @foreach (int tier in new[] { 0, 1, 2, 3 })
@@ -454,17 +452,39 @@
                                             }
                                         </MudSelect>
                                     </MudItem>
-                                    <MudItem xs="6" sm="3">
-                                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.BasePanelAttackPct * 100.0, 2)"
-                                                      ValueChanged="@(v => OnBasePanelAttackPctChanged(v / 100.0))"
-                                                      Label="@L.T("ia.basePanelAtkPctLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                                    </MudItem>
-                                    <MudItem xs="6" sm="3">
-                                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.SkillTagShare * 100.0, 1)"
-                                                      ValueChanged="@(v => OnSkillTagShareChanged(v / 100.0))"
-                                                      Label="@L.T("ia.skillTagShareLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                                    </MudItem>
                                 </MudGrid>
+
+                                <MudExpansionPanels Elevation="0" Outlined="true" Class="mt-3">
+                                    <MudExpansionPanel Dense="true" Text="@L.T("ia.advancedParamsTitle")">
+                                        <MudText Typo="Typo.caption" Class="d-block mb-3" Style="color:var(--nshm-text-muted);">
+                                            @L.T("ia.advancedParamsHint")
+                                        </MudText>
+                                        <MudGrid Spacing="2">
+                                            <MudItem xs="12" sm="6">
+                                                <div class="nshm-field-label-row">
+                                                    <span class="nshm-field-caption">@L.T("ia.basePanelAtkPctLabel")</span>
+                                                    <MudTooltip Text="@L.T("ia.tooltipBasePanelAtkPct")">
+                                                        <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                                    </MudTooltip>
+                                                </div>
+                                                <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.BasePanelAttackPct * 100.0, 2)"
+                                                              ValueChanged="@(v => OnBasePanelAttackPctChanged(v / 100.0))"
+                                                              Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                            </MudItem>
+                                            <MudItem xs="12" sm="6">
+                                                <div class="nshm-field-label-row">
+                                                    <span class="nshm-field-caption">@L.T("ia.skillTagShareLabel")</span>
+                                                    <MudTooltip Text="@L.T("ia.tooltipSkillTagShare")">
+                                                        <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                                    </MudTooltip>
+                                                </div>
+                                                <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.SkillTagShare * 100.0, 1)"
+                                                              ValueChanged="@(v => OnSkillTagShareChanged(v / 100.0))"
+                                                              Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                            </MudItem>
+                                        </MudGrid>
+                                    </MudExpansionPanel>
+                                </MudExpansionPanels>
                             </MudExpansionPanel>
                         </MudExpansionPanels>
                     </div>

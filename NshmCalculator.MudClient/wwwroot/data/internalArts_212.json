@@ -143,6 +143,28 @@
       "LingYun": { "RestraintPct": 0.08, "DefaultUptime": 1.0 }
     },
     {
+      "Id": "hanjinque",
+      "LabelKey": "ia.name.hanjinque",
+      "ElementKey": "ia.elem.fireMetal",
+      "SummaryKey": "ia.sum.hanjinque",
+      "ImpactType": 2,
+      "IsTeamBuff": false,
+      "Normal": {
+        "RestraintPct": 0.02,
+        "CritToRestraintStep": 200,
+        "CritToRestraintPerStep": 40,
+        "CritToRestraintCap": 600,
+        "DefaultUptime": 1.0
+      },
+      "LingYun": {
+        "RestraintPct": 0.025,
+        "CritToRestraintStep": 100,
+        "CritToRestraintPerStep": 25,
+        "CritToRestraintCap": 750,
+        "DefaultUptime": 1.0
+      }
+    },
+    {
       "Id": "lingxi",
       "LabelKey": "ia.name.lingxi",
       "ElementKey": "ia.elem.waterWood",

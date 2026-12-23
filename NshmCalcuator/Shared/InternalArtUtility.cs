@@ -22,6 +22,17 @@ public static class InternalArtUtility
         _ => 0.0
     };
 
+    public static double CalculateCritToRestraintBonus(double effectiveCrit, double step, double perStep, double cap)
+    {
+        if (step <= 0 || perStep <= 0 || cap <= 0 || effectiveCrit <= 0)
+        {
+            return 0.0;
+        }
+
+        double steps = Math.Floor(effectiveCrit / step);
+        return Math.Min(steps * perStep, cap);
+    }
+
     public static AggregatedInternalArtEffects AggregateSlots(
         IEnumerable<InternalArtSlotSelection> slots,
         InternalArtTier teamLingXiTier,
@@ -56,6 +67,15 @@ public static class InternalArtUtility
             if (fx.ExcludesMetalZhouTianCritDmg)
             {
                 agg.ExcludesMetalZhouTianCritDmg = true;
+            }
+
+            if (fx.CritToRestraintStep > 0 && fx.CritToRestraintPerStep > 0 && fx.CritToRestraintCap > 0)
+            {
+                agg.CritToRestraintRules.Add(new CritToRestraintBonusRule(
+                    fx.CritToRestraintStep,
+                    fx.CritToRestraintPerStep,
+                    fx.CritToRestraintCap,
+                    u));
             }
         }
 
@@ -112,10 +132,16 @@ public static class InternalArtUtility
         double effectiveAttack = unscaledAttack * candidatePanelMult + candidateAgg.AttackFlat * candidatePanelMult;
 
         int attackInt = (int)Math.Round(Math.Max(effectiveAttack, 0.0));
-        int restraintInt = (int)Math.Round(Math.Max(baseInfo.BaseRestraint + candidateAgg.RestraintFlat, 0.0));
         int eleInt = (int)Math.Round(Math.Max(baseInfo.BaseElementAttack + candidateAgg.ElementalAttackFlat, 0.0));
         int breakDefInt = (int)Math.Round(Math.Max(baseInfo.BaseBreakDefense + candidateAgg.BreakDefenseFlat, 0.0));
         int critInt = (int)Math.Round(Math.Max(baseInfo.BaseCriticalHits + candidateAgg.CritFlat, 0.0));
+
+        double critToRestraintFlat = 0.0;
+        foreach (var rule in candidateAgg.CritToRestraintRules)
+        {
+            critToRestraintFlat += CalculateCritToRestraintBonus(critInt, rule.Step, rule.PerStep, rule.Cap) * rule.Uptime;
+        }
+        int restraintInt = (int)Math.Round(Math.Max(baseInfo.BaseRestraint + candidateAgg.RestraintFlat + critToRestraintFlat, 0.0));
 
         double baseDamage = CalculatorUtility.CalculateBaseDamageWithStreamBonuses(
             attackInt,

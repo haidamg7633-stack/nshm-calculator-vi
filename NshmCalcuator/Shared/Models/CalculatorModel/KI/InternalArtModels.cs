@@ -32,6 +32,9 @@ public class InternalArtEffect
     public double ExtraProcDpsShare { get; set; }
     public double DefaultUptime { get; set; } = 1.0;
     public bool ExcludesMetalZhouTianCritDmg { get; set; }
+    public double CritToRestraintStep { get; set; }
+    public double CritToRestraintPerStep { get; set; }
+    public double CritToRestraintCap { get; set; }
 }
 
 public class InternalArtDefinition
@@ -99,6 +102,8 @@ public class InternalArtSetup
     }
 }
 
+public sealed record CritToRestraintBonusRule(double Step, double PerStep, double Cap, double Uptime);
+
 public class AggregatedInternalArtEffects
 {
     public double PanelAttackPct { get; set; }
@@ -114,6 +119,7 @@ public class AggregatedInternalArtEffects
     public double SkillDmgBonusPct { get; set; }
     public double ExtraProcGainSum { get; set; }
     public bool ExcludesMetalZhouTianCritDmg { get; set; }
+    public List<CritToRestraintBonusRule> CritToRestraintRules { get; } = new();
 }
 
 public class InternalArtRankingRow

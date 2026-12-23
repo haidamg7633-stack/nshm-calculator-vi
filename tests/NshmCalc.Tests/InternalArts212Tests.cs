@@ -47,7 +47,7 @@ public class InternalArts212Tests
     };
 
     [Fact]
-    public void InternalArtsConfig_HasExact15ApprovedArts_ZeroExcluded2223Arts_AndFullVietnameseLocalization()
+    public void InternalArtsConfig_HasExact16ApprovedArts_ZeroExcluded2223Arts_AndFullVietnameseLocalization()
     {
         string cfgPath = Path.Combine(GetRepoRoot(), "NshmCalculator.MudClient", "wwwroot", "data", "internalArts_212.json");
         string viPath = Path.Combine(GetRepoRoot(), "NshmCalculator.MudClient", "wwwroot", "Localization", "vi_VN.json");
@@ -57,11 +57,12 @@ public class InternalArts212Tests
 
         var cfg = LoadConfig();
         Assert.Equal("2.1.2", cfg.Version);
-        Assert.Equal(15, cfg.InternalArts.Length);
+        Assert.Equal(16, cfg.InternalArts.Length);
 
         var ids = cfg.InternalArts.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("hanjinque", ids);
         // Xác nhận 0 viên mùa 2.2/2.3 bị loại
-        string[] excludedIds = ["qindanhuo", "lankuangfeng", "cuifengdi", "hanhaimen", "wangjingchuan", "hanjinque", "junsheng", "zhanyanjue", "zhuofengjingyu"];
+        string[] excludedIds = ["qindanhuo", "lankuangfeng", "cuifengdi", "hanhaimen", "wangjingchuan", "junsheng", "zhanyanjue", "zhuofengjingyu"];
         foreach (string ex in excludedIds)
         {
             Assert.DoesNotContain(ex, ids);
@@ -115,7 +116,7 @@ public class InternalArts212Tests
         // 1. Nhật Nguyệt Lưỡng Nghi (+5% / +7.5% độc lập với Khắc Chế%) -> tăng đúng 5.0% và 7.5%
         var setupEmpty = new InternalArtSetup();
         var ranking = InternalArtUtility.EvaluateAllInternalArtsRanking(baseInfo, dummy, setupEmpty, cfg.InternalArts);
-        Assert.Equal(15, ranking.Count);
+        Assert.Equal(16, ranking.Count);
 
         var riyue = ranking.Single(r => r.Id == "riyue_liangyi");
         Assert.Equal(0.05, riyue.NormalGainPct, precision: 5);
@@ -158,5 +159,62 @@ public class InternalArts212Tests
         {
             Assert.True(row.LingYunGainPct >= row.NormalGainPct, $"{row.Id}: Linh Vận phải >= Bản Thường");
         }
+    }
+
+    [Fact]
+    public void HanJinQue_ScalesCritToRestraintWithExactStepAndCap_ForNormalAndLingYun()
+    {
+        // Kiểm tra hàm chuyển hóa Chí Mạng -> Khắc Chế Thủ Lĩnh của Hám Kim Khuyết
+        // Thường: mỗi 200 Chí Mạng +40 điểm, tối đa 600 điểm
+        Assert.Equal(480.0, InternalArtUtility.CalculateCritToRestraintBonus(2500, 200, 40, 600), precision: 6);
+        Assert.Equal(600.0, InternalArtUtility.CalculateCritToRestraintBonus(3000, 200, 40, 600), precision: 6);
+        Assert.Equal(600.0, InternalArtUtility.CalculateCritToRestraintBonus(5000, 200, 40, 600), precision: 6);
+
+        // Linh Vận: mỗi 100 Chí Mạng +25 điểm, tối đa 750 điểm
+        Assert.Equal(625.0, InternalArtUtility.CalculateCritToRestraintBonus(2500, 100, 25, 750), precision: 6);
+        Assert.Equal(750.0, InternalArtUtility.CalculateCritToRestraintBonus(3000, 100, 25, 750), precision: 6);
+        Assert.Equal(750.0, InternalArtUtility.CalculateCritToRestraintBonus(5000, 100, 25, 750), precision: 6);
+
+        var cfg = LoadConfig();
+        var catalog = cfg.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var dummy = LoadHeroDummy();
+        var setup = new InternalArtSetup();
+
+        // Đối chiếu end-to-end với Crit thấp (2500 -> chưa chạm trần)
+        var lowCritBase = CreateSuiMengBase();
+        lowCritBase.BaseCriticalHits = 2500;
+        double dpsNormalLow = InternalArtUtility.EvaluateExpectedDps(
+            lowCritBase, dummy, setup,
+            [new InternalArtSlotSelection { ArtId = "hanjinque", Tier = InternalArtTier.Normal }],
+            InternalArtTier.None, catalog);
+
+        double expectedBaseDmgLow = CalculatorUtility.CalculateBaseDamage(
+            lowCritBase.BaseAttack, lowCritBase.BaseRestraint + 480, lowCritBase.BaseElementAttack,
+            lowCritBase.BaseBreakDefense, 468.0, 0.35, 0, lowCritBase.BaseIgnoreAntiElement, dummy);
+        double expectedNonCritLow = CalculatorUtility.CalculateNonCriticalDamage(
+            expectedBaseDmgLow, (lowCritBase.BaseRestrainedRate + 2.0) / 100.0);
+        double expectedDpsLow = CalculatorUtility.CalculateCriticalDamage(
+            expectedNonCritLow, lowCritBase.BaseHit, (lowCritBase.BaseCriticalRate - 100.0) / 100.0,
+            lowCritBase.BaseCriticalHits, lowCritBase.BaseZtCriticalHitsRate / 100.0, dummy, out _);
+
+        Assert.Equal(expectedDpsLow, dpsNormalLow, precision: 6);
+
+        // Đối chiếu end-to-end với Crit cao (4816 -> chạm trần 750 ở Linh Vận)
+        var highCritBase = CreateSuiMengBase();
+        double dpsLingYunHigh = InternalArtUtility.EvaluateExpectedDps(
+            highCritBase, dummy, setup,
+            [new InternalArtSlotSelection { ArtId = "hanjinque", Tier = InternalArtTier.LingYun }],
+            InternalArtTier.None, catalog);
+
+        double expectedBaseDmgHigh = CalculatorUtility.CalculateBaseDamage(
+            highCritBase.BaseAttack, highCritBase.BaseRestraint + 750, highCritBase.BaseElementAttack,
+            highCritBase.BaseBreakDefense, 468.0, 0.35, 0, highCritBase.BaseIgnoreAntiElement, dummy);
+        double expectedNonCritHigh = CalculatorUtility.CalculateNonCriticalDamage(
+            expectedBaseDmgHigh, (highCritBase.BaseRestrainedRate + 2.5) / 100.0);
+        double expectedDpsHigh = CalculatorUtility.CalculateCriticalDamage(
+            expectedNonCritHigh, highCritBase.BaseHit, (highCritBase.BaseCriticalRate - 100.0) / 100.0,
+            highCritBase.BaseCriticalHits, highCritBase.BaseZtCriticalHitsRate / 100.0, dummy, out _);
+
+        Assert.Equal(expectedDpsHigh, dpsLingYunHigh, precision: 6);
     }
 }
