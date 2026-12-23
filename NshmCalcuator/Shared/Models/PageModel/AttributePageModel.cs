@@ -35,4 +35,9 @@ public class AttributePageModel
     /// Cấu hình 6 ô Nội Công PvE 2.1 (+ Linh Vận & Linh Tê đồng đội)
     /// </summary>
     public InternalArtSetup InternalArtSetup { get; set; } = new();
+
+    /// <summary>
+    /// Cấu hình Hệ Phái & Nội Tại PvE 2.1 (1 Nội Tại Lớn + 6 Nội Tại Nhỏ)
+    /// </summary>
+    public TraitSetup TraitSetup { get; set; } = new();
 }

@@ -19,6 +19,7 @@
 @inject Dictionary<string, string> TipsDictionary
 @inject GameData GameConfig
 @inject InternalArtConfig InternalArtCatalog
+@inject TraitConfig TraitCatalog
 @inject ILocalizationService L
 @inject UiThemeState ThemeState
 
@@ -488,6 +489,108 @@
                             </MudExpansionPanel>
                         </MudExpansionPanels>
                     </div>
+
+                    @* STEP 5: CLASS & TRAITS 2.1.2 (1 MAJOR + 6 MINOR) *@
+                    <div class="nshm-card">
+                        <div class="nshm-card-header">
+                            <div>
+                                <div class="nshm-card-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.Psychology" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                    <span>@L.T("attr.step5Title")</span>
+                                </div>
+                                <div class="nshm-card-desc">@L.T("attr.step5Desc")</div>
+                            </div>
+                        </div>
+
+                        <MudExpansionPanels Elevation="0" Outlined="true">
+                            <MudExpansionPanel Dense="true" Text="@L.T("trait.expandSummary", EquippedMinorTraitIds.Count())">
+                                <MudGrid Spacing="2">
+                                    <MudItem xs="12" sm="6">
+                                        <MudSelect T="string" Value="@_attributePageModel.TraitSetup.PlayerClass" ValueChanged="OnPlayerClassChanged"
+                                                   Label="@L.T("trait.playerClassLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                            @foreach (var cls in PlayerClasses)
+                                            {
+                                                <MudSelectItem T="string" Value="@cls.Id">@L.T(cls.LabelKey)</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="6">
+                                        <MudSelect T="string" Value="@_attributePageModel.TraitSetup.MajorTraitId" ValueChanged="OnMajorTraitChanged"
+                                                   Label="@L.T("trait.majorLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                            @foreach (var mt in MajorTraits)
+                                            {
+                                                <MudSelectItem T="string" Value="@mt.Id">@L.T(mt.LabelKey)</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+
+                                    <MudItem xs="6" sm="3">
+                                        <div class="nshm-field-label-row">
+                                            <span class="nshm-field-caption">@L.T("trait.levelLabel")</span>
+                                            <MudTooltip Text="@L.T("trait.levelTooltip")">
+                                                <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
+                                            </MudTooltip>
+                                        </div>
+                                        <MudTextField T="int" Value="@_attributePageModel.TraitSetup.TraitLevel" ValueChanged="OnTraitLevelChanged"
+                                                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="3">
+                                        <div class="nshm-field-label-row">
+                                            <span class="nshm-field-caption">@L.T("trait.agilityLabel")</span>
+                                            <MudTooltip Text="@L.T("trait.primaryStatsTooltip")">
+                                                <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
+                                            </MudTooltip>
+                                        </div>
+                                        <MudTextField T="int" Value="@_attributePageModel.TraitSetup.Agility" ValueChanged="OnAgilityChanged"
+                                                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="3">
+                                        <div class="nshm-field-label-row">
+                                            <span class="nshm-field-caption">@L.T("trait.vitalityLabel")</span>
+                                        </div>
+                                        <MudTextField T="int" Value="@_attributePageModel.TraitSetup.Vitality" ValueChanged="OnVitalityChanged"
+                                                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="3">
+                                        <div class="nshm-field-label-row">
+                                            <span class="nshm-field-caption">@L.T("trait.enduranceLabel")</span>
+                                        </div>
+                                        <MudTextField T="int" Value="@_attributePageModel.TraitSetup.Endurance" ValueChanged="OnEnduranceChanged"
+                                                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+
+                                    <MudItem xs="12">
+                                        <MudDivider Class="my-1" />
+                                    </MudItem>
+
+                                    @for (int i = 0; i < _attributePageModel.TraitSetup.MinorTraitIds.Count; i++)
+                                    {
+                                        int slotIdx = i;
+                                        string? selectedId = _attributePageModel.TraitSetup.MinorTraitIds[slotIdx];
+                                        <MudItem xs="12" sm="6">
+                                            <MudSelect T="string" Value="@selectedId" ValueChanged="@(v => OnMinorTraitChanged(slotIdx, v))"
+                                                       Label="@L.T("trait.minorSlotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                @foreach (var minor in MinorTraits)
+                                                {
+                                                    <MudSelectItem T="string" Value="@minor.Id">@L.T(minor.LabelKey)</MudSelectItem>
+                                                }
+                                            </MudSelect>
+                                        </MudItem>
+                                    }
+
+                                    <MudItem xs="12">
+                                        <MudDivider Class="my-1" />
+                                        <MudStack Spacing="1">
+                                            <MudSwitch T="bool" Checked="@_attributePageModel.TraitSetup.HasWuGouUpgrade" CheckedChanged="OnWuGouChanged"
+                                                       Color="MudBlazor.Color.Primary" Dense="true" Label="@L.T("trait.wuGouSwitch")" />
+                                            <MudSwitch T="bool" Checked="@_attributePageModel.TraitSetup.IsZhaiZhaiMenDisciple" CheckedChanged="OnZhaiZhaiChanged"
+                                                       Color="MudBlazor.Color.Primary" Dense="true" Label="@L.T("trait.zhaiZhaiSwitch")" />
+                                        </MudStack>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudExpansionPanel>
+                        </MudExpansionPanels>
+                    </div>
                 </MudStack>
             </MudItem>
 
@@ -765,6 +868,111 @@
                                 </MudItem>
                             </MudGrid>
                         </MudTabPanel>
+
+                        <MudTabPanel Text="@L.T("trait.tabRanking")">
+                            <MudGrid Class="pt-4" Spacing="3">
+                                <MudItem xs="12">
+                                    <div class="nshm-input-group">
+                                        <div class="nshm-group-header">
+                                            <span class="nshm-group-title">@L.T("trait.swapTitle")</span>
+                                            <span class="@(_traitSwapDeltaPct > 0.0005 ? "nshm-pill nshm-pill-success" : _traitSwapDeltaPct < -0.0005 ? "nshm-pill nshm-pill-danger" : "nshm-pill nshm-pill-neutral")">
+                                                @L.T("trait.swapResultChip", $"{(_traitSwapDeltaPct >= 0 ? "+" : "")}{_traitSwapDeltaPct * 100.0:F2}%")
+                                            </span>
+                                        </div>
+                                        <MudGrid Spacing="2" Class="align-center">
+                                            <MudItem xs="12" sm="6">
+                                                <MudSelect T="string" Value="@_traitSwapFromId" ValueChanged="@(v => { _traitSwapFromId = v; RecalculateTraitSwap(); })"
+                                                           Label="@L.T("trait.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                    @foreach (var eq in EquippedMinorTraitIds)
+                                                    {
+                                                        var def = TraitCatalog.Traits.FirstOrDefault(t => t.Id == eq);
+                                                        if (def != null)
+                                                        {
+                                                            <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
+                                                        }
+                                                    }
+                                                </MudSelect>
+                                            </MudItem>
+                                            <MudItem xs="12" sm="6">
+                                                <MudSelect T="string" Value="@_traitSwapToId" ValueChanged="@(v => { _traitSwapToId = v; RecalculateTraitSwap(); })"
+                                                           Label="@L.T("trait.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                    @foreach (var minor in MinorTraits)
+                                                    {
+                                                        <MudSelectItem T="string" Value="@minor.Id">@L.T(minor.LabelKey)</MudSelectItem>
+                                                    }
+                                                </MudSelect>
+                                            </MudItem>
+                                        </MudGrid>
+                                    </div>
+                                </MudItem>
+
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.majorTableTitle")</MudText>
+                                    <MudTable Items="@_majorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
+                                        <HeaderContent>
+                                            <MudTh>@L.T("trait.colName")</MudTh>
+                                            <MudTh>@L.T("trait.colSource")</MudTh>
+                                            <MudTh>@L.T("trait.colSummary")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("trait.colGain")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("trait.colStatus")</MudTh>
+                                        </HeaderContent>
+                                        <RowTemplate Context="majorRow">
+                                            <MudTd><strong>@L.T(majorRow.LabelKey)</strong></MudTd>
+                                            <MudTd>@L.T(majorRow.SourceKey)</MudTd>
+                                            <MudTd>@L.T(majorRow.SummaryKey)</MudTd>
+                                            <MudTd Style="text-align:right">
+                                                <MudText Color="@(majorRow.GainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;">
+                                                    @($"+{majorRow.GainPct * 100.0:F2}%")
+                                                </MudText>
+                                            </MudTd>
+                                            <MudTd Style="text-align:right">
+                                                @if (majorRow.IsEquipped)
+                                                {
+                                                    <span class="nshm-pill nshm-pill-success">@L.T("trait.statusEquipped")</span>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.caption">@L.T("trait.statusUnequipped")</MudText>
+                                                }
+                                            </MudTd>
+                                        </RowTemplate>
+                                    </MudTable>
+                                </MudItem>
+
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-2">@L.T("trait.minorTableTitle")</MudText>
+                                    <MudTable Items="@_minorTraitRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
+                                        <HeaderContent>
+                                            <MudTh>@L.T("trait.colName")</MudTh>
+                                            <MudTh>@L.T("trait.colSource")</MudTh>
+                                            <MudTh>@L.T("trait.colSummary")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("trait.colGain")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("trait.colStatus")</MudTh>
+                                        </HeaderContent>
+                                        <RowTemplate Context="minorRow">
+                                            <MudTd><strong>@L.T(minorRow.LabelKey)</strong></MudTd>
+                                            <MudTd>@L.T(minorRow.SourceKey)</MudTd>
+                                            <MudTd>@L.T(minorRow.SummaryKey)</MudTd>
+                                            <MudTd Style="text-align:right">
+                                                <MudText Color="@(minorRow.GainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;">
+                                                    @($"+{minorRow.GainPct * 100.0:F2}%")
+                                                </MudText>
+                                            </MudTd>
+                                            <MudTd Style="text-align:right">
+                                                @if (minorRow.IsEquipped)
+                                                {
+                                                    <span class="nshm-pill nshm-pill-success">@L.T("trait.statusEquipped")</span>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.caption">@L.T("trait.statusUnequipped")</MudText>
+                                                }
+                                            </MudTd>
+                                        </RowTemplate>
+                                    </MudTable>
+                                </MudItem>
+                            </MudGrid>
+                        </MudTabPanel>
                     </MudTabs>
                 </div>
             </MudItem>
@@ -812,6 +1020,36 @@
     private string? _swapToArtId;
     private InternalArtTier _swapToTier = InternalArtTier.Normal;
     private double _swapDeltaPct;
+
+    private static readonly (string Id, string LabelKey)[] PlayerClasses =
+    [
+        ("suimeng", "trait.class.suimeng"),
+        ("shenxiang", "trait.class.shenxiang"),
+        ("longyin", "trait.class.longyin"),
+        ("xuanji", "trait.class.xuanji"),
+        ("jiuling", "trait.class.jiuling"),
+        ("xuehe", "trait.class.xuehe"),
+        ("tieyi", "trait.class.tieyi"),
+        ("suwen", "trait.class.suwen")
+    ];
+
+    private List<TraitRankingRow> _majorTraitRanking = new();
+    private List<TraitRankingRow> _minorTraitRanking = new();
+    private string? _traitSwapFromId;
+    private string? _traitSwapToId;
+    private double _traitSwapDeltaPct;
+
+    private IEnumerable<TraitDefinition> MajorTraits =>
+        TraitCatalog.Traits.Where(t => t.Category == TraitCategory.Major);
+
+    private IEnumerable<TraitDefinition> MinorTraits =>
+        TraitCatalog.Traits.Where(t => t.Category == TraitCategory.Minor);
+
+    private IEnumerable<string> EquippedMinorTraitIds =>
+        _attributePageModel.TraitSetup.MinorTraitIds
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id!)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
     private IEnumerable<InternalArtDefinition> PersonalInternalArts =>
         InternalArtCatalog.InternalArts.Where(a => !a.IsTeamBuff);
@@ -868,6 +1106,7 @@
         ComputeCoreMetrics();
         BuildMarginalSeries();
         RecalculateInternalArts();
+        RecalculateTraits();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -913,6 +1152,8 @@
         }
         _attributePageModel.InternalArtSetup ??= new InternalArtSetup();
         _attributePageModel.InternalArtSetup.EnsureSixSlots();
+        _attributePageModel.TraitSetup ??= new TraitSetup();
+        _attributePageModel.TraitSetup.EnsureSixSlots();
     }
 
     private void InitParameters()
@@ -1009,6 +1250,7 @@
             ComputeCoreMetrics();
             BuildMarginalSeries();
             RecalculateInternalArts();
+            RecalculateTraits();
             SaveInfo();
             await UpdateChartSafeAsync();
             await InvokeAsync(StateHasChanged);
@@ -1045,6 +1287,7 @@
             ComputeCoreMetrics();
             BuildMarginalSeries();
             RecalculateInternalArts();
+            RecalculateTraits();
             SaveInfo();
             await UpdateChartSafeAsync();
             Snackbar.Add(L.T("msg.success"), Severity.Success);
@@ -1292,6 +1535,125 @@
 
     #endregion
 
+    #region Traits Handlers
+
+    private void OnPlayerClassChanged(string cls)
+    {
+        _attributePageModel.TraitSetup.PlayerClass = cls;
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnMajorTraitChanged(string? traitId)
+    {
+        _attributePageModel.TraitSetup.MajorTraitId = traitId;
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnMinorTraitChanged(int index, string? traitId)
+    {
+        _attributePageModel.TraitSetup.EnsureSixSlots();
+        _attributePageModel.TraitSetup.MinorTraitIds[index] = traitId;
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnTraitLevelChanged(int val)
+    {
+        _attributePageModel.TraitSetup.TraitLevel = Math.Clamp(val, 1, 60);
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnAgilityChanged(int val)
+    {
+        _attributePageModel.TraitSetup.Agility = Math.Clamp(val, 0, 5000);
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnVitalityChanged(int val)
+    {
+        _attributePageModel.TraitSetup.Vitality = Math.Clamp(val, 0, 5000);
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnEnduranceChanged(int val)
+    {
+        _attributePageModel.TraitSetup.Endurance = Math.Clamp(val, 0, 5000);
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnWuGouChanged(bool val)
+    {
+        _attributePageModel.TraitSetup.HasWuGouUpgrade = val;
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void OnZhaiZhaiChanged(bool val)
+    {
+        _attributePageModel.TraitSetup.IsZhaiZhaiMenDisciple = val;
+        RecalculateTraits();
+        SaveInfo();
+    }
+
+    private void RecalculateTraits()
+    {
+        if (TraitCatalog.Traits.Length == 0 || _attributePageModel.PageEnemyInfo == null)
+        {
+            _majorTraitRanking = new List<TraitRankingRow>();
+            _minorTraitRanking = new List<TraitRankingRow>();
+            _traitSwapDeltaPct = 0.0;
+            return;
+        }
+
+        var (majors, minors) = TraitUtility.EvaluateAllTraitsRanking(
+            _attributePageModel.PageCalculateInfo,
+            _attributePageModel.PageEnemyInfo,
+            _attributePageModel.TraitSetup,
+            _attributePageModel.InternalArtSetup.BasePanelAttackPct,
+            TraitCatalog.Traits);
+
+        _majorTraitRanking = majors;
+        _minorTraitRanking = minors;
+        RecalculateTraitSwap();
+    }
+
+    private void RecalculateTraitSwap()
+    {
+        if (TraitCatalog.Traits.Length == 0 || _attributePageModel.PageEnemyInfo == null)
+        {
+            _traitSwapDeltaPct = 0.0;
+            return;
+        }
+
+        var catalog = TraitCatalog.Traits.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var candidateMinors = _attributePageModel.TraitSetup.MinorTraitIds
+            .Where(id => string.IsNullOrEmpty(_traitSwapFromId) || !string.Equals(id, _traitSwapFromId, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (!string.IsNullOrEmpty(_traitSwapToId))
+        {
+            candidateMinors.RemoveAll(id => string.Equals(id, _traitSwapToId, StringComparison.OrdinalIgnoreCase));
+            candidateMinors.Add(_traitSwapToId);
+        }
+
+        _traitSwapDeltaPct = TraitUtility.CompareTraitSets(
+            _attributePageModel.PageCalculateInfo,
+            _attributePageModel.PageEnemyInfo,
+            _attributePageModel.TraitSetup,
+            _attributePageModel.InternalArtSetup.BasePanelAttackPct,
+            _attributePageModel.TraitSetup.MajorTraitId,
+            candidateMinors,
+            catalog);
+    }
+
+    #endregion
+
     #region UI Actions & Helpers
 
     private async Task ResetDeltaInputs()
@@ -1310,6 +1672,7 @@
         ComputeCoreMetrics();
         BuildMarginalSeries();
         RecalculateInternalArts();
+        RecalculateTraits();
         SaveInfo();
         await UpdateChartSafeAsync();
     }
@@ -1330,6 +1693,7 @@
         ComputeCoreMetrics();
         BuildMarginalSeries();
         RecalculateInternalArts();
+        RecalculateTraits();
         SaveInfo();
         await UpdateChartSafeAsync();
     }

@@ -38,5 +38,7 @@ public static class ConstText
 
     public const string InternalArtsConfigPath = "data/internalArts_212.json";
 
+    public const string TraitsConfigPath = "data/traits_212.json";
+
     public const string LocalizationPath = "Localization/vi_VN.json";
 }

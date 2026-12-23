@@ -18,6 +18,8 @@ namespace NshmCalculator.MudClient.Utilities;
 [JsonSerializable(typeof(KiUpdatePageModel))]
 [JsonSerializable(typeof(InternalArtConfig))]
 [JsonSerializable(typeof(InternalArtSetup))]
+[JsonSerializable(typeof(TraitConfig))]
+[JsonSerializable(typeof(TraitSetup))]
 [JsonSerializable(typeof(AttributePageModel))]
 [JsonSerializable(typeof(BackupBundle))]
 internal partial class AppJsonContext : JsonSerializerContext

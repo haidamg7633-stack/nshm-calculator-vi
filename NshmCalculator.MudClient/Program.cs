@@ -46,6 +46,7 @@ Dictionary<string, string> tipsDictionary = new Dictionary<string, string>();
 GameData gameData = new GameData();
 KiUpdateConfig kiUpdateConfig = new KiUpdateConfig();
 InternalArtConfig internalArtConfig = new InternalArtConfig();
+TraitConfig traitConfig = new TraitConfig();
 ILocalizationService localizationService = new LocalizationService();
 
 long timeTicks = DateTime.Now.Ticks;
@@ -114,11 +115,26 @@ catch (Exception ex)
 }
 
 
+try
+{
+    var traitsJson = await client.GetStringAsync(ConstText.TraitsConfigPath + $"?t={timeTicks}");
+    if (!string.IsNullOrEmpty(traitsJson))
+    {
+        traitConfig = JsonSerializer.Deserialize(traitsJson, AppJsonContext.Default.TraitConfig) ?? new TraitConfig();
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine("Traits config load fallback: " + ex.Message);
+}
+
+
 builder.Services.AddSingleton(updateLogs);
 builder.Services.AddSingleton(tipsDictionary);
 builder.Services.AddSingleton(gameData);
 builder.Services.AddSingleton(kiUpdateConfig);
 builder.Services.AddSingleton(internalArtConfig);
+builder.Services.AddSingleton(traitConfig);
 builder.Services.AddSingleton(localizationService);
 builder.Services.AddSingleton<UiThemeState>();
 /*后面如果动态配置项多了考虑直接做一个大类*/
