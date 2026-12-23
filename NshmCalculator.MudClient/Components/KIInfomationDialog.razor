@@ -4,6 +4,7 @@
 @using NshmCalculator.Shared.Models.BaseModel.Enums
 @* ReSharper disable once IdentifierTypo *@
 @inject ISnackbar Snackbar
+@inject ILocalizationService L
 
 <MudDialog>
     <DialogContent>
@@ -12,130 +13,128 @@
                 <ObjectGraphDataAnnotationsValidator/>
                 <MudGrid>
                     <MudItem xs="12">
-                        <MudTextField ShrinkLabel @bind-Value="Info.Name" For="@(() => Info.Name)" Label="内功名称" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.Name" For="@(() => Info.Name)" Label="@L.T("kiDialog.nameLabel")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudTextField ShrinkLabel @bind-Value="Info.RateScore" For="@(() => Info.RateScore)" Label="内功评分（可留空）" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.RateScore" For="@(() => Info.RateScore)" Label="@L.T("kiDialog.scoreLabel")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseStamina" For="@(() => Info.IncreaseStamina)" Label="耐力" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseStamina" For="@(() => Info.IncreaseStamina)" Label="@L.T("field.stamina")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseVitality" For="@(() => Info.IncreaseVitality)" Label="根骨" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseVitality" For="@(() => Info.IncreaseVitality)" Label="@L.T("field.vitality")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseStrength" For="@(() => Info.IncreaseStrength)" Label="气海/力量" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseStrength" For="@(() => Info.IncreaseStrength)" Label="@L.T("field.strength")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseLightness" For="@(() => Info.IncreaseLightness)" Label="身法" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseLightness" For="@(() => Info.IncreaseLightness)" Label="@L.T("field.lightness")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseFullAttack" For="@(() => Info.IncreaseFullAttack)" Label="攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseFullAttack" For="@(() => Info.IncreaseFullAttack)" Label="@L.T("field.attack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseHalfAttack" For="@(() => Info.IncreaseHalfAttack)" Label="大小攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseHalfAttack" For="@(() => Info.IncreaseHalfAttack)" Label="@L.T("field.halfAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseRestraint" For="@(() => Info.IncreaseRestraint)" Label="首领克制" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseRestraint" For="@(() => Info.IncreaseRestraint)" Label="@L.T("field.bossRestraint")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseElementAttack" For="@(() => Info.IncreaseElementAttack)" Label="属性攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseElementAttack" For="@(() => Info.IncreaseElementAttack)" Label="@L.T("field.elementAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseBreakDefense" For="@(() => Info.IncreaseBreakDefense)" Label="破防" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseBreakDefense" For="@(() => Info.IncreaseBreakDefense)" Label="@L.T("field.breakDefense")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseHit" For="@(() => Info.IncreaseHit)" Label="命中" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseHit" For="@(() => Info.IncreaseHit)" Label="@L.T("field.hit")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4">
-                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseCriticalHits" For="@(() => Info.IncreaseCriticalHits)" HelperText="填入数字即可" Label="会心" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="Info.IncreaseCriticalHits" For="@(() => Info.IncreaseCriticalHits)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("field.crit")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="4" Style="display: flex; justify-content: center;">
-                        <MudButton StartIcon="@Icons.Material.Filled.DeleteForever" Variant="Variant.Filled" Color="MudBlazor.Color.Error" Class="@DeleteBtnClass" OnClick="OnDelete">删除内功</MudButton>
+                        <MudButton StartIcon="@Icons.Material.Filled.DeleteForever" Variant="Variant.Filled" Color="MudBlazor.Color.Error" Class="@DeleteBtnClass" OnClick="OnDelete">@L.T("kiDialog.deleteBtn")</MudButton>
                     </MudItem>
                 </MudGrid>
             </EditForm>
         </MudContainer>
-        
-        <MudMessageBox @ref="mbox" Title="删除提示" CancelText="点错了">
+
+        <MudMessageBox @ref="mbox" Title="@L.T("kiDialog.deleteTitle")" CancelText="@L.T("kiDialog.deleteCancel")">
             <MessageContent>
-                是否要删除名称为
+                @L.T("kiDialog.deleteConfirmPrefix")
                 <MudElement HtmlTag="span"
                             Class="ms-1"
                             Style="color:red;font-weight:bold;">
                     @Info.Name
                 </MudElement>
-                的内功<p/>一旦删除则<b><i>无法恢复</i></b>，是否继续？
+                @L.T("kiDialog.deleteConfirmMiddle")<p/>@L.T("kiDialog.deleteConfirmSuffix")
             </MessageContent>
             <YesButton>
-                <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever">继续</MudButton>
+                <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever">@L.T("common.continue")</MudButton>
             </YesButton>
         </MudMessageBox>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">取消</MudButton>
-        <MudButton Color="MudBlazor.Color.Primary" OnClick="Submit">确定</MudButton>
+        <MudButton OnClick="Cancel">@L.T("common.cancel")</MudButton>
+        <MudButton Color="MudBlazor.Color.Primary" OnClick="Submit">@L.T("common.confirm")</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
-    private EditForm _editForm;
+    private EditForm _editForm = null!;
 
     [CascadingParameter] private MudDialogInstance? MudDialog { get; set; }
 
-    [Parameter] public ICharacterAttributes AttributeInfo { get; set; }
+    [Parameter] public ICharacterAttributes AttributeInfo { get; set; } = null!;
 
     [Parameter] public EventCallback<KIInfo> OnHandle { get; set; }
-    
-    [Inject] private IDialogService DialogService { get; set; }
 
-    private KIInfo Info { get; set; }
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+
+    private KIInfo Info { get; set; } = new();
 
     private bool _createMode { get; set; }
-    
-    private string DeleteBtnClass { get; set; }
-    
-    MudMessageBox mbox { get; set; }
 
+    private string DeleteBtnClass { get; set; } = string.Empty;
+
+    MudMessageBox mbox { get; set; } = null!;
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (AttributeInfo is KIInfo info) //已有内功的编辑
+        if (AttributeInfo is KIInfo info)
         {
             _createMode = false;
-            MudDialog.Title = $"内功信息编辑-{info.Name}";
-            Info = info; //确认一下数据传递的情况
+            MudDialog?.SetTitle(L.T("kiDialog.editTitle", info.Name ?? string.Empty));
+            Info = info;
         }
-        else //新内功的增加
+        else
         {
             _createMode = true;
-            MudDialog.Title = "内功";
+            MudDialog?.SetTitle(L.T("kiDialog.createTitle"));
             Info = new KIInfo(AttributeInfo);
         }
 
         DeleteBtnClass = _createMode ? "pl-3 pf-3 pb-1 pt-1 mt-2 mb-6 invisible" : "pl-3 pf-3 pb-1 pt-1 mt-2 mb-6";
     }
 
-
     private void Cancel()
     {
-        MudDialog.Cancel();
+        MudDialog?.Cancel();
     }
 
     private async Task Submit()
     {
-        if (!_editForm.EditContext.Validate())
+        if (!_editForm.EditContext!.Validate())
         {
-            Snackbar.Add(ConstText.WarningText, Severity.Warning);
+            Snackbar.Add(L.T("msg.warning"), Severity.Warning);
             return;
         }
 
         Info.ParaStatus = _createMode ? ParaEnum.Create : ParaEnum.Normal;
         Info.UpdateSummary();
-        
+
         await OnHandle.InvokeAsync(Info);
-        MudDialog.Close(DialogResult.Ok(true));
+        MudDialog?.Close(DialogResult.Ok(true));
     }
 
     private async void OnDelete()
@@ -147,8 +146,8 @@
         }
 
         Info.ParaStatus = ParaEnum.Delete;
-        
+
         await OnHandle.InvokeAsync(Info);
-        MudDialog.Close(DialogResult.Ok(true));
+        MudDialog?.Close(DialogResult.Ok(true));
     }
 }

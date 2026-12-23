@@ -4,6 +4,7 @@
 @inherits LayoutComponentBase
 @inject NavigationManager NavigationManager
 @inject ISyncLocalStorageService LocalStorage
+@inject ILocalizationService L
 
 @rendermode InteractiveWebAssembly
 
@@ -14,7 +15,7 @@
 <MudLayout>
     <MudAppBar Elevation="1" Color="MudBlazor.Color.Info" Dense="true">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="MudBlazor.Color.Inherit" Edge="Edge.Start" OnClick="@((_) => DrawerToggle())"/>
-        <MudText Typo="Typo.h6">逆水寒手游计算器</MudText>
+        <MudText Typo="Typo.h6">@L.T("app.title")</MudText>
         <MudSpacer/>
         <MudIconButton Icon="@Icons.Custom.Brands.GitHub" Color="MudBlazor.Color.Inherit" Edge="Edge.End" OnClick="@OnGithubClick"/>
     </MudAppBar>
@@ -24,15 +25,14 @@
     <MudMainContent style="margin:12px">
         <div class="content" px="4" style="padding-bottom:60px">
             @Body
-            <MudMessageBox @ref="mbox" Title="仓库地址">
+            <MudMessageBox @ref="mbox" Title="@L.T("layout.repoTitle")">
                 <MessageContent>
-                    计算器Github地址：https://github.com/dellbeat/NshmCalculator<p/>
-                    点击进入<a href="https://github.com/dellbeat/NshmCalculator" style="color:red;font-weight:bold;" target="_blank" rel="noopener noreferrer">Github仓库</a>
-                    (因网络原因可能会无法打开，请留意)<p/>
-                    欢迎提出宝贵建议（如果是Star、Pr就更好了(*^▽^*)）
+                    @L.T("layout.repoOriginText")<p/>
+                    <a href="https://github.com/dellbeat/NshmCalculator" style="color:red;font-weight:bold;" target="_blank" rel="noopener noreferrer">@L.T("layout.repoOpenLink")</a><p/>
+                    @L.T("layout.repoNote")
                 </MessageContent>
                 <YesButton>
-                    <MudButton>好的</MudButton>
+                    <MudButton>@L.T("common.ok")</MudButton>
                 </YesButton>
             </MudMessageBox>
         </div>
@@ -47,7 +47,7 @@
     </MudMainContent>
     <MudAppBar Elevation="0" Color="MudBlazor.Color.Dark" Style="top: auto; bottom: 0" Dense="true" Fixed="true">
         <MudGrid Justify="Justify.Center">
-            <MudText Style="font-size:small">@ConstText.FooterText</MudText>
+            <MudText Style="font-size:small">@L.T("app.footer")</MudText>
         </MudGrid>
     </MudAppBar>
 </MudLayout>
@@ -70,6 +70,13 @@
             AppbarBackground = new MudBlazor.Utilities.MudColor("#1DACD6"),
             Primary = new MudBlazor.Utilities.MudColor("#1DACD6"),
             Secondary = new MudBlazor.Utilities.MudColor("#48D1CC"),
+        },
+        Typography = new Typography()
+        {
+            Default = new Default()
+            {
+                FontFamily = new[] { "Be Vietnam Pro", "Segoe UI", "Roboto", "Arial", "sans-serif" }
+            }
         }
     };
 

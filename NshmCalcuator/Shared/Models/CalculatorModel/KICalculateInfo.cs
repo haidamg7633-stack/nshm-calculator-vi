@@ -12,54 +12,54 @@ public class KICalculateInfo : PlayerBaseInfo, ICharacterAttributes
     #region 新增数值
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseStamina { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseVitality { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseStrength { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseLightness { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseFullAttack { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseHalfAttack { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseElementAttack { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseRestraint { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseCriticalHits { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseBreakDefense { get; set; }
     
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseHit { get; set; }
 
     /// <summary>
     /// 新增会伤率
     /// </summary>
     [Required]
-    [Range(0, 10, ErrorMessage = "请保证新增会伤百分比在0.0-10.0范围内")]
+    [Range(0, 10, ErrorMessage = "Vui lòng nhập % Sát Thương Chí Mạng cộng thêm trong khoảng 0.0 - 10.0")]
     public double IncreaseCriticalRate { get; set; }
 
     #endregion

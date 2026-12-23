@@ -8,6 +8,7 @@ using NshmCalculator.Shared.Models;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using NshmCalculator.MudClient;
+using NshmCalculator.Shared.Localization;
 using NshmCalculator.Shared.Models.BaseModel;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -42,8 +43,19 @@ builder.Services.AddBlazoredLocalStorage();
 UpdateLog[] updateLogs = new UpdateLog[] { };
 Dictionary<string, string> tipsDictionary = new Dictionary<string, string>();
 GameData gameData = new GameData();
+ILocalizationService localizationService = new LocalizationService();
 
 long timeTicks = DateTime.Now.Ticks;
+
+try
+{
+    var viJson = await client.GetStringAsync(ConstText.LocalizationPath + $"?t={timeTicks}");
+    localizationService = LocalizationService.LoadFromJson(viJson);
+}
+catch (Exception ex)
+{
+    Console.WriteLine("Localization load fallback: " + ex.Message);
+}
 
 var gameConfigJson = await client.GetStringAsync(ConstText.GameConfigPath + $"?t={timeTicks}");
 if (!string.IsNullOrEmpty(gameConfigJson))
@@ -75,6 +87,7 @@ if (!string.IsNullOrEmpty(tipsJson))
 builder.Services.AddSingleton(updateLogs);
 builder.Services.AddSingleton(tipsDictionary);
 builder.Services.AddSingleton(gameData);
+builder.Services.AddSingleton(localizationService);
 /*后面如果动态配置项多了考虑直接做一个大类*/
 
 #endregion

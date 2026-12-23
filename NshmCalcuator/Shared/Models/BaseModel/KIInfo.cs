@@ -20,7 +20,7 @@ public class KIInfo : ICharacterAttributes
     /// <summary>
     /// 内功名称
     /// </summary>
-    [Required(ErrorMessage = "请给内功一个称呼")]
+    [Required(ErrorMessage = "Vui lòng nhập tên Nội Công")]
     public string? Name { get; set; }
 
     //TODO：考虑是否要加内功类型（图片可能暂时不太现实）
@@ -32,37 +32,37 @@ public class KIInfo : ICharacterAttributes
 
     #region 数值
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseStamina { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseVitality { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseStrength { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseLightness { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseFullAttack { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseHalfAttack { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseElementAttack { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseRestraint { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseCriticalHits { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseBreakDefense { get; set; }
 
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int IncreaseHit { get; set; }
 
     #endregion
@@ -200,5 +200,34 @@ public class KIInfo : ICharacterAttributes
         {
             NumberSummary = "无数值";
         }
+    }
+
+    /// <summary>
+    /// Kết xuất chuỗi tóm tắt chỉ số Nội Công đã dịch qua LocalizationService mà không làm thay đổi khóa logic trong _nameDic.
+    /// </summary>
+    public string GetLocalizedSummary(Func<string, string> translate)
+    {
+        var summary = "";
+        int validCount = 0;
+        foreach (var propertyInfo in _infos)
+        {
+            if (propertyInfo.GetValue(this) is int number and > 0)
+            {
+                if (validCount > 0 && validCount % 3 == 0)
+                {
+                    summary += "\r\n";
+                }
+                else if (!string.IsNullOrEmpty(summary))
+                {
+                    summary += " / ";
+                }
+
+                string label = translate(_nameDic[propertyInfo.Name]);
+                summary += $"{label}: {number}";
+                validCount++;
+            }
+        }
+
+        return string.IsNullOrEmpty(summary) ? translate("无数值") : summary;
     }
 }

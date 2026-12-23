@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="一款集合了网络上部分计算手游属性数值的在线计算器，方便手机端的小伙伴使用。">
-    <title>逆水寒手游计算器</title>
+    <meta name="description" content="Bộ công cụ tính toán sát thương PvE Nghịch Thủy Hàn mùa 2.1 (bản Việt hóa chuẩn VNG).">
+    <title>Bộ Tính Sát Thương PvE Nghịch Thủy Hàn 2.1</title>
     <style>
         #loading-tip {
             position: absolute;
@@ -13,16 +13,19 @@
             font-weight: bold;
             inset: calc(25vh + 9.5rem) 0 auto 0.2rem;
             display: flex;
-            justify-content: center; /* 水平居中 */
-            align-items: center;    /* 垂直居中 */
+            justify-content: center;
+            align-items: center;
         }
         #refresh-button:hover {
             background-color: #0056b3;
         }
     </style>
     <base href="/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/app.css?v=1.2.1" />
+    <link rel="stylesheet" href="css/app.css?v=2.1.0" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link href="NshmCalculator.MudClient.styles.css" rel="stylesheet" />
     <link href="css/roboto.css" rel="stylesheet" />
@@ -39,19 +42,19 @@
             <circle r="40%" cx="50%" cy="50%" />
         </svg>
         <div class="loading-progress-text"></div>
-        <div class="loading-watting-text">如首次加载，可能需要等待10~20秒</div>
+        <div class="loading-watting-text">Lần tải đầu tiên có thể mất khoảng 10~20 giây</div>
         <div id="loading-tip" hidden="true">
-            页面还未显示？可点击<button onclick="location.reload()" id="refresh-button" class="refresh-button">刷新</button>更新缓存。
+            Trang chưa hiển thị? Hãy nhấn<button onclick="location.reload()" id="refresh-button" class="refresh-button">Tải lại</button>để cập nhật bộ nhớ đệm.
         </div>
     </div>
 
     <div id="blazor-error-ui">
-        加载出现错误，可能是浏览器版本过低。
+        Đã xảy ra lỗi khi tải ứng dụng, có thể phiên bản trình duyệt đã cũ.
         <p/>
-        请使用Chrome大于等于95/Safari大于等于16.4的版本，感谢理解~
+        Vui lòng sử dụng Chrome từ bản 95 trở lên hoặc Safari từ bản 16.4 trở lên.
         <p/>
-        如确认版本满足条件，可联系开发者，也可以尝试
-        <a href="" class="reload">重新加载</a>
+        Bạn cũng có thể thử
+        <a href="" class="reload">Tải lại trang</a>
         <a class="dismiss">🗙</a>
     </div>
     <script>
@@ -60,14 +63,12 @@
 
             if (element) {
                 if (element.hidden) {
-                    // 通过 hidden 属性设置为显示状态
                     element.hidden = false;
                 } else {
-                    // 通过 hidden 属性设置为隐藏状态
                     element.hidden = true;
                 }
             }
-        }, 15000); // 设置5秒后显示提示
+        }, 15000);
     </script>
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
@@ -76,7 +77,6 @@
         import { BrotliDecode } from '/js/decode.min.js';
         Blazor.start({
             loadBootResource: function (type, name, defaultUri, integrity) {
-                // 注意：这里使用localhost的时候不会启动压缩
                 if (type !== 'dotnetjs' && location.hostname !== 'localhost' && type !== 'configuration') {
                     return (async function () {
                         const response = await fetch(defaultUri + '.br', { cache: 'no-cache' });

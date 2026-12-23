@@ -1,11 +1,13 @@
-﻿<MudDialog DisableSidePadding="true">
+﻿@inject ILocalizationService L
+
+<MudDialog DisableSidePadding="true">
     <DialogContent>
         <MudContainer Style="max-height: 300px; overflow-y: scroll">
             @ContentText
         </MudContainer>
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Filled" OnClick="Submit">我明白了</MudButton>
+        <MudButton Variant="Variant.Filled" OnClick="Submit">@L.T("common.understood")</MudButton>
     </DialogActions>
 </MudDialog>
 

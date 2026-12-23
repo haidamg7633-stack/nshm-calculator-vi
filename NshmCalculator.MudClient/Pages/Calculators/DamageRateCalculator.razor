@@ -11,16 +11,17 @@
 @inject IDialogService Dialog
 @* ReSharper disable once CollectionNeverUpdated.Local *@
 @inject Dictionary<string,string> TipsDictionary
+@inject ILocalizationService L
 
 
-<PageTitle>逆水寒手游增伤率计算器</PageTitle>
+<PageTitle>@L.T("dmg.pageTitle")</PageTitle>
 <MudGrid>
     <MudItem xs="12">
         <MudPaper Class="d-flex align-center justify-center py-8">
             <MudStack AlignItems="AlignItems.Center">
-                <MudText Typo="Typo.h4">增伤率计算器</MudText>
+                <MudText Typo="Typo.h4">@L.T("dmg.header")</MudText>
                 <MudText Typo="Typo.h6" Align="MudBlazor.Align.Center">
-                    <MudChip Icon="@Icons.Material.Filled.Person" Color="MudBlazor.Color.Tertiary">B站@白宝正不正</MudChip>
+                    <MudChip Icon="@Icons.Material.Filled.Person" Color="MudBlazor.Color.Tertiary">@L.T("dmg.credit")</MudChip>
                 </MudText>
             </MudStack>
         </MudPaper>
@@ -30,113 +31,109 @@
             <EditForm Model="@_damageRatePageModel" OnValidSubmit="Calculate" OnInvalidSubmit="WarningTips">
                 <MudGrid>
                     <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">玩家基础面板</MudText>
+                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.playerBasePanel")</MudText>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseAttack)" Label="基础攻击" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseAttack)" Label="@L.T("stat.baseAttack")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseRestraint" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseRestraint)" Label="基础克制" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseRestraint" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseRestraint)" Label="@L.T("stat.baseRestraintShort")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseElementAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseElementAttack)" Label="基础属性攻击" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseElementAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseElementAttack)" Label="@L.T("stat.baseElementAttack")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseBreakDefense" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseBreakDefense)" Label="基础破防" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseBreakDefense" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseBreakDefense)" Label="@L.T("stat.baseBreakDefense")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseHit" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseHit)" Label="基础命中" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseHit" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseHit)" Label="@L.T("stat.baseHit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseCriticalHits)" Label="基础会心" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseCriticalHits)" Label="@L.T("stat.baseCrit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseCriticalRate)" Label="基础会伤" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseCriticalRate)" Label="@L.T("stat.baseCritDamageShort")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" HelperText="填入数字即可" Label="周天会心率" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _damageRatePageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.baseZtCritRate")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true"></MudDivider>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">敌方面板</MudText>
+                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.enemyPanel")</MudText>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.Defense" For="@(() => _damageRatePageModel.PageEnemyInfo.Defense)" Label="敌方防御" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.Defense" For="@(() => _damageRatePageModel.PageEnemyInfo.Defense)" Label="@L.T("stat.enemyDefense")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.Block" For="@(() => _damageRatePageModel.PageEnemyInfo.Block)" Label="敌方格挡" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.Block" For="@(() => _damageRatePageModel.PageEnemyInfo.Block)" Label="@L.T("stat.enemyBlock")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.AntiRestraint" For="@(() => _damageRatePageModel.PageEnemyInfo.AntiRestraint)" Label="敌方抵御" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.AntiRestraint" For="@(() => _damageRatePageModel.PageEnemyInfo.AntiRestraint)" Label="@L.T("stat.enemyAntiRestraint")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.AntiCriticalHits" For="@(() => _damageRatePageModel.PageEnemyInfo.AntiCriticalHits)" Label="敌方会心抗性" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.AntiCriticalHits" For="@(() => _damageRatePageModel.PageEnemyInfo.AntiCriticalHits)" Label="@L.T("stat.enemyAntiCrit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _damageRatePageModel.PageEnemyInfo.AntiElementAttack)" Label="敌方元素抗性" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _damageRatePageModel.PageEnemyInfo.AntiElementAttack)" Label="@L.T("stat.enemyAntiElement")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center justify-center">
-                        <MudChip Color="MudBlazor.Color.Info">满命中(1.3调整)：@_damageRatePageModel.PageEnemyInfo.FullHit</MudChip>
+                        <MudChip Color="MudBlazor.Color.Info">@L.T("dmg.fullHitChip", _damageRatePageModel.PageEnemyInfo.FullHit)</MudChip>
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true" />
                     </MudItem>
                     <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">玩家新增面板</MudText>
+                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.playerIncreasePanel")</MudText>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseAttack)" Label="新增攻击" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseAttack)" Label="@L.T("stat.incAttack")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseRestraint" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseRestraint)" Label="新增克制" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseRestraint" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseRestraint)" Label="@L.T("stat.incRestraint")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseElementAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseElementAttack)" Label="新增属性攻击" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseElementAttack" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseElementAttack)" Label="@L.T("stat.incElementAttack")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseBreakDefense" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseBreakDefense)" Label="新增破防" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseBreakDefense" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseBreakDefense)" Label="@L.T("stat.incBreakDefense")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseHit" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseHit)" Label="新增命中" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseHit" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseHit)" Label="@L.T("stat.incHit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseCriticalHits" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseCriticalHits)" HelperText="填入数字即可" Label="新增会心" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseCriticalHits" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseCriticalHits)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCrit")" Variant="Variant.Outlined" />
                     </MudItem>
-                    @* <MudItem xs="6" sm="4"> *@
-                    @*     <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseBreakAirShield" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseBreakAirShield)" Label="新增破盾(新)" Variant="Variant.Outlined" /> *@
-                    @* </MudItem> *@
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="填入数字即可" Label="新增会伤率" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_damageRatePageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _damageRatePageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true" />
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center justify-center">
                         <MudStack Row="true" Spacing="4">
-                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" Class="d-flex" ButtonType="ButtonType.Submit">计算</MudButton>
-                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Default" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ShowTips">帮助说明</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" Class="d-flex" ButtonType="ButtonType.Submit">@L.T("common.calculate")</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Default" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ShowTips">@L.T("common.help")</MudButton>
                         </MudStack>
                     </MudItem>
                 </MudGrid>
                 <ObjectGraphDataAnnotationsValidator />
             </EditForm>
-         </MudPaper>
-     </MudItem>
-     <MudItem xs="12">
-         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-             <MudChip Color="MudBlazor.Color.Info">增伤百分比：@_damageRatePageModel.PageCalculateInfo.Result.ToString("P2")</MudChip>
-                <MudChip Color="MudBlazor.Color.Info">实际命中率：@_damageRatePageModel.PageCalculateInfo.HitRate.ToString("P2")</MudChip>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
+            <MudChip Color="MudBlazor.Color.Info">@L.T("dmg.resultPercent", _damageRatePageModel.PageCalculateInfo.Result.ToString("P2"))</MudChip>
+            <MudChip Color="MudBlazor.Color.Info">@L.T("dmg.actualHitRate", _damageRatePageModel.PageCalculateInfo.HitRate.ToString("P2"))</MudChip>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
 
-    @code {
+@code {
     private readonly DialogParameters<TipsDialog> _tipsDialogParameters = new();
     private readonly DialogOptions _tipsDialogOptions = new();
     private DamageRatePageModel _damageRatePageModel = new();
-    private bool _readOnlyMode = true;
 
     protected override void OnInitialized()
     {
@@ -148,8 +145,13 @@
 
     private void InitParameters()
     {
-        TipsDictionary.TryGetValue("damageRate", out string? tips);
-        _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips));
+        string? tips = L.ContainsKey("tips.damageRate") ? L.T("tips.damageRate") : null;
+        if (string.IsNullOrEmpty(tips))
+        {
+            TipsDictionary.TryGetValue("damageRate", out tips);
+        }
+
+        _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips ?? L.T("common.noContent")));
         _tipsDialogOptions.CloseButton = true;
     }
 
@@ -166,7 +168,7 @@
         }
         catch (Exception e)
         {
-            Console.WriteLine("增伤率计算器出现异常:" + e);
+            Console.WriteLine("DamageRateCalculator LocalStorage error: " + e);
             _damageRatePageModel = new();
         }
 
@@ -177,11 +179,13 @@
 
     private Task Calculate(EditContext context)
     {
-        //无需验证命中和，已做修复处理
-
         try
         {
             var calculateInfo = _damageRatePageModel.PageCalculateInfo;
+            calculateInfo.BaseBreakAirShield = 0;
+            calculateInfo.IncreaseBreakAirShield = 0;
+            _damageRatePageModel.PageEnemyInfo.AirShield = 0;
+
             var result = CalculatorUtility.CalculateIncreaseRate(_damageRatePageModel.PageCalculateInfo, _damageRatePageModel.PageEnemyInfo, calculateInfo.IncreaseAttack, calculateInfo.IncreaseBreakDefense,
                 calculateInfo.IncreaseElementAttack, calculateInfo.IncreaseRestraint, calculateInfo.IncreaseHit, calculateInfo.IncreaseCriticalHits, calculateInfo.IncreaseCriticalRate, true);
             _damageRatePageModel.PageCalculateInfo.Result = result.Item1;
@@ -189,11 +193,11 @@
             _damageRatePageModel.PageCalculateInfo.CalculateTime = DateTime.Now;
 
             SaveInfo();
-            Snackbar.Add(ConstText.SuccessText, Severity.Success);
+            Snackbar.Add(L.T("msg.success"), Severity.Success);
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            Snackbar.Add(ConstText.ExceptionText, Severity.Warning);
+            Snackbar.Add(L.T("msg.exception"), Severity.Warning);
         }
 
         return Task.CompletedTask;
@@ -201,13 +205,13 @@
 
     private Task WarningTips()
     {
-        Snackbar.Add(ConstText.WarningText, Severity.Warning);
+        Snackbar.Add(L.T("msg.warning"), Severity.Warning);
 
         return Task.CompletedTask;
     }
 
     private void ShowTips()
     {
-        Dialog.Show<TipsDialog>("帮助说明", _tipsDialogParameters, _tipsDialogOptions);
+        Dialog.Show<TipsDialog>(L.T("common.help"), _tipsDialogParameters, _tipsDialogOptions);
     }
 }

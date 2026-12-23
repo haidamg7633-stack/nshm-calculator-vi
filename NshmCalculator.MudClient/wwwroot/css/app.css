@@ -1,5 +1,5 @@
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 h1:focus {
@@ -62,7 +62,7 @@ a, .btn-link {
 }
 
     .blazor-error-boundary::after {
-        content: "\4e0d\5c0f\5fc3\51fa\9519\4e86\ff0c\53ef\4ee5\622a\56fe\8054\7cfb\4f5c\8005\007e."
+        content: "Đã xảy ra lỗi ngoài ý muốn, vui lòng tải lại trang."
     }
 
 .loading-progress {
@@ -95,7 +95,7 @@ a, .btn-link {
 }
 
     .loading-progress-text:after {
-        content: var(--blazor-load-percentage-text, "\52a0\8f7d\4e2d\002e\002e\002e");
+        content: var(--blazor-load-percentage-text, "Đang tải...");
     }
 
 

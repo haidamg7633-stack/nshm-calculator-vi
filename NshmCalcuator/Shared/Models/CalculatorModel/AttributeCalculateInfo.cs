@@ -11,7 +11,7 @@ public class AttributeCalculateInfo : PlayerBaseInfo
     /// 克制百分比
     /// </summary>
     [Required]
-    [Range(0, 100, ErrorMessage = "请保证克制百分比在0.0-100.0范围内")]
+    [Range(0, 100, ErrorMessage = "Vui lòng nhập % Khắc Chế trong khoảng 0.0 - 100.0")]
     public double BaseRestrainedRate { get; set; }
 
     #endregion
@@ -22,56 +22,56 @@ public class AttributeCalculateInfo : PlayerBaseInfo
     /// 新增攻击力
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseAttack { get; set; }
 
     /// <summary>
     /// 新增破防
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseBreakDefense { get; set; }
 
     /// <summary>
     /// 新增元素攻击
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseElementAttack { get; set; }
 
     /// <summary>
     /// 新增克制
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseRestraint { get; set; }
 
     /// <summary>
     /// 新增命中
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseHit { get; set; }
 
     /// <summary>
     /// 新增会心
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseCriticalHits { get; set; }
 
     /// <summary>
     /// 新增会伤率
     /// </summary>
     [Required]
-    [Range(-100, 1000, ErrorMessage = "请保证新增会伤百分比在-100.0-1000.0范围内")]
+    [Range(-100, 1000, ErrorMessage = "Vui lòng nhập % Sát Thương Chí Mạng cộng thêm trong khoảng -100.0 - 1000.0")]
     public double IncreaseCriticalRate { get; set; }
 
     /// <summary>
     /// 新增克制百分比
     /// </summary>
     [Required]
-    [Range(-100, 100, ErrorMessage = "请保证新增克制百分比在-100.0-100.0范围内")]
+    [Range(-100, 100, ErrorMessage = "Vui lòng nhập % Khắc Chế cộng thêm trong khoảng -100.0 - 100.0")]
     public double IncreaseRestrainedRate { get; set; }
 
 
@@ -79,21 +79,21 @@ public class AttributeCalculateInfo : PlayerBaseInfo
     /// 新增破盾值
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseBreakAirShield { get; set; }
 
     /// <summary>
     /// 新增忽视元素抗
     /// </summary>
     [Required]
-    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ -100000 đến 100000")]
     public int IncreaseIgnoreAntiElement { get; set; }
 
     /// <summary>
     /// 玩家周天会心率
     /// </summary>
     [Required]
-    [Range(-100, 100, ErrorMessage = "请保证周天会心百分比在-100.0-100.0范围内")]
+    [Range(-100, 100, ErrorMessage = "Vui lòng nhập % Chí Mạng Chu Thiên cộng thêm trong khoảng -100.0 - 100.0")]
     public double IncreaseZtCriticalHitsRate { get; set; }
 
     #endregion

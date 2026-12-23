@@ -16,15 +16,16 @@
 @* ReSharper disable once CollectionNeverUpdated.Local *@
 @inject Dictionary<string, string> TipsDictionary
 @inject GameData GameConfig
+@inject ILocalizationService L
 
-<PageTitle>逆水寒手游内功收益计算器</PageTitle>
+<PageTitle>@L.T("ki.pageTitle")</PageTitle>
 <MudGrid>
     <MudItem xs="12">
         <MudPaper Class="d-flex align-center justify-center py-8">
             <MudStack AlignItems="AlignItems.Center">
-                <MudText Typo="Typo.h4">内功收益计算器</MudText>
+                <MudText Typo="Typo.h4">@L.T("ki.header")</MudText>
                 <MudText Typo="Typo.h6" Align="Align.Center">
-                    <MudChip Icon="@Icons.Material.Filled.Person" Color="Color.Tertiary">NGA@UID:42330896</MudChip>
+                    <MudChip Icon="@Icons.Material.Filled.Person" Color="Color.Tertiary">@L.T("ki.credit")</MudChip>
                 </MudText>
             </MudStack>
         </MudPaper>
@@ -35,111 +36,111 @@
                 <ObjectGraphDataAnnotationsValidator/>
                 <MudGrid>
                     <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="Align.Center">玩家基础面板</MudText>
+                        <MudText Typo="Typo.subtitle2" Align="Align.Center">@L.T("common.playerBasePanel")</MudText>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseAttack" For="@(() => _kiPageModel.PageCalculateInfo.BaseAttack)" Label="基础攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseAttack" For="@(() => _kiPageModel.PageCalculateInfo.BaseAttack)" Label="@L.T("stat.baseAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseRestraint" For="@(() => _kiPageModel.PageCalculateInfo.BaseRestraint)" Label="基础克制" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseRestraint" For="@(() => _kiPageModel.PageCalculateInfo.BaseRestraint)" Label="@L.T("stat.baseRestraintShort")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseElementAttack" For="@(() => _kiPageModel.PageCalculateInfo.BaseElementAttack)" Label="基础属性攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseElementAttack" For="@(() => _kiPageModel.PageCalculateInfo.BaseElementAttack)" Label="@L.T("stat.baseElementAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseBreakDefense" For="@(() => _kiPageModel.PageCalculateInfo.BaseBreakDefense)" Label="基础破防" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseBreakDefense" For="@(() => _kiPageModel.PageCalculateInfo.BaseBreakDefense)" Label="@L.T("stat.baseBreakDefense")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseHit" For="@(() => _kiPageModel.PageCalculateInfo.BaseHit)" Label="基础命中" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseHit" For="@(() => _kiPageModel.PageCalculateInfo.BaseHit)" Label="@L.T("stat.baseHit")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _kiPageModel.PageCalculateInfo.BaseCriticalHits)" Label="基础会心" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _kiPageModel.PageCalculateInfo.BaseCriticalHits)" Label="@L.T("stat.baseCrit")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _kiPageModel.PageCalculateInfo.BaseCriticalRate)" Label="基础会伤" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _kiPageModel.PageCalculateInfo.BaseCriticalRate)" Label="@L.T("stat.baseCritDamageShort")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _kiPageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" HelperText="原计算器内固定为5%，请根据实际情况调整" Label="周天会心率" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _kiPageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" HelperText="@L.T("stat.baseZtCritRateKiHelper")" Label="@L.T("stat.baseZtCritRate")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true"></MudDivider>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="Align.Center">敌方面板</MudText>
+                        <MudText Typo="Typo.subtitle2" Align="Align.Center">@L.T("common.enemyPanel")</MudText>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.Defense" For="@(() => _kiPageModel.PageEnemyInfo.Defense)" Label="敌方防御" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.Defense" For="@(() => _kiPageModel.PageEnemyInfo.Defense)" Label="@L.T("stat.enemyDefense")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.Block" For="@(() => _kiPageModel.PageEnemyInfo.Block)" Label="敌方格挡" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.Block" For="@(() => _kiPageModel.PageEnemyInfo.Block)" Label="@L.T("stat.enemyBlock")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiRestraint" For="@(() => _kiPageModel.PageEnemyInfo.AntiRestraint)" Label="敌方抵御" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiRestraint" For="@(() => _kiPageModel.PageEnemyInfo.AntiRestraint)" Label="@L.T("stat.enemyAntiRestraint")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiCriticalHits" For="@(() => _kiPageModel.PageEnemyInfo.AntiCriticalHits)" Label="敌方会心抗性" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiCriticalHits" For="@(() => _kiPageModel.PageEnemyInfo.AntiCriticalHits)" Label="@L.T("stat.enemyAntiCrit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _kiPageModel.PageEnemyInfo.AntiElementAttack)" Label="敌方元素抗性" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _kiPageModel.PageEnemyInfo.AntiElementAttack)" Label="@L.T("stat.enemyAntiElement")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center justify-center">
-                        <MudChip Color="Color.Info">满命中(1.3调整)：@_kiPageModel.PageEnemyInfo.FullHit</MudChip>
+                        <MudChip Color="Color.Info">@L.T("ki.fullHitChip", _kiPageModel.PageEnemyInfo.FullHit)</MudChip>
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true"/>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="Align.Center">玩家新增面板</MudText>
+                        <MudText Typo="Typo.subtitle2" Align="Align.Center">@L.T("common.playerIncreasePanel")</MudText>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseStamina" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseStamina)" Label="新增耐力" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseStamina" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseStamina)" Label="@L.T("stat.incStamina")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseVitality" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseVitality)" Label="新增根骨" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseVitality" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseVitality)" Label="@L.T("stat.incVitality")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseStrength" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseStrength)" Label="新增气海/力量" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseStrength" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseStrength)" Label="@L.T("stat.incStrength")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseLightness" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseLightness)" Label="新增身法" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseLightness" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseLightness)" Label="@L.T("stat.incLightness")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseFullAttack" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseFullAttack)" Label="新增攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseFullAttack" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseFullAttack)" Label="@L.T("stat.incFullAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseHalfAttack" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseHalfAttack)" Label="新增大小攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseHalfAttack" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseHalfAttack)" Label="@L.T("stat.incHalfAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseRestraint" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseRestraint)" Label="新增克制" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseRestraint" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseRestraint)" Label="@L.T("stat.incRestraint")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseElementAttack" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseElementAttack)" Label="新增属性攻击" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseElementAttack" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseElementAttack)" Label="@L.T("stat.incElementAttack")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseBreakDefense" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseBreakDefense)" Label="新增破防" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseBreakDefense" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseBreakDefense)" Label="@L.T("stat.incBreakDefense")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseHit" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseHit)" Label="新增命中" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseHit" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseHit)" Label="@L.T("stat.incHit")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseCriticalHits" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseCriticalHits)" HelperText="填入数字即可" Label="新增会心" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseCriticalHits" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseCriticalHits)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCrit")" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="6" sm="3">
-                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="填入数字即可" Label="新增会伤率" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
+                        <MudTextField ShrinkLabel @bind-Value="_kiPageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _kiPageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="Color.Dark" Variant="Variant.Outlined"/>
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true"/>
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center justify-center">
                         <MudStack Row="true" Spacing="4">
-                            <MudSwitch T="bool" @bind-Value="@_kiPageModel.Version13Mode" Color="Color.Info" UnCheckedColor="Color.Dark" Label="1.3命中调整"></MudSwitch>
+                            <MudSwitch T="bool" @bind-Value="@_kiPageModel.Version13Mode" Color="Color.Info" UnCheckedColor="Color.Dark" Label="@L.T("ki.hitModeSwitch")"></MudSwitch>
                         </MudStack>
                     </MudItem>
                     <MudItem xs="12" Class="d-flex align-center justify-center">
                         <MudStack Row="true" Spacing="4">
-                            <MudButton Variant="Variant.Filled" Color="Color.Info" Class="d-flex" ButtonType="ButtonType.Button" OnClick="SaveToKI">另存为内功</MudButton>
-                            <MudButton Variant="Variant.Filled" Color="Color.Info" Class="d-flex" ButtonType="ButtonType.Submit">计算</MudButton>
-                            <MudButton Variant="Variant.Filled" Color="Color.Default" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ShowTips">帮助说明</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Info" Class="d-flex" ButtonType="ButtonType.Button" OnClick="SaveToKI">@L.T("ki.saveAsBtn")</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Info" Class="d-flex" ButtonType="ButtonType.Submit">@L.T("common.calculate")</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Default" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ShowTips">@L.T("common.help")</MudButton>
                         </MudStack>
                     </MudItem>
                 </MudGrid>
@@ -151,25 +152,25 @@
             <MudGrid>
                 <MudItem xs="12" Class="d-flex align-center justify-center">
                     <MudStack Row="true" Spacing="4">
-                        <MudChip Color="Color.Info">攻击分：@_kiPageModel.PageCalculateInfo.Score.ToString("F2")</MudChip>
-                        <MudChip Color="Color.Info">提升率：@_kiPageModel.PageCalculateInfo.Result.ToString("P3")</MudChip>
+                        <MudChip Color="Color.Info">@L.T("ki.attackScoreChip", _kiPageModel.PageCalculateInfo.Score.ToString("F2"))</MudChip>
+                        <MudChip Color="Color.Info">@L.T("ki.improveRateChip", _kiPageModel.PageCalculateInfo.Result.ToString("P3"))</MudChip>
                     </MudStack>
                 </MudItem>
                 <MudItem xs="12">
                     <MudExpansionPanels MultiExpansion="true" Class="ma-4">
-                        <MudExpansionPanel Text="最大基础词条加成参考（计算后显示）">
+                        <MudExpansionPanel Text="@L.T("ki.maxRefPanel")">
                             <MudTable T="BaseAttributeImprove" Items="@_improveScores" Bordered="true" Dense="true" Hover="true" Striped="true">
                                 <HeaderContent>
-                                    <MudTh>词条</MudTh>
-                                    <MudTh>最大值</MudTh>
-                                    <MudTh>攻击分</MudTh>
-                                    <MudTh>提升率</MudTh>
+                                    <MudTh>@L.T("ki.colStat")</MudTh>
+                                    <MudTh>@L.T("ki.colMaxVal")</MudTh>
+                                    <MudTh>@L.T("ki.colAttackScore")</MudTh>
+                                    <MudTh>@L.T("ki.colImprovePercent")</MudTh>
                                 </HeaderContent>
                                 <RowTemplate>
-                                    <MudTd DataLabel="基础词条">@context.Name</MudTd>
-                                    <MudTd DataLabel="最大投放值">@context.MaxValue </MudTd>
-                                    <MudTd DataLabel="攻击分">@context.AttackScore.ToString("F1")</MudTd>
-                                    <MudTd DataLabel="增伤百分比">@context.ImprovePercent.ToString("P2")</MudTd>
+                                    <MudTd DataLabel="@L.T("ki.colStat")">@L.T(context.Name)</MudTd>
+                                    <MudTd DataLabel="@L.T("ki.colMaxVal")">@context.MaxValue</MudTd>
+                                    <MudTd DataLabel="@L.T("ki.colAttackScore")">@context.AttackScore.ToString("F1")</MudTd>
+                                    <MudTd DataLabel="@L.T("ki.colImprovePercent")">@context.ImprovePercent.ToString("P2")</MudTd>
                                 </RowTemplate>
                             </MudTable>
                         </MudExpansionPanel>
@@ -184,30 +185,30 @@
                 <MudPaper Class="pa-4 mt-4">
                     <MudTable T="KIInfo" @bind-SelectedItem="_selectedItem" Bordered="true" Dense="true" Hover="true" Items="@_kiPageModel.KIInfos" Striped="true" OnRowClick="RowClickEvent">
                         <ToolBarContent>
-                            <MudText Typo="Typo.h6">内功列表</MudText>
+                            <MudText Typo="Typo.h6">@L.T("ki.listTitle")</MudText>
                             <MudSpacer/>
-                            <MudSwitch T="bool" @bind-Value="@_allowEditMode" Color="Color.Info" UnCheckedColor="Color.Dark" Label="选中弹出详情"></MudSwitch>
+                            <MudSwitch T="bool" @bind-Value="@_allowEditMode" Color="Color.Info" UnCheckedColor="Color.Dark" Label="@L.T("ki.clickToEditSwitch")"></MudSwitch>
                         </ToolBarContent>
                         <HeaderContent>
-                            <MudTh>序号</MudTh>
-                            <MudTh>内功名称</MudTh>
-                            <MudTh>评分</MudTh>
-                            <MudTh>内功数值</MudTh>
-                            <MudTh>增伤百分比</MudTh>
-                            <MudTh>攻击分</MudTh>
+                            <MudTh>@L.T("ki.colIndex")</MudTh>
+                            <MudTh>@L.T("ki.colName")</MudTh>
+                            <MudTh>@L.T("ki.colScore")</MudTh>
+                            <MudTh>@L.T("ki.colSummary")</MudTh>
+                            <MudTh>@L.T("ki.colImprovePercent")</MudTh>
+                            <MudTh>@L.T("ki.colAttackScore")</MudTh>
                         </HeaderContent>
                         <RowTemplate>
-                            <MudTd DataLabel="序号">@context.ID</MudTd>
-                            <MudTd DataLabel="内功名称">@context.Name </MudTd>
-                            <MudTd DataLabel="评分">@context.RateScore </MudTd>
-                            <MudTd DataLabel="内功数值">
-                                <MudElement Style="white-space: pre-line">@context.NumberSummary</MudElement>
+                            <MudTd DataLabel="@L.T("ki.colIndex")">@context.ID</MudTd>
+                            <MudTd DataLabel="@L.T("ki.colName")">@context.Name</MudTd>
+                            <MudTd DataLabel="@L.T("ki.colScore")">@context.RateScore</MudTd>
+                            <MudTd DataLabel="@L.T("ki.colSummary")">
+                                <MudElement Style="white-space: pre-line">@context.GetLocalizedSummary(L.T)</MudElement>
                             </MudTd>
-                            <MudTd DataLabel="增伤百分比">@context.DamageIncreasePercent.ToString("P3")</MudTd>
-                            <MudTd DataLabel="攻击分">@context.AttackScore.ToString("F1")</MudTd>
+                            <MudTd DataLabel="@L.T("ki.colImprovePercent")">@context.DamageIncreasePercent.ToString("P3")</MudTd>
+                            <MudTd DataLabel="@L.T("ki.colAttackScore")">@context.AttackScore.ToString("F1")</MudTd>
                         </RowTemplate>
                         <PagerContent>
-                            <MudTablePager InfoFormat="第{first_item}-{last_item}条 共{all_items}条" RowsPerPageString="每页行数:" PageSizeOptions=@_options/>
+                            <MudTablePager InfoFormat="@L.T("ki.pagerInfo")" RowsPerPageString="@L.T("ki.pagerRows")" PageSizeOptions=@_options/>
                         </PagerContent>
                     </MudTable>
                 </MudPaper>
@@ -217,18 +218,15 @@
 </MudGrid>
 
 @code {
-    //TODO:内功攻击计算、内功存储器
-
     private readonly DialogParameters<TipsDialog> _tipsDialogParameters = new();
     private readonly DialogParameters<KIInfomationDialog> _kiDialogParameter = new();
     private readonly DialogOptions _tipsDialogOptions = new();
     private KIPageModel _kiPageModel = new();
     private readonly DeliveryData _deliveryData = new();
-    private bool _readOnlyMode = true;
     private bool _allowEditMode = true;
-    private KIInfo _selectedItem { get; set; }
+    private KIInfo? _selectedItem { get; set; }
     private readonly int[] _options = [5, 10, 20];
-    private List<KIInfo> _baseAtrributeKi { get; set; }
+    private List<KIInfo> _baseAtrributeKi { get; set; } = new();
     private List<BaseAttributeImprove> _improveScores { get; set; } = new();
 
     protected override void OnInitialized()
@@ -241,8 +239,13 @@
 
     private void InitParameters()
     {
-        TipsDictionary.TryGetValue("ki", out string? tips);
-        _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips ?? string.Empty));
+        string? tips = L.ContainsKey("tips.ki") ? L.T("tips.ki") : null;
+        if (string.IsNullOrEmpty(tips))
+        {
+            TipsDictionary.TryGetValue("ki", out tips);
+        }
+
+        _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips ?? L.T("common.noContent")));
         _kiDialogParameter.Add(x => x.AttributeInfo, _kiPageModel.PageCalculateInfo);
         _kiDialogParameter.Add(x => x.OnHandle, EventCallback.Factory.Create<KIInfo>(this, HandleKI));
         _tipsDialogOptions.CloseButton = true;
@@ -277,7 +280,7 @@
         }
         catch (Exception e)
         {
-            Console.WriteLine("内功收益计算器出现异常:" + e);
+            Console.WriteLine("KICalculator LocalStorage error: " + e);
             _kiPageModel = new();
         }
 
@@ -326,11 +329,11 @@
             }
 
             SaveInfo();
-            Snackbar.Add(limitFlag ? ConstText.LimitText : ConstText.SuccessText, Severity.Success);
+            Snackbar.Add(limitFlag ? L.T("msg.limit") : L.T("msg.success"), Severity.Success);
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            Snackbar.Add(ConstText.ExceptionText, Severity.Warning);
+            Snackbar.Add(L.T("msg.exception"), Severity.Warning);
         }
 
         return Task.CompletedTask;
@@ -347,14 +350,14 @@
 
     private Task WarningTips()
     {
-        Snackbar.Add(ConstText.WarningText, Severity.Warning);
+        Snackbar.Add(L.T("msg.warning"), Severity.Warning);
 
         return Task.CompletedTask;
     }
 
     private void ShowTips()
     {
-        Dialog.Show<TipsDialog>("帮助说明", _tipsDialogParameters, _tipsDialogOptions);
+        Dialog.Show<TipsDialog>(L.T("common.help"), _tipsDialogParameters, _tipsDialogOptions);
     }
 
     private void SaveToKI()
@@ -370,12 +373,12 @@
             case ParaEnum.Create:
                 info.ID = (_kiPageModel.KIInfos.Count == 0 ? 0 : _kiPageModel.KIInfos.Max(s => s.ID)) + 1;
                 _kiPageModel.KIInfos.Add(info);
-                Snackbar.Add($"添加新内功:{info.Name}成功", Severity.Success);
+                Snackbar.Add(L.T("ki.toastAdded", info.Name ?? string.Empty), Severity.Success);
                 break;
             case ParaEnum.Normal:
                 break;
             case ParaEnum.Delete:
-                Snackbar.Add($"内功:{info.Name}已删除", Severity.Success);
+                Snackbar.Add(L.T("ki.toastDeleted", info.Name ?? string.Empty), Severity.Success);
                 _kiPageModel.KIInfos.Remove(info);
                 break;
         }

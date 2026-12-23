@@ -10,70 +10,70 @@ namespace NshmCalculator.Shared.Models.BaseModel
         #region 玩家基础数值
 
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseAttack { get; set; }
 
         /// <summary>
         /// 玩家基础克制
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseRestraint { get; set; }
 
         /// <summary>
         /// 玩家基础属性（元素）攻击
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseElementAttack { get; set; }
 
         /// <summary>
         /// 玩家基础破防
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseBreakDefense { get; set; }
 
         /// <summary>
         /// 玩家基础命中
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseHit { get; set; }
 
         /// <summary>
         /// 玩家基础会心
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseCriticalHits { get; set; }
 
         /// <summary>
         /// 玩家基础会伤率
         /// </summary>
         [Required]
-        [Range(0, 1000, ErrorMessage = "请保证会伤百分比在0.0-1000.0范围内")]
+        [Range(0, 1000, ErrorMessage = "Vui lòng nhập % Sát Thương Chí Mạng trong khoảng 0.0 - 1000.0")]
         public double BaseCriticalRate { get; set; }
 
         /// <summary>
         /// 玩家周天会心率
         /// </summary>
         [Required]
-        [Range(0, 100, ErrorMessage = "请保证周天会心百分比在0.0-100.0范围内")]
+        [Range(0, 100, ErrorMessage = "Vui lòng nhập % Chí Mạng Chu Thiên trong khoảng 0.0 - 100.0")]
         public double BaseZtCriticalHitsRate { get; set; }
         
         /// <summary>
         /// 玩家基础破盾
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseBreakAirShield { get; set; }
 
         /// <summary>
         /// 玩家基础忽视元素抗
         /// </summary>
         [Required]
-        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
         public int BaseIgnoreAntiElement { get; set; }
 
         #endregion

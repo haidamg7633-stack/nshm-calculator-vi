@@ -11,41 +11,41 @@ public class EnemyInfo : ICloneable
     /// 敌方防御
     /// </summary>
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int Defense { get; set; }
 
     /// <summary>
     /// 敌方格挡
     /// </summary>
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int Block { get; set; }
 
     /// <summary>
     /// 敌方抵御
     /// </summary>
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int AntiRestraint { get; set; }
 
     /// <summary>
     /// 敌方会心抗
     /// </summary>
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int AntiCriticalHits { get; set; }
 
     /// <summary>
     /// 敌方元素抗
     /// </summary>
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int AntiElementAttack { get; set; }
 
     /// <summary>
     /// 敌方气盾
     /// </summary>
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(0, 100000, ErrorMessage = "Vui lòng nhập số nguyên từ 0 đến 100000")]
     public int AirShield { get; set; }
 
     #region 系数
