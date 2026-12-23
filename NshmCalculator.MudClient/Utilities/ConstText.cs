@@ -22,6 +22,8 @@ public static class ConstText
 
     public const string DenseModeName = "denseMode";
 
+    public const string DarkModeName = "darkMode";
+
     public const string AttributeStorageKey = "_attributePageModel";
 
     public const string KiUpdateStorageKey = "_kiUpdatePageModel";

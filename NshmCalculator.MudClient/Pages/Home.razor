@@ -4,148 +4,132 @@
 @inject ILocalizationService L
 
 <PageTitle>@L.T("home.pageTitle")</PageTitle>
-<MudPaper Class="d-flex align-start justify-start py-8">
-    <MudGrid>
-        <MudItem xs="12">
-            <MudText Typo="Typo.h4" Align="MudBlazor.Align.Center">@L.T("home.header")</MudText>
-        </MudItem>
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.FullWidth"></MudDivider>
-        </MudItem>
-        <MudItem xs="12">
-            <MudText Typo="Typo.h5" Align="MudBlazor.Align.Start" Class="ml-4 mr-4">@L.T("home.changelogTitle")</MudText>
-        </MudItem>
-        @foreach (var updateLog in _newLogs)
-        {
-            <MudItem xs="12">
-                <MudStack AlignItems="AlignItems.Start" Class="ml-4 mr-4 mb-4">
-                    <MudText Typo="Typo.h6" Align="MudBlazor.Align.Start">@updateLog.DateTime</MudText>
-                    @foreach (var log in updateLog?.Log ?? Array.Empty<string>())
-                    {
-                        if (log.Contains("\r\n"))
+
+<div class="nshm-card mb-4">
+    <div class="nshm-hero-kpi">
+        <span class="nshm-pill nshm-pill-info mb-2">Nghịch Thủy Hàn 2.1 PvE</span>
+        <MudText Typo="Typo.h4" Class="nshm-page-title mt-1">@L.T("home.header")</MudText>
+        <MudText Typo="Typo.body2" Class="nshm-page-subtitle mb-4">@L.T("home.subtitle")</MudText>
+        <MudStack Row="true" Spacing="2" Class="flex-wrap">
+            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" Href=""
+                       StartIcon="@Icons.Material.Rounded.Analytics">
+                @L.T("home.quickStartAttr")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Primary" Href="ki-update"
+                       StartIcon="@Icons.Material.Rounded.AutoGraph">
+                @L.T("home.quickStartKi")
+            </MudButton>
+        </MudStack>
+    </div>
+</div>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" lg="7">
+        <div class="nshm-card" style="height:100%;">
+            <div class="nshm-card-title mb-3">
+                <MudIcon Icon="@Icons.Material.Rounded.History" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" />
+                <span>@L.T("home.changelogTitle")</span>
+            </div>
+
+            <MudStack Spacing="3">
+                @foreach (var updateLog in _newLogs)
+                {
+                    <div class="nshm-input-group">
+                        <MudText Typo="Typo.subtitle2" Style="font-weight:700;" Class="mb-1">@updateLog.DateTime</MudText>
+                        @foreach (var log in updateLog?.Log ?? Array.Empty<string>())
                         {
-                            var array = log.Replace("\r\n", "\t").Split('\t');
-                            <MudElement>
-                                @foreach (var line in array)
-                                {
-                                    <p style="margin-bottom: 0px;">@line</p>
-                                }
-                            </MudElement>
-                        }
-                        else
-                        {
-                            <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">@log</MudText>
-                        }
-                    }
-                </MudStack>
-            </MudItem>
-        }
-        @if (_oldLogs.Count > 0)
-        {
-            <MudItem xs="12">
-                <MudExpansionPanels Elevation="1" Class="ml-4 mr-4">
-                    <MudExpansionPanel>
-                        <TitleContent>
-                            <MudText Typo="Typo.h5" Align="MudBlazor.Align.Start">@L.T("home.historyTitle")</MudText>
-                        </TitleContent>
-                        <ChildContent>
-                            @foreach (var updateLog in _oldLogs)
+                            if (log.Contains("\r\n"))
                             {
-                                <MudItem xs="12">
-                                    <MudStack AlignItems="AlignItems.Start" Class="mb-4">
-                                        <MudText Typo="Typo.h6" Align="MudBlazor.Align.Start">@updateLog.DateTime</MudText>
+                                var array = log.Replace("\r\n", "\t").Split('\t');
+                                foreach (var line in array)
+                                {
+                                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@line</MudText>
+                                }
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@log</MudText>
+                            }
+                        }
+                    </div>
+                }
+
+                @if (_oldLogs.Count > 0)
+                {
+                    <MudExpansionPanels Elevation="0" Outlined="true">
+                        <MudExpansionPanel Dense="true" Text="@L.T("home.historyTitle")">
+                            <MudStack Spacing="2">
+                                @foreach (var updateLog in _oldLogs)
+                                {
+                                    <div>
+                                        <MudText Typo="Typo.subtitle2" Style="font-weight:700;">@updateLog.DateTime</MudText>
                                         @foreach (var log in updateLog?.Log ?? Array.Empty<string>())
                                         {
                                             if (log.Contains("\r\n"))
                                             {
                                                 var array = log.Replace("\r\n", "\t").Split('\t');
-                                                <MudElement>
-                                                    @foreach (var line in array)
-                                                    {
-                                                        <p style="margin-bottom: 0px;">@line</p>
-                                                    }
-                                                </MudElement>
+                                                foreach (var line in array)
+                                                {
+                                                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@line</MudText>
+                                                }
                                             }
                                             else
                                             {
-                                                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">@log</MudText>
+                                                <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@log</MudText>
                                             }
                                         }
-                                    </MudStack>
-                                </MudItem>
-                            }
-                        </ChildContent>
-                    </MudExpansionPanel>
-                </MudExpansionPanels>
-            </MudItem>
-        }
-    </MudGrid>
-</MudPaper>
+                                    </div>
+                                }
+                            </MudStack>
+                        </MudExpansionPanel>
+                    </MudExpansionPanels>
+                }
+            </MudStack>
+        </div>
+    </MudItem>
 
-<MudPaper Class="d-flex align-start justify-start py-8 mt-4">
-    <MudGrid>
-        <MudItem xs="12">
-            <MudStack AlignItems="AlignItems.Start" Class="ml-4 mr-4">
-                <MudText Typo="Typo.h5" Align="MudBlazor.Align.Start">
-                    @L.T("home.creditsTitle")
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    <MudLink Href="https://space.bilibili.com/11869478" Underline="Underline.Always">@L.T("home.creditAjuan")</MudLink>
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    <MudLink Href="https://tieba.baidu.com/p/8530450428" Underline="Underline.Always">@L.T("home.creditXingyu")</MudLink>
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    <MudLink Href="https://www.bilibili.com/video/BV1G94y1x7sW" Underline="Underline.Always">@L.T("home.creditBaibao")</MudLink>
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    <MudLink Href="https://g.nga.cn/read.php?tid=38987417&rand=308" Underline="Underline.Always">@L.T("home.creditNga")</MudLink>
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    <MudLink Href="https://www.bilibili.com/video/BV1f6421G7Vm/" Underline="Underline.Always">@L.T("home.creditQianjue")</MudLink>
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    <MudLink Href="https://github.com/arkntools/arknights-toolbox" Underline="Underline.Always">@L.T("home.creditArkn")</MudLink>
-                </MudText>
-            </MudStack>
-        </MudItem>
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.FullWidth"></MudDivider>
-        </MudItem>
-        <MudItem xs="12">
-            <MudStack AlignItems="AlignItems.Start" Class="ml-4 mr-4">
-                <MudText Typo="Typo.h5" Align="MudBlazor.Align.Start">
-                    @L.T("home.aboutTitle")
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    @L.T("home.aboutLine1")
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    @L.T("home.aboutLine2")
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    @L.T("home.aboutLine3")
-                </MudText>
-            </MudStack>
-        </MudItem>
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.FullWidth"></MudDivider>
-        </MudItem>
-        <MudItem xs="12">
-            <MudStack AlignItems="AlignItems.Start" Class="ml-4 mr-4">
-                <MudText Typo="Typo.h5" Align="MudBlazor.Align.Start">
-                    @L.T("home.featuresTitle")
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    @L.T("home.feature1")
-                </MudText>
-                <MudText Typo="Typo.inherit" Align="MudBlazor.Align.Start">
-                    @L.T("home.feature2")
-                </MudText>
-            </MudStack>
-        </MudItem>
-    </MudGrid>
-</MudPaper>
+    <MudItem xs="12" lg="5">
+        <MudStack Spacing="3">
+            <div class="nshm-card">
+                <div class="nshm-card-title mb-2">
+                    <MudIcon Icon="@Icons.Material.Rounded.AutoAwesome" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" />
+                    <span>@L.T("home.featuresTitle")</span>
+                </div>
+                <MudStack Spacing="2">
+                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@L.T("home.feature1")</MudText>
+                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@L.T("home.feature2")</MudText>
+                </MudStack>
+            </div>
+
+            <div class="nshm-card">
+                <div class="nshm-card-title mb-2">
+                    <MudIcon Icon="@Icons.Material.Rounded.Info" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" />
+                    <span>@L.T("home.aboutTitle")</span>
+                </div>
+                <MudStack Spacing="1">
+                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@L.T("home.aboutLine1")</MudText>
+                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@L.T("home.aboutLine2")</MudText>
+                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@L.T("home.aboutLine3")</MudText>
+                </MudStack>
+            </div>
+
+            <div class="nshm-card">
+                <div class="nshm-card-title mb-2">
+                    <MudIcon Icon="@Icons.Material.Rounded.MenuBook" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" />
+                    <span>@L.T("home.creditsTitle")</span>
+                </div>
+                <MudStack Spacing="1">
+                    <MudLink Href="https://space.bilibili.com/11869478" Target="_blank" Underline="Underline.Hover" Typo="Typo.body2">@L.T("home.creditAjuan")</MudLink>
+                    <MudLink Href="https://tieba.baidu.com/p/8530450428" Target="_blank" Underline="Underline.Hover" Typo="Typo.body2">@L.T("home.creditXingyu")</MudLink>
+                    <MudLink Href="https://www.bilibili.com/video/BV1G94y1x7sW" Target="_blank" Underline="Underline.Hover" Typo="Typo.body2">@L.T("home.creditBaibao")</MudLink>
+                    <MudLink Href="https://g.nga.cn/read.php?tid=38987417&rand=308" Target="_blank" Underline="Underline.Hover" Typo="Typo.body2">@L.T("home.creditNga")</MudLink>
+                    <MudLink Href="https://www.bilibili.com/video/BV1f6421G7Vm/" Target="_blank" Underline="Underline.Hover" Typo="Typo.body2">@L.T("home.creditQianjue")</MudLink>
+                    <MudLink Href="https://github.com/arkntools/arknights-toolbox" Target="_blank" Underline="Underline.Hover" Typo="Typo.body2">@L.T("home.creditArkn")</MudLink>
+                </MudStack>
+            </div>
+        </MudStack>
+    </MudItem>
+</MudGrid>
 
 @code
 {

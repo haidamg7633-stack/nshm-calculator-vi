@@ -2,74 +2,122 @@
 @using Blazored.LocalStorage
 @using NshmCalculator.Shared.Models.PageModel
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject NavigationManager NavigationManager
 @inject ISyncLocalStorageService LocalStorage
 @inject ILocalizationService L
+@inject UiThemeState ThemeState
 
 @rendermode InteractiveWebAssembly
 
-<MudThemeProvider Theme="_customTheme"/>
-<MudDialogProvider/>
-<MudSnackbarProvider/>
+<MudThemeProvider Theme="_customTheme" IsDarkMode="@ThemeState.IsDarkMode" />
+<MudDialogProvider />
+<MudSnackbarProvider />
 
-<MudLayout>
-    <MudAppBar Elevation="1" Color="MudBlazor.Color.Info" Dense="true">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="MudBlazor.Color.Inherit" Edge="Edge.Start" OnClick="@((_) => DrawerToggle())"/>
-        <MudText Typo="Typo.h6" Style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="@L.T("app.title")">@L.T("app.title")</MudText>
-        <MudSpacer/>
-        <MudIconButton Icon="@Icons.Custom.Brands.GitHub" Color="MudBlazor.Color.Inherit" Edge="Edge.End" OnClick="@OnGithubClick"/>
-    </MudAppBar>
-    <MudDrawer @bind-Open="_drawerOpen" Width="270px" ClipMode="DrawerClipMode.Always" Elevation="2">
-        <NavMenu/>
-    </MudDrawer>
-    <MudMainContent style="margin:12px">
-        <div class="content" px="4" style="padding-bottom:60px">
-            @Body
-            <MudMessageBox @ref="mbox" Title="@L.T("layout.repoTitle")">
-                <MessageContent>
-                    @L.T("layout.repoOriginText")<p/>
-                    <a href="https://github.com/dellbeat/NshmCalculator" style="color:red;font-weight:bold;" target="_blank" rel="noopener noreferrer">@L.T("layout.repoOpenLink")</a><p/>
-                    @L.T("layout.repoNote")
-                </MessageContent>
-                <YesButton>
-                    <MudButton>@L.T("common.ok")</MudButton>
-                </YesButton>
-            </MudMessageBox>
-        </div>
-        <div style="visibility: hidden;">
-            <ApexChart TItem="DataPoint" Height="0" Width="0">
-                <ApexPointSeries TItem="DataPoint"
-                                 XValue="@(e => e.X)"
-                                 YValue="@(e => Convert.ToDecimal(e.Y * 1000))"
-                                 SeriesType="SeriesType.Line"/>
-            </ApexChart>
-        </div>
-    </MudMainContent>
-    <MudAppBar Elevation="0" Color="MudBlazor.Color.Dark" Style="top: auto; bottom: 0" Dense="true" Fixed="true">
-        <MudGrid Justify="Justify.Center">
-            <MudText Style="font-size:small">@L.T("app.footer")</MudText>
-        </MudGrid>
-    </MudAppBar>
-</MudLayout>
+<div class="@(ThemeState.IsDarkMode ? "nshm-app-shell nshm-theme-dark" : "nshm-app-shell nshm-theme-light")">
+    <MudLayout>
+        <MudAppBar Elevation="0" Dense="true" Class="nshm-appbar">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="MudBlazor.Color.Inherit" Edge="Edge.Start" OnClick="@((_) => DrawerToggle())" />
+            <div class="nshm-brand">
+                <span class="nshm-brand-pill">2.1 PvE</span>
+                <MudText Typo="Typo.subtitle1" Class="nshm-brand-title" title="@L.T("app.title")">@L.T("app.title")</MudText>
+            </div>
+            <MudSpacer />
+            <MudTooltip Text="@L.T("layout.darkModeToggle")">
+                <MudIconButton Icon="@(ThemeState.IsDarkMode ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)"
+                               Color="MudBlazor.Color.Inherit"
+                               OnClick="ToggleDarkMode" />
+            </MudTooltip>
+            <MudTooltip Text="@L.T("layout.repoTitle")">
+                <MudIconButton Icon="@Icons.Custom.Brands.GitHub" Color="MudBlazor.Color.Inherit" Edge="Edge.End" OnClick="@OnGithubClick" />
+            </MudTooltip>
+        </MudAppBar>
+
+        <MudDrawer @bind-Open="_drawerOpen" Width="264px" ClipMode="DrawerClipMode.Always" Elevation="0" Class="nshm-drawer">
+            <NavMenu />
+        </MudDrawer>
+
+        <MudMainContent Class="nshm-main-content">
+            <div class="nshm-page-container">
+                @Body
+
+                <footer class="nshm-footer">
+                    <span>@L.T("app.footer")</span>
+                </footer>
+
+                <MudMessageBox @ref="mbox" Title="@L.T("layout.repoTitle")">
+                    <MessageContent>
+                        @L.T("layout.repoOriginText")<p />
+                        <a href="https://github.com/dellbeat/NshmCalculator" style="font-weight:600;" target="_blank" rel="noopener noreferrer">@L.T("layout.repoOpenLink")</a><p />
+                        @L.T("layout.repoNote")
+                    </MessageContent>
+                    <YesButton>
+                        <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary">@L.T("common.ok")</MudButton>
+                    </YesButton>
+                </MudMessageBox>
+            </div>
+
+            <div style="visibility: hidden; height: 0; overflow: hidden;">
+                <ApexChart TItem="DataPoint" Height="0" Width="0">
+                    <ApexPointSeries TItem="DataPoint"
+                                     XValue="@(e => e.X)"
+                                     YValue="@(e => Convert.ToDecimal(e.Y * 1000))"
+                                     SeriesType="SeriesType.Line" />
+                </ApexChart>
+            </div>
+        </MudMainContent>
+    </MudLayout>
+</div>
 
 @code {
+    private MudMessageBox mbox { get; set; } = null!;
+    private bool _drawerOpen = true;
 
-    MudMessageBox mbox { get; set; }
-    
-    readonly MudTheme _customTheme = new()
+    private readonly MudTheme _customTheme = new()
     {
         Palette = new PaletteLight()
         {
-            AppbarBackground = new MudBlazor.Utilities.MudColor("#003D59"),
-            Primary = new MudBlazor.Utilities.MudColor("#003D59"),
-            Secondary = new MudBlazor.Utilities.MudColor("#013243"),
-            Background = new MudBlazor.Utilities.MudColor(222, 222, 225, 100)
+            Primary = "#2563EB",
+            Secondary = "#0284C7",
+            Info = "#0284C7",
+            Success = "#059669",
+            Warning = "#D97706",
+            Error = "#E11D48",
+            Background = "#F8FAFC",
+            Surface = "#FFFFFF",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#334155",
+            DrawerIcon = "#64748B",
+            AppbarBackground = "#FFFFFF",
+            AppbarText = "#0F172A",
+            TextPrimary = "#0F172A",
+            TextSecondary = "#475569",
+            LinesDefault = "#E2E8F0",
+            Divider = "#E2E8F0"
         },
         PaletteDark = new PaletteDark()
         {
-            AppbarBackground = new MudBlazor.Utilities.MudColor("#1DACD6"),
-            Primary = new MudBlazor.Utilities.MudColor("#1DACD6"),
-            Secondary = new MudBlazor.Utilities.MudColor("#48D1CC"),
+            Primary = "#3B82F6",
+            Secondary = "#38BDF8",
+            Info = "#38BDF8",
+            Success = "#10B981",
+            Warning = "#F59E0B",
+            Error = "#FB7185",
+            Background = "#0B1120",
+            Surface = "#111827",
+            DrawerBackground = "#0F172A",
+            DrawerText = "#CBD5E1",
+            DrawerIcon = "#94A3B8",
+            AppbarBackground = "#0F172A",
+            AppbarText = "#F8FAFC",
+            TextPrimary = "#F8FAFC",
+            TextSecondary = "#94A3B8",
+            LinesDefault = "rgba(148, 163, 184, 0.16)",
+            Divider = "rgba(148, 163, 184, 0.16)"
+        },
+        LayoutProperties = new LayoutProperties()
+        {
+            DefaultBorderRadius = "10px"
         },
         Typography = new Typography()
         {
@@ -80,22 +128,35 @@
         }
     };
 
-    bool _drawerOpen;
-
-    void DrawerToggle()
-    {
-        _drawerOpen = !_drawerOpen;
-    }
-
-    protected override void OnInitialized()
-    {
-        AutoJump();
-    }
-
     private static readonly HashSet<string> AllowedRoutes = new(StringComparer.OrdinalIgnoreCase)
     {
         "attribute", "ki-update"
     };
+
+    protected override void OnInitialized()
+    {
+        bool savedDark = LocalStorage.ContainKey(ConstText.DarkModeName) && LocalStorage.GetItem<bool>(ConstText.DarkModeName);
+        ThemeState.SetDarkMode(savedDark);
+        ThemeState.OnChange += HandleThemeChanged;
+        AutoJump();
+    }
+
+    private void HandleThemeChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleDarkMode()
+    {
+        bool next = !ThemeState.IsDarkMode;
+        ThemeState.SetDarkMode(next);
+        LocalStorage.SetItem(ConstText.DarkModeName, next);
+    }
+
+    private void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
 
     private void AutoJump()
     {
@@ -112,4 +173,8 @@
         await mbox.Show();
     }
 
+    public void Dispose()
+    {
+        ThemeState.OnChange -= HandleThemeChanged;
+    }
 }

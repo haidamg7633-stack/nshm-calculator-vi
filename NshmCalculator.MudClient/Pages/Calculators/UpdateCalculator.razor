@@ -11,197 +11,231 @@
 
 <PageTitle>@L.T("kiUpdate.pageTitle")</PageTitle>
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudPaper Class="d-flex align-center justify-center py-6">
-            <MudStack AlignItems="AlignItems.Center" Spacing="1">
-                <MudText Typo="Typo.h4" Align="MudBlazor.Align.Center">@L.T("kiUpdate.header")</MudText>
-                <MudChip Color="MudBlazor.Color.Info" Size="Size.Small">@L.T("kiUpdate.versionBadge")</MudChip>
-            </MudStack>
-        </MudPaper>
-    </MudItem>
+<div class="@(_denseMode ? "dense-form" : string.Empty)">
+    <div class="nshm-page-header">
+        <div>
+            <MudText Typo="Typo.h4" Class="nshm-page-title">@L.T("kiUpdate.header")</MudText>
+            <MudText Typo="Typo.body2" Class="nshm-page-subtitle">@L.T("kiUpdate.subtitle")</MudText>
+        </div>
+        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="flex-wrap">
+            <span class="nshm-pill nshm-pill-info">@L.T("kiUpdate.versionBadge")</span>
+            <span class="nshm-pill nshm-pill-success">
+                <span class="nshm-live-dot"></span>
+                @L.T("attr.liveBadge")
+            </span>
+        </MudStack>
+    </div>
 
-    <MudItem xs="12">
-        <MudPaper Class="@(_denseMode ? "pa-3 mt-2" : "pa-4 mt-3")">
-            <MudTabs Elevation="1" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-4" Centered="true">
-                <MudTabPanel Text="@L.T("kiUpdate.tabInput")">
-                    <MudTable Items="@_pageModel.AttributeList" Breakpoint="Breakpoint.None" Striped="true" Dense="@_denseMode" Elevation="0">
+    <MudGrid Spacing="@(_denseMode ? 2 : 3)">
+        @* LEFT COLUMN: INPUTS & BOUNDS *@
+        <MudItem xs="12" lg="7">
+            <div class="nshm-card">
+                <MudTabs Color="MudBlazor.Color.Primary" Rounded="true" ApplyEffectsToContainer="true">
+                    <MudTabPanel Text="@L.T("kiUpdate.tabInput")">
+                        <div class="pt-3">
+                            <MudTable Items="@_pageModel.AttributeList" Breakpoint="Breakpoint.None" Striped="true" Hover="true" Dense="true" Elevation="0">
+                                <HeaderContent>
+                                    <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
+                                    <MudTh>@L.T("kiUpdate.colInput")</MudTh>
+                                    <MudTh>@L.T("kiUpdate.colMaxRate")</MudTh>
+                                    <MudTh Style="text-align:right">@L.T("kiUpdate.colGain")</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colAttr")" Style="font-weight:600;">@L.T(context.LabelKey)</MudTd>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colInput")">
+                                        <MudTextField T="double?" Value="context.InputValue" ValueChanged="@(v => OnInputValueChanged(context, v))"
+                                                      Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                      Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
+                                                      AdornmentText="@(context.IsPercentInput ? "%" : "")"
+                                                      Placeholder="0" />
+                                    </MudTd>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colMaxRate")">
+                                        @if (context.IsDirectAdd)
+                                        {
+                                            <MudText Color="MudBlazor.Color.Default">—</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudTextField T="double" Value="context.MaxRate" ValueChanged="@(v => OnMaxRateChanged(context, v))"
+                                                          Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                          Adornment="Adornment.End" AdornmentText="%" />
+                                        }
+                                    </MudTd>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colGain")" Style="text-align:right">
+                                        @{
+                                            var rate = KiUpdateUtility.CalculateItemRate(context);
+                                        }
+                                        <span class="@(rate > 0 ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-neutral")">
+                                            @($"{rate:F2}%")
+                                        </span>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+
+                            <MudStack Row="true" Spacing="2" Justify="Justify.FlexEnd" Class="mt-4 flex-wrap">
+                                <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Default" Size="Size.Small"
+                                           StartIcon="@Icons.Material.Rounded.ClearAll" OnClick="ClearInputs">
+                                    @L.T("kiUpdate.clearInputsBtn")
+                                </MudButton>
+                                <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" Size="Size.Small"
+                                           StartIcon="@Icons.Material.Rounded.Save" OnClick="RecalculateAndSave">
+                                    @L.T("attr.saveCalcBtn")
+                                </MudButton>
+                            </MudStack>
+                        </div>
+                    </MudTabPanel>
+
+                    <MudTabPanel Text="@L.T("kiUpdate.tabBounds")">
+                        <div class="pt-3">
+                            <MudTable Items="@_pageModel.AttributeList" Breakpoint="Breakpoint.None" Striped="true" Hover="true" Dense="true" Elevation="0">
+                                <HeaderContent>
+                                    <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
+                                    <MudTh>@L.T("kiUpdate.colMaxVal")</MudTh>
+                                    <MudTh>@L.T("kiUpdate.colMinVal")</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colAttr")" Style="font-weight:600;">@L.T(context.LabelKey)</MudTd>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colMaxVal")">
+                                        @if (context.IsDirectAdd)
+                                        {
+                                            <MudText Color="MudBlazor.Color.Default">—</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudTextField T="double" Value="context.MaxValue" ValueChanged="@(v => OnMaxValueChanged(context, v))"
+                                                          Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                          Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
+                                                          AdornmentText="@(context.IsPercentInput ? "%" : "")" />
+                                        }
+                                    </MudTd>
+                                    <MudTd DataLabel="@L.T("kiUpdate.colMinVal")">
+                                        @if (context.IsDirectAdd)
+                                        {
+                                            <MudText Color="MudBlazor.Color.Default">—</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudTextField T="double" Value="context.MinValue" ValueChanged="@(v => OnMinValueChanged(context, v))"
+                                                          Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                          Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
+                                                          AdornmentText="@(context.IsPercentInput ? "%" : "")" />
+                                        }
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+
+                            <MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4">
+                                <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Warning" Size="Size.Small"
+                                           StartIcon="@Icons.Material.Rounded.RestartAlt" OnClick="ResetDefaults">
+                                    @L.T("kiUpdate.resetDefaultsBtn")
+                                </MudButton>
+                            </MudStack>
+                        </div>
+                    </MudTabPanel>
+                </MudTabs>
+            </div>
+        </MudItem>
+
+        @* RIGHT COLUMN: STICKY RESULT SUMMARY *@
+        <MudItem xs="12" lg="5">
+            <div class="nshm-sticky-col">
+                <div class="nshm-card">
+                    <div class="@(_calcResult.TotalRatePct > 0 ? "nshm-hero-kpi is-positive" : "nshm-hero-kpi")">
+                        <div class="nshm-hero-label">@L.T("kiUpdate.resultTitle")</div>
+                        <div class="@(_calcResult.TotalRatePct > 0 ? "nshm-hero-value is-positive" : "nshm-hero-value is-neutral")">
+                            @($"+{_calcResult.TotalRatePct:F2}%")
+                        </div>
+                        <div class="nshm-hero-sub">@L.T("kiUpdate.liveHint")</div>
+                    </div>
+
+                    <div class="mt-4">
+                        @if (_calcResult.Items.Count > 0)
+                        {
+                            <div class="nshm-gauge-list">
+                                @foreach (var item in _calcResult.Items)
+                                {
+                                    <div class="nshm-gauge-item">
+                                        <div class="nshm-gauge-head">
+                                            <span class="nshm-gauge-label">
+                                                @L.T(item.LabelKey)
+                                                <span style="color:var(--nshm-text-muted);font-weight:500;">(@item.InputValue.ToString("0.##"))</span>
+                                            </span>
+                                            <span class="nshm-gauge-value">
+                                                <span>@($"+{item.GainRatePct:F2}%")</span>
+                                                <span class="nshm-pill nshm-pill-info">@($"{item.ShareOfTotalPct:F1}%")</span>
+                                            </span>
+                                        </div>
+                                        <MudProgressLinear Value="@item.ShareOfTotalPct" Color="MudBlazor.Color.Primary" Rounded="true" Size="Size.Small" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">@L.T("kiUpdate.emptyResultHint")</MudAlert>
+                        }
+                    </div>
+                </div>
+            </div>
+        </MudItem>
+
+        @* BOTTOM FULL-WIDTH SAVED RECORDS *@
+        <MudItem xs="12">
+            <div class="nshm-card">
+                <div class="nshm-card-title mb-3">
+                    <MudIcon Icon="@Icons.Material.Rounded.BookmarkAdded" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                    <span>@L.T("kiUpdate.recordsTitle")</span>
+                </div>
+
+                <MudGrid Class="mb-4" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudItem xs="12" sm="5">
+                        <MudTextField @bind-Value="_newRecordTitle" Label="@L.T("kiUpdate.recordNameLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="5">
+                        <MudTextField @bind-Value="_newRecordRemark" Label="@L.T("kiUpdate.recordRemarkLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="2">
+                        <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" FullWidth="true"
+                                   StartIcon="@Icons.Material.Rounded.Save" OnClick="SaveCurrentRecord">
+                            @L.T("kiUpdate.saveRecordBtn")
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+
+                @if (_pageModel.Records.Count > 0)
+                {
+                    <MudTable Items="@SortedRecords" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
                         <HeaderContent>
-                            <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
-                            <MudTh>@L.T("kiUpdate.colInput")</MudTh>
-                            <MudTh>@L.T("kiUpdate.colMaxRate")</MudTh>
-                            <MudTh Style="text-align:right">@L.T("kiUpdate.colGain")</MudTh>
+                            <MudTh>@L.T("kiUpdate.recordNameLabel")</MudTh>
+                            <MudTh>@L.T("kiUpdate.recordRemarkLabel")</MudTh>
+                            <MudTh Style="text-align:right">@L.T("kiUpdate.colTotalRate")</MudTh>
+                            <MudTh Style="text-align:right">@L.T("kiUpdate.colActions")</MudTh>
                         </HeaderContent>
                         <RowTemplate>
-                            <MudTd DataLabel="@L.T("kiUpdate.colAttr")">@L.T(context.LabelKey)</MudTd>
-                            <MudTd DataLabel="@L.T("kiUpdate.colInput")">
-                                <MudTextField T="double?" Value="context.InputValue" ValueChanged="@(v => OnInputValueChanged(context, v))"
-                                              Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
-                                              Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
-                                              AdornmentText="@(context.IsPercentInput ? "%" : "")"
-                                              Placeholder="0" />
+                            <MudTd Style="font-weight:600;">@context.Title</MudTd>
+                            <MudTd>@context.Remark</MudTd>
+                            <MudTd Style="text-align:right">
+                                <span class="nshm-pill nshm-pill-success">@($"+{context.TotalRate:F2}%")</span>
                             </MudTd>
-                            <MudTd DataLabel="@L.T("kiUpdate.colMaxRate")">
-                                @if (context.IsDirectAdd)
-                                {
-                                    <MudText Color="MudBlazor.Color.Default">—</MudText>
-                                }
-                                else
-                                {
-                                    <MudTextField T="double" Value="context.MaxRate" ValueChanged="@(v => OnMaxRateChanged(context, v))"
-                                                  Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
-                                                  Adornment="Adornment.End" AdornmentText="%" />
-                                }
-                            </MudTd>
-                            <MudTd DataLabel="@L.T("kiUpdate.colGain")" Style="text-align:right">
-                                <MudText Color="@(KiUpdateUtility.CalculateItemRate(context) > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)">
-                                    @($"{KiUpdateUtility.CalculateItemRate(context):F2}%")
-                                </MudText>
+                            <MudTd Style="text-align:right">
+                                <MudButton Size="Size.Small" Variant="Variant.Text" Color="MudBlazor.Color.Primary" OnClick="@(() => LoadRecord(context))">
+                                    @L.T("kiUpdate.loadBtn")
+                                </MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" Color="MudBlazor.Color.Error" OnClick="@(() => DeleteRecord(context.Id))">
+                                    @L.T("kiUpdate.deleteBtn")
+                                </MudButton>
                             </MudTd>
                         </RowTemplate>
                     </MudTable>
-
-                    <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="mt-4 flex-wrap">
-                        <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" StartIcon="@Icons.Material.Filled.Calculate" OnClick="RecalculateAndSave">
-                            @L.T("common.calculate")
-                        </MudButton>
-                        <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Default" StartIcon="@Icons.Material.Filled.ClearAll" OnClick="ClearInputs">
-                            @L.T("kiUpdate.clearInputsBtn")
-                        </MudButton>
-                    </MudStack>
-                </MudTabPanel>
-
-                <MudTabPanel Text="@L.T("kiUpdate.tabBounds")">
-                    <MudTable Items="@_pageModel.AttributeList" Breakpoint="Breakpoint.None" Striped="true" Dense="@_denseMode" Elevation="0">
-                        <HeaderContent>
-                            <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
-                            <MudTh>@L.T("kiUpdate.colMaxVal")</MudTh>
-                            <MudTh>@L.T("kiUpdate.colMinVal")</MudTh>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <MudTd DataLabel="@L.T("kiUpdate.colAttr")">@L.T(context.LabelKey)</MudTd>
-                            <MudTd DataLabel="@L.T("kiUpdate.colMaxVal")">
-                                @if (context.IsDirectAdd)
-                                {
-                                    <MudText Color="MudBlazor.Color.Default">—</MudText>
-                                }
-                                else
-                                {
-                                    <MudTextField T="double" Value="context.MaxValue" ValueChanged="@(v => OnMaxValueChanged(context, v))"
-                                                  Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
-                                                  Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
-                                                  AdornmentText="@(context.IsPercentInput ? "%" : "")" />
-                                }
-                            </MudTd>
-                            <MudTd DataLabel="@L.T("kiUpdate.colMinVal")">
-                                @if (context.IsDirectAdd)
-                                {
-                                    <MudText Color="MudBlazor.Color.Default">—</MudText>
-                                }
-                                else
-                                {
-                                    <MudTextField T="double" Value="context.MinValue" ValueChanged="@(v => OnMinValueChanged(context, v))"
-                                                  Variant="Variant.Outlined" Margin="@(_denseMode ? Margin.Dense : Margin.Normal)"
-                                                  Adornment="@(context.IsPercentInput ? Adornment.End : Adornment.None)"
-                                                  AdornmentText="@(context.IsPercentInput ? "%" : "")" />
-                                }
-                            </MudTd>
-                        </RowTemplate>
-                    </MudTable>
-
-                    <MudStack Row="true" Justify="Justify.Center" Class="mt-4">
-                        <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Warning" StartIcon="@Icons.Material.Filled.RestartAlt" OnClick="ResetDefaults">
-                            @L.T("kiUpdate.resetDefaultsBtn")
-                        </MudButton>
-                    </MudStack>
-                </MudTabPanel>
-            </MudTabs>
-        </MudPaper>
-    </MudItem>
-
-    <MudItem xs="12">
-        <MudPaper Class="pa-4 mt-2">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="flex-wrap mb-3">
-                <MudText Typo="Typo.h6">@L.T("kiUpdate.resultTitle")</MudText>
-                <MudChip Color="MudBlazor.Color.Success" Size="Size.Large">
-                    @L.T("kiUpdate.totalRateChip", $"{_calcResult.TotalRatePct:F2}%")
-                </MudChip>
-            </MudStack>
-
-            @if (_calcResult.Items.Count > 0)
-            {
-                <MudTable Items="@_calcResult.Items" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Elevation="0">
-                    <HeaderContent>
-                        <MudTh>@L.T("kiUpdate.colAttr")</MudTh>
-                        <MudTh Style="text-align:right">@L.T("kiUpdate.colInput")</MudTh>
-                        <MudTh Style="text-align:right">@L.T("kiUpdate.colGain")</MudTh>
-                        <MudTh Style="text-align:right">@L.T("kiUpdate.colShare")</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                        <MudTd>@L.T(context.LabelKey)</MudTd>
-                        <MudTd Style="text-align:right">@context.InputValue.ToString("0.##")</MudTd>
-                        <MudTd Style="text-align:right">@($"{context.GainRatePct:F2}%")</MudTd>
-                        <MudTd Style="text-align:right">@($"{context.ShareOfTotalPct:F1}%")</MudTd>
-                    </RowTemplate>
-                </MudTable>
-            }
-            else
-            {
-                <MudAlert Severity="Severity.Info" Dense="true">@L.T("kiUpdate.emptyResultHint")</MudAlert>
-            }
-        </MudPaper>
-    </MudItem>
-
-    <MudItem xs="12">
-        <MudPaper Class="pa-4 mt-2">
-            <MudText Typo="Typo.h6" Class="mb-3">@L.T("kiUpdate.recordsTitle")</MudText>
-            <MudGrid Class="mb-3" Spacing="2">
-                <MudItem xs="12" sm="5">
-                    <MudTextField @bind-Value="_newRecordTitle" Label="@L.T("kiUpdate.recordNameLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                </MudItem>
-                <MudItem xs="12" sm="5">
-                    <MudTextField @bind-Value="_newRecordRemark" Label="@L.T("kiUpdate.recordRemarkLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                </MudItem>
-                <MudItem xs="12" sm="2" Class="d-flex align-center">
-                    <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" FullWidth="true" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveCurrentRecord">
-                        @L.T("kiUpdate.saveRecordBtn")
-                    </MudButton>
-                </MudItem>
-            </MudGrid>
-
-            @if (_pageModel.Records.Count > 0)
-            {
-                <MudTable Items="@SortedRecords" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Elevation="0">
-                    <HeaderContent>
-                        <MudTh>@L.T("kiUpdate.recordNameLabel")</MudTh>
-                        <MudTh>@L.T("kiUpdate.recordRemarkLabel")</MudTh>
-                        <MudTh Style="text-align:right">@L.T("kiUpdate.colTotalRate")</MudTh>
-                        <MudTh Style="text-align:right">@L.T("kiUpdate.colActions")</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                        <MudTd>@context.Title</MudTd>
-                        <MudTd>@context.Remark</MudTd>
-                        <MudTd Style="text-align:right">
-                            <MudChip Color="MudBlazor.Color.Info" Size="Size.Small">@($"{context.TotalRate:F2}%")</MudChip>
-                        </MudTd>
-                        <MudTd Style="text-align:right">
-                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="MudBlazor.Color.Info" OnClick="@(() => LoadRecord(context))">
-                                @L.T("kiUpdate.loadBtn")
-                            </MudButton>
-                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="MudBlazor.Color.Error" OnClick="@(() => DeleteRecord(context.Id))">
-                                @L.T("kiUpdate.deleteBtn")
-                            </MudButton>
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            }
-            else
-            {
-                <MudText Typo="Typo.body2" Color="MudBlazor.Color.Default">@L.T("kiUpdate.noRecords")</MudText>
-            }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Style="color:var(--nshm-text-muted);">@L.T("kiUpdate.noRecords")</MudText>
+                }
+            </div>
+        </MudItem>
+    </MudGrid>
+</div>
 
 @code {
     private KiUpdatePageModel _pageModel = new();
@@ -244,7 +278,6 @@
         }
         else
         {
-            // Bổ sung thuộc tính mới nếu config cập nhật
             var existingKeys = new HashSet<string>(_pageModel.AttributeList.Select(a => a.Key), StringComparer.OrdinalIgnoreCase);
             foreach (var defAttr in DefaultKiConfig.AttributeArray)
             {

@@ -120,6 +120,7 @@ builder.Services.AddSingleton(gameData);
 builder.Services.AddSingleton(kiUpdateConfig);
 builder.Services.AddSingleton(internalArtConfig);
 builder.Services.AddSingleton(localizationService);
+builder.Services.AddSingleton<UiThemeState>();
 /*后面如果动态配置项多了考虑直接做一个大类*/
 
 #endregion

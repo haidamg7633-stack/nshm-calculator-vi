@@ -10,8 +10,7 @@
 @using NshmCalculator.Shared.Models.BaseModel.Enums
 @using NshmCalculator.Shared.Models.CalculatorModel.KI
 @using NshmCalculator.Shared.Models.PageModel
-@implements IBrowserViewportObserver
-@implements IAsyncDisposable
+@implements IDisposable
 @inject ISyncLocalStorageService LocalStorage
 @* ReSharper disable once IdentifierTypo *@
 @inject ISnackbar Snackbar
@@ -21,343 +20,745 @@
 @inject GameData GameConfig
 @inject InternalArtConfig InternalArtCatalog
 @inject ILocalizationService L
-
+@inject UiThemeState ThemeState
 
 <PageTitle>@L.T("attr.pageTitle")</PageTitle>
-<MudGrid>
-    <MudItem xs="12">
-        <MudPaper Class="d-flex align-center justify-center py-8">
-            <MudStack AlignItems="AlignItems.Center">
-                <MudText Typo="Typo.h4">@L.T("attr.header")</MudText>
-                <MudText Typo="Typo.h6" Align="MudBlazor.Align.Center">
-                    <MudChip Icon="@Icons.Material.Filled.Person" Color="MudBlazor.Color.Tertiary">@L.T("attr.credit")</MudChip>
-                </MudText>
-            </MudStack>
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12">
-        <MudPaper Class="@(_denseMode ? "pa-3 mt-3 dense-form" : "pa-4 mt-4")">
-            <EditForm Model="@_attributePageModel" OnValidSubmit="Calculate" OnInvalidSubmit="WarningTips">
-                <ObjectGraphDataAnnotationsValidator />
-                <MudGrid Spacing="@(_denseMode ? 1 : 3)">
-                    <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.playerBasePanel")</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseAttack" For="@(() => _attributePageModel.PageCalculateInfo.BaseAttack)" Label="@L.T("stat.baseAttack")" HelperText="@L.T("stat.baseAttackHelper")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseBreakDefense" For="@(() => _attributePageModel.PageCalculateInfo.BaseBreakDefense)" Label="@L.T("stat.baseBreakDefense")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseElementAttack" For="@(() => _attributePageModel.PageCalculateInfo.BaseElementAttack)" Label="@L.T("stat.baseElementAttack")" HelperText="@L.T("stat.baseElementAttackHelper")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseIgnoreAntiElement" For="@(() => _attributePageModel.PageCalculateInfo.BaseIgnoreAntiElement)" Label="@L.T("stat.baseIgnoreAntiElement")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseRestraint" For="@(() => _attributePageModel.PageCalculateInfo.BaseRestraint)" Label="@L.T("stat.baseRestraint")" HelperText="@L.T("stat.baseRestraintHelper")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseHit" For="@(() => _attributePageModel.PageCalculateInfo.BaseHit)" Label="@L.T("stat.baseHit")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalHits)" Label="@L.T("stat.baseCrit")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalRate)" Label="@L.T("stat.baseCritDamage")" title="@L.T("stat.baseCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" Label="@L.T("stat.baseZtCritRate")" title="@L.T("stat.baseZtCritRate")" HelperText="@L.T("stat.baseZtCritRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseRestrainedRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseRestrainedRate)" Label="@L.T("stat.baseRestrainedRate")" title="@L.T("stat.baseRestrainedRate")" HelperText="@L.T("stat.baseRestrainedRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudDivider FlexItem="true" Light="true" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.enemyPanel")</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.Defense" For="@(() => _attributePageModel.PageEnemyInfo.Defense)" Label="@L.T("stat.enemyDefense")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.Block" For="@(() => _attributePageModel.PageEnemyInfo.Block)" Label="@L.T("stat.enemyBlock")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiRestraint" For="@(() => _attributePageModel.PageEnemyInfo.AntiRestraint)" Label="@L.T("stat.enemyAntiRestraint")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiCriticalHits" For="@(() => _attributePageModel.PageEnemyInfo.AntiCriticalHits)" Label="@L.T("stat.enemyAntiCrit")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiElementAttack" For="@(() => _attributePageModel.PageEnemyInfo.AntiElementAttack)" Label="@L.T("stat.enemyAntiElement")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudDivider FlexItem="true" />
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect T="string" Value="@_attributePageModel.LastEnemy" ValueChanged="OnSelectionChanged" ToStringFunc="@(x => L.T(x))" Variant="Variant.Outlined" Label="@L.T("attr.enemySelectLabel")">
+
+<div class="@(_denseMode ? "dense-form" : string.Empty)">
+    <div class="nshm-page-header">
+        <div>
+            <MudText Typo="Typo.h4" Class="nshm-page-title">@L.T("attr.header")</MudText>
+            <MudText Typo="Typo.body2" Class="nshm-page-subtitle">@L.T("attr.subtitle")</MudText>
+        </div>
+        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="flex-wrap">
+            <span class="nshm-pill nshm-pill-success">
+                <span class="nshm-live-dot"></span>
+                @L.T("attr.liveBadge")
+            </span>
+            <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Default" Size="Size.Small"
+                       StartIcon="@Icons.Material.Rounded.HelpOutline" OnClick="ShowTips">
+                @L.T("common.help")
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" Size="Size.Small"
+                       StartIcon="@Icons.Material.Rounded.Save" OnClick="SubmitFormManually">
+                @L.T("attr.saveCalcBtn")
+            </MudButton>
+        </MudStack>
+    </div>
+
+    <EditForm EditContext="@_editContext" OnValidSubmit="CalculateAndSave" OnInvalidSubmit="WarningTips">
+        <ObjectGraphDataAnnotationsValidator />
+
+        <MudGrid Spacing="@(_denseMode ? 2 : 3)">
+            @* ================= LEFT COLUMN: SYSTEMATIC GUIDED INPUTS ================= *@
+            <MudItem xs="12" lg="7">
+                <MudStack Spacing="@(_denseMode ? 2 : 3)">
+                    @* STEP 1: TARGET DUMMY 2.1 *@
+                    <div class="nshm-card">
+                        <div class="nshm-card-header">
+                            <div>
+                                <div class="nshm-card-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.GpsFixed" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                    <span>@L.T("attr.step1Title")</span>
+                                </div>
+                                <div class="nshm-card-desc">@L.T("attr.step1Desc")</div>
+                            </div>
+                            <span class="nshm-pill nshm-pill-neutral">@L.T("attr.dummyAirShieldZero")</span>
+                        </div>
+
+                        <div class="nshm-dummy-grid">
                             @foreach (string option in _optionArray)
                             {
-                                <MudSelectItem Value="@option">@L.T(option)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6" Class="d-flex align-center justify-center">
-                        <MudChip Color="MudBlazor.Color.Info">@L.T("attr.fullHitChip", _attributePageModel.PageEnemyInfo.FullHit)</MudChip>
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudAlert Severity="Severity.Info">@L.T("attr.season21Alert")</MudAlert>
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudDivider FlexItem="true" Light="true" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudText Typo="Typo.subtitle2" Align="MudBlazor.Align.Center">@L.T("common.playerIncreasePanel")</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseAttack" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseAttack)" Label="@L.T("stat.incAttack")" HelperText="@L.T("stat.incAttackHelper")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseBreakDefense" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseBreakDefense)" Label="@L.T("stat.incBreakDefense")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseElementAttack" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseElementAttack)" Label="@L.T("stat.incElementAttack")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseIgnoreAntiElement" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseIgnoreAntiElement)" Label="@L.T("stat.incIgnoreAntiElement")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseRestraint" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseRestraint)" Label="@L.T("stat.incRestraint")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseHit" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseHit)" Label="@L.T("stat.incHit")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalHits" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalHits)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCrit")" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCritDamage")" title="@L.T("stat.incCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate)" Label="@L.T("stat.incZtCritRate")" title="@L.T("stat.incZtCritRate")" HelperText="@L.T("stat.baseZtCritRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseRestrainedRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseRestrainedRate)" Label="@L.T("stat.incRestrainedRate")" title="@L.T("stat.incRestrainedRate")" HelperText="@L.T("stat.baseRestrainedRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudDivider FlexItem="true" Light="true" />
-                    </MudItem>
-                    <MudItem xs="12" Class="d-flex align-center justify-center">
-                        <MudStack Row="true" Spacing="4">
-                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" Class="d-flex" ButtonType="ButtonType.Submit">@L.T("common.calculate")</MudButton>
-                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Default" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ShowTips">@L.T("common.help")</MudButton>
-                        </MudStack>
-                    </MudItem>
-                </MudGrid>
-            </EditForm>
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12">
-        <MudExpansionPanels Elevation="1" Class="mt-2">
-            <MudExpansionPanel Text="@L.T("ia.panelTitle")">
-                <MudGrid Spacing="2">
-                    @for (int i = 0; i < _attributePageModel.InternalArtSetup.EquippedSlots.Count; i++)
-                    {
-                        int slotIdx = i;
-                        var slot = _attributePageModel.InternalArtSetup.EquippedSlots[slotIdx];
-                        <MudItem xs="12" sm="6" md="4">
-                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
-                                <MudSelect T="string" Value="@slot.ArtId" ValueChanged="@(v => OnInternalArtSlotChanged(slotIdx, v))"
-                                           Label="@L.T("ia.slotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                    @foreach (var art in PersonalInternalArts)
+                                bool isSelected = string.Equals(_attributePageModel.LastEnemy, option, StringComparison.Ordinal);
+                                GameConfig.EnemyData.TryGetValue(option, out var preset);
+                                <button type="button"
+                                        class="@(isSelected ? "nshm-dummy-card active" : "nshm-dummy-card")"
+                                        @onclick="@(() => OnSelectionChanged(option))">
+                                    <div class="nshm-dummy-name">
+                                        <span>@L.T(option)</span>
+                                        @if (isSelected)
+                                        {
+                                            <MudIcon Icon="@Icons.Material.Rounded.CheckCircle" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                        }
+                                    </div>
+                                    @if (preset != null)
                                     {
-                                        <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                        <div class="nshm-dummy-meta">
+                                            <span>@L.T("attr.dummyStatDef"): <strong>@preset.Defense.ToString("N0")</strong></span>
+                                            <span>@L.T("attr.dummyStatFullHit"): <strong>@preset.FullHit.ToString("N0")</strong></span>
+                                            <span>@L.T("attr.dummyStatAntiEle"): <strong>@preset.AntiElementAttack.ToString("N0")</strong></span>
+                                            <span>@L.T("attr.dummyStatAntiCrit"): <strong>@preset.AntiCriticalHits.ToString("N0")</strong></span>
+                                        </div>
                                     }
-                                </MudSelect>
-                                <MudSelect T="InternalArtTier" Value="@slot.Tier" ValueChanged="@(t => OnInternalArtTierChanged(slotIdx, t))"
-                                           Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Style="max-width:118px" Disabled="@string.IsNullOrEmpty(slot.ArtId)">
-                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
-                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
-                                </MudSelect>
-                            </MudStack>
-                        </MudItem>
-                    }
-
-                    <MudItem xs="12">
-                        <MudDivider Class="my-1" />
-                    </MudItem>
-
-                    <MudItem xs="6" sm="3">
-                        <MudSelect T="InternalArtTier" Value="@_attributePageModel.InternalArtSetup.TeamLingXiTier" ValueChanged="OnTeamLingXiChanged"
-                                   Label="@L.T("ia.teamLingXiLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
-                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.None">@L.T("ia.tierNone")</MudSelectItem>
-                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
-                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6" sm="3">
-                        <MudSelect T="int" Value="@_attributePageModel.InternalArtSetup.MetalZhouTianTier" ValueChanged="OnMetalTierChanged"
-                                   Label="@L.T("ia.metalTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
-                            @foreach (int tier in new[] { 0, 1, 2, 3 })
-                            {
-                                <MudSelectItem T="int" Value="@tier">@L.T("ia.metalTierOption", tier)</MudSelectItem>
+                                </button>
                             }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6" sm="3">
-                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.BasePanelAttackPct * 100.0, 2)"
-                                      ValueChanged="@(v => OnBasePanelAttackPctChanged(v / 100.0))"
-                                      Label="@L.T("ia.basePanelAtkPctLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                    </MudItem>
-                    <MudItem xs="6" sm="3">
-                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.SkillTagShare * 100.0, 1)"
-                                      ValueChanged="@(v => OnSkillTagShareChanged(v / 100.0))"
-                                      Label="@L.T("ia.skillTagShareLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                    </MudItem>
-                </MudGrid>
-            </MudExpansionPanel>
-        </MudExpansionPanels>
-    </MudItem>
+                        </div>
 
-    <MudItem xs="12">
-        <MudPaper Class="align-center justify-center py-8 mt-4">
-            <MudTabs Color="MudBlazor.Color.Default" MaxHeight="720">
-                <MudTabPanel Text="@L.T("attr.tabResult")">
-                    <MudGrid Class="justify-center py-8">
-                        <MudItem xs="6" sm="4" md="3" Class="d-flex align-center justify-center">
-                            <MudChip Color="MudBlazor.Color.Info">@L.T("attr.nonCritDamage", _attributePageModel.PageCalculateInfo.NonCriticalDamageFunValue.ToString("0.00"))</MudChip>
-                        </MudItem>
-                        <MudItem xs="6" sm="4" md="3" Class="d-flex align-center justify-center">
-                            <MudChip Color="MudBlazor.Color.Info">@L.T("attr.expectedDamage", _attributePageModel.PageCalculateInfo.CriticalDamageFunValue.ToString("0.00"))</MudChip>
-                        </MudItem>
-                        <MudItem xs="6" sm="4" md="3" Class="d-flex align-center justify-center">
-                            <MudChip Color="MudBlazor.Color.Info">@L.T("attr.actualHitRate", _attributePageModel.PageCalculateInfo.HitRate.ToString("P2"))</MudChip>
-                        </MudItem>
-                        <MudItem xs="6" sm="4" md="3" Class="d-flex align-center justify-center">
-                            <MudChip Color="MudBlazor.Color.Info">@L.T("attr.actualCritRate", _attributePageModel.PageCalculateInfo.CalCriticalRate.ToString("P2"))</MudChip>
-                        </MudItem>
-                        <MudItem xs="6" sm="4" md="3" Class="d-flex align-center justify-center">
-                            <MudChip Color="MudBlazor.Color.Info">@L.T("attr.damageImprovePercent", _attributePageModel.PageCalculateInfo.ImprovePercent.ToString("P3"))</MudChip>
-                        </MudItem>
-                    </MudGrid>
-                </MudTabPanel>
-                <MudTabPanel Text="@L.T("attr.tabChart")">
-                    <MudGrid Class="py-8">
-                        <MudItem xs="12" Class="align-center justify-center" Style="@_styleStr">
-                            <ApexChart TItem="DataPoint" @ref="_dataChart" Options="_options" Width="@("100%")" Title="@GetTitle()">
-                                @foreach (var (key, value) in _pointDictionary)
+                        <MudExpansionPanels Elevation="0" Class="mt-3" Outlined="true">
+                            <MudExpansionPanel Dense="true" Text="@L.T("attr.advancedEnemyToggle")">
+                                <MudText Typo="Typo.caption" Class="d-block mb-3" Color="MudBlazor.Color.Default">
+                                    @L.T("attr.advancedEnemyNote")
+                                </MudText>
+                                <MudGrid Spacing="2">
+                                    <MudItem xs="6" sm="4">
+                                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.Defense"
+                                                      For="@(() => _attributePageModel.PageEnemyInfo.Defense)"
+                                                      Label="@L.T("stat.enemyDefense")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="4">
+                                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.Block"
+                                                      For="@(() => _attributePageModel.PageEnemyInfo.Block)"
+                                                      Label="@L.T("stat.enemyBlock")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="4">
+                                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiRestraint"
+                                                      For="@(() => _attributePageModel.PageEnemyInfo.AntiRestraint)"
+                                                      Label="@L.T("stat.enemyAntiRestraint")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="4">
+                                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiCriticalHits"
+                                                      For="@(() => _attributePageModel.PageEnemyInfo.AntiCriticalHits)"
+                                                      Label="@L.T("stat.enemyAntiCrit")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="4">
+                                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageEnemyInfo.AntiElementAttack"
+                                                      For="@(() => _attributePageModel.PageEnemyInfo.AntiElementAttack)"
+                                                      Label="@L.T("stat.enemyAntiElement")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                </MudGrid>
+                            </MudExpansionPanel>
+                        </MudExpansionPanels>
+                    </div>
+
+                    @* STEP 2: BASE PLAYER STATS IN 3 LOGICAL GROUPS *@
+                    <div class="nshm-card">
+                        <div class="nshm-card-header">
+                            <div>
+                                <div class="nshm-card-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.Tune" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                    <span>@L.T("attr.step2Title")</span>
+                                </div>
+                                <div class="nshm-card-desc">@L.T("attr.step2Desc")</div>
+                            </div>
+                        </div>
+
+                        @* Group 1: Attack & Armor Penetration *@
+                        <div class="nshm-input-group">
+                            <div class="nshm-group-header">
+                                <span class="nshm-group-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.Bolt" Size="Size.Small" />
+                                    @L.T("attr.groupAttackTitle")
+                                </span>
+                                <span class="@(IsDefCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                    @(IsDefCapReached ? L.T("attr.capReached") : L.T("attr.capRemainDef", RemainingDefense))
+                                </span>
+                            </div>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseAttack")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipBaseAttack")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseAttack"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseAttack)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseBreakDefense")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipBreakDefense")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseBreakDefense"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseBreakDefense)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseRestraint")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipRestraint")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseRestraint"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseRestraint)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseRestrainedRate")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipRestrainedRate")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseRestrainedRate"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseRestrainedRate)"
+                                                  Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                            </MudGrid>
+                        </div>
+
+                        @* Group 2: Elemental *@
+                        <div class="nshm-input-group">
+                            <div class="nshm-group-header">
+                                <span class="nshm-group-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.LocalFireDepartment" Size="Size.Small" />
+                                    @L.T("attr.groupElementTitle")
+                                </span>
+                                <span class="@(IsEleCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                    @(IsEleCapReached ? L.T("attr.capReached") : L.T("attr.capRemainEle", RemainingElementRes))
+                                </span>
+                            </div>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseElementAttack")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipElementAttack")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseElementAttack"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseElementAttack)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseIgnoreAntiElement")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipIgnoreElement")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseIgnoreAntiElement"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseIgnoreAntiElement)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                            </MudGrid>
+                        </div>
+
+                        @* Group 3: Accuracy & Crit *@
+                        <div class="nshm-input-group">
+                            <div class="nshm-group-header">
+                                <span class="nshm-group-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.TrackChanges" Size="Size.Small" />
+                                    @L.T("attr.groupCritHitTitle")
+                                </span>
+                                <span class="@(IsHitCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-warning")">
+                                    @(IsHitCapReached ? L.T("attr.capReached") : L.T("attr.capMissing", MissingHitToFull))
+                                </span>
+                            </div>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseHit")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipHit")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseHit"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseHit)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseCrit")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipCrit")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalHits"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalHits)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseCritDamage")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipCritDamage")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalRate"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalRate)"
+                                                  Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <div class="nshm-field-label-row">
+                                        <span class="nshm-field-caption">@L.T("stat.baseZtCritRate")</span>
+                                        <MudTooltip Text="@L.T("attr.tooltipZtCritRate")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Color="MudBlazor.Color.Default" Style="font-size:15px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <MudTextField @bind-Value="_attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate"
+                                                  For="@(() => _attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate)"
+                                                  Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                </MudItem>
+                            </MudGrid>
+                        </div>
+                    </div>
+
+                    @* STEP 3: GEAR / BUILD COMPARISON (DELTA) *@
+                    <div class="nshm-card">
+                        <div class="nshm-card-header">
+                            <div>
+                                <div class="nshm-card-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.CompareArrows" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                    <span>@L.T("attr.step3Title")</span>
+                                </div>
+                                <div class="nshm-card-desc">@L.T("attr.step3Desc")</div>
+                            </div>
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                <span class="@(ActiveDeltaCount > 0 ? "nshm-pill nshm-pill-info" : "nshm-pill nshm-pill-neutral")">
+                                    @(ActiveDeltaCount > 0 ? L.T("attr.deltaActiveCount", ActiveDeltaCount) : L.T("attr.deltaNone"))
+                                </span>
+                                @if (ActiveDeltaCount > 0)
                                 {
-                                    <ApexPointSeries TItem="DataPoint"
-                                                     Items="value"
-                                                     Name="@L.T(key)"
-                                                     XValue="@(e => e.X)"
-                                                     YValue="@(e => Convert.ToDecimal(e.Y * 1000))"
-                                                     SeriesType="SeriesType.Line" />
+                                    <MudButton Variant="Variant.Text" Color="MudBlazor.Color.Error" Size="Size.Small"
+                                               StartIcon="@Icons.Material.Rounded.RestartAlt" OnClick="ResetDeltaInputs">
+                                        @L.T("attr.resetDeltaBtn")
+                                    </MudButton>
                                 }
-                            </ApexChart>
-                        </MudItem>
-                        <MudItem xs="12" Class="d-flex align-center justify-center">
-                            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ReRenderChart">@L.T("attr.resetZoom")</MudButton>
-                        </MudItem>
-                    </MudGrid>
-                </MudTabPanel>
-                <MudTabPanel Text="@L.T("ia.tabRanking")">
-                    <MudGrid Class="pa-4" Spacing="2">
-                        <MudItem xs="12">
-                            <MudPaper Outlined="true" Class="pa-3">
-                                <MudText Typo="Typo.subtitle2" Class="mb-2">@L.T("ia.swapTitle")</MudText>
-                                <MudGrid Spacing="2" Class="align-center">
-                                    <MudItem xs="12" sm="3">
-                                        <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@(v => { _swapFromArtId = v; RecalculateInternalArtSwap(); })"
-                                                   Label="@L.T("ia.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                            @foreach (var eq in EquippedPersonalArtIds)
-                                            {
-                                                var def = InternalArtCatalog.InternalArts.FirstOrDefault(a => a.Id == eq);
-                                                if (def != null)
-                                                {
-                                                    <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
-                                                }
-                                            }
-                                        </MudSelect>
+                            </MudStack>
+                        </div>
+
+                        <MudGrid Spacing="2">
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseAttack"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseAttack)"
+                                              Label="@L.T("stat.incAttack")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseAttack)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseBreakDefense"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseBreakDefense)"
+                                              Label="@L.T("stat.incBreakDefense")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseBreakDefense)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseElementAttack"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseElementAttack)"
+                                              Label="@L.T("stat.incElementAttack")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseElementAttack)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseIgnoreAntiElement"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseIgnoreAntiElement)"
+                                              Label="@L.T("stat.incIgnoreAntiElement")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseIgnoreAntiElement)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseRestraint"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseRestraint)"
+                                              Label="@L.T("stat.incRestraint")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseRestraint)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseRestrainedRate"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseRestrainedRate)"
+                                              Label="@L.T("stat.incRestrainedRate")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseRestrainedRate)"
+                                              Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseHit"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseHit)"
+                                              Label="@L.T("stat.incHit")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseHit)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalHits"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalHits)"
+                                              Label="@L.T("stat.incCrit")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseCriticalHits)"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalRate"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalRate)"
+                                              Label="@L.T("stat.incCritDamage")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseCriticalRate)"
+                                              Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                            <MudItem xs="6" sm="4">
+                                <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate"
+                                              For="@(() => _attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate)"
+                                              Label="@L.T("stat.incZtCritRate")"
+                                              Class="@GetDeltaCssClass(_attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate)"
+                                              Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+
+                    @* STEP 4: INTERNAL ARTS 2.1.2 (6 SLOTS + LING YUN) *@
+                    <div class="nshm-card">
+                        <div class="nshm-card-header">
+                            <div>
+                                <div class="nshm-card-title">
+                                    <MudIcon Icon="@Icons.Material.Rounded.AutoAwesome" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                    <span>@L.T("attr.step4Title")</span>
+                                </div>
+                                <div class="nshm-card-desc">@L.T("attr.step4Desc")</div>
+                            </div>
+                        </div>
+
+                        <MudExpansionPanels Elevation="0" Outlined="true">
+                            <MudExpansionPanel Dense="true" Text="@L.T("ia.panelTitle")">
+                                <MudGrid Spacing="2">
+                                    @for (int i = 0; i < _attributePageModel.InternalArtSetup.EquippedSlots.Count; i++)
+                                    {
+                                        int slotIdx = i;
+                                        var slot = _attributePageModel.InternalArtSetup.EquippedSlots[slotIdx];
+                                        <MudItem xs="12" sm="6">
+                                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                                <MudSelect T="string" Value="@slot.ArtId" ValueChanged="@(v => OnInternalArtSlotChanged(slotIdx, v))"
+                                                           Label="@L.T("ia.slotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                    @foreach (var art in PersonalInternalArts)
+                                                    {
+                                                        <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                                    }
+                                                </MudSelect>
+                                                <MudSelect T="InternalArtTier" Value="@slot.Tier" ValueChanged="@(t => OnInternalArtTierChanged(slotIdx, t))"
+                                                           Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Style="max-width:116px" Disabled="@string.IsNullOrEmpty(slot.ArtId)">
+                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                                                </MudSelect>
+                                            </MudStack>
+                                        </MudItem>
+                                    }
+
+                                    <MudItem xs="12">
+                                        <MudDivider Class="my-1" />
                                     </MudItem>
-                                    <MudItem xs="12" sm="3">
-                                        <MudSelect T="string" Value="@_swapToArtId" ValueChanged="@(v => { _swapToArtId = v; RecalculateInternalArtSwap(); })"
-                                                   Label="@L.T("ia.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
-                                            @foreach (var art in PersonalInternalArts)
-                                            {
-                                                <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
-                                            }
-                                        </MudSelect>
-                                    </MudItem>
-                                    <MudItem xs="6" sm="2">
-                                        <MudSelect T="InternalArtTier" Value="@_swapToTier" ValueChanged="@(t => { _swapToTier = t; RecalculateInternalArtSwap(); })"
-                                                   Label="@L.T("ia.swapToTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+
+                                    <MudItem xs="6" sm="3">
+                                        <MudSelect T="InternalArtTier" Value="@_attributePageModel.InternalArtSetup.TeamLingXiTier" ValueChanged="OnTeamLingXiChanged"
+                                                   Label="@L.T("ia.teamLingXiLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.None">@L.T("ia.tierNone")</MudSelectItem>
                                             <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
                                             <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
                                         </MudSelect>
                                     </MudItem>
-                                    <MudItem xs="6" sm="4" Class="d-flex justify-end">
-                                        <MudChip Color="@(_swapDeltaPct > 0.0005 ? MudBlazor.Color.Success : _swapDeltaPct < -0.0005 ? MudBlazor.Color.Error : MudBlazor.Color.Default)">
-                                            @L.T("ia.swapResultChip", $"{(_swapDeltaPct >= 0 ? "+" : "")}{_swapDeltaPct * 100.0:F2}%")
-                                        </MudChip>
+                                    <MudItem xs="6" sm="3">
+                                        <MudSelect T="int" Value="@_attributePageModel.InternalArtSetup.MetalZhouTianTier" ValueChanged="OnMetalTierChanged"
+                                                   Label="@L.T("ia.metalTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                            @foreach (int tier in new[] { 0, 1, 2, 3 })
+                                            {
+                                                <MudSelectItem T="int" Value="@tier">@L.T("ia.metalTierOption", tier)</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="6" sm="3">
+                                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.BasePanelAttackPct * 100.0, 2)"
+                                                      ValueChanged="@(v => OnBasePanelAttackPctChanged(v / 100.0))"
+                                                      Label="@L.T("ia.basePanelAtkPctLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="6" sm="3">
+                                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.SkillTagShare * 100.0, 1)"
+                                                      ValueChanged="@(v => OnSkillTagShareChanged(v / 100.0))"
+                                                      Label="@L.T("ia.skillTagShareLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
                                     </MudItem>
                                 </MudGrid>
-                            </MudPaper>
-                        </MudItem>
+                            </MudExpansionPanel>
+                        </MudExpansionPanels>
+                    </div>
+                </MudStack>
+            </MudItem>
 
-                        <MudItem xs="12">
-                            <MudTable Items="@_internalArtRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Elevation="0">
-                                <HeaderContent>
-                                    <MudTh>@L.T("ia.colName")</MudTh>
-                                    <MudTh>@L.T("ia.colElement")</MudTh>
-                                    <MudTh>@L.T("ia.colSummary")</MudTh>
-                                    <MudTh Style="text-align:right">@L.T("ia.colNormalGain")</MudTh>
-                                    <MudTh Style="text-align:right">@L.T("ia.colLingYunGain")</MudTh>
-                                    <MudTh Style="text-align:right">@L.T("ia.colStatus")</MudTh>
-                                </HeaderContent>
-                                <RowTemplate>
-                                    <MudTd><strong>@L.T(context.LabelKey)</strong></MudTd>
-                                    <MudTd>@L.T(context.ElementKey)</MudTd>
-                                    <MudTd>@L.T(context.SummaryKey)</MudTd>
-                                    <MudTd Style="text-align:right">
-                                        <MudText Color="@(context.NormalGainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)">
-                                            @($"+{context.NormalGainPct * 100.0:F2}%")
-                                        </MudText>
-                                    </MudTd>
-                                    <MudTd Style="text-align:right">
-                                        <MudText Color="@(context.LingYunGainPct > 0 ? MudBlazor.Color.Info : MudBlazor.Color.Default)">
-                                            @($"+{context.LingYunGainPct * 100.0:F2}%")
-                                        </MudText>
-                                    </MudTd>
-                                    <MudTd Style="text-align:right">
-                                        @if (context.IsEquipped)
+            @* ================= RIGHT COLUMN: STICKY TRANSPARENT RESULT DASHBOARD ================= *@
+            <MudItem xs="12" lg="5">
+                <div class="nshm-sticky-col">
+                    <MudStack Spacing="@(_denseMode ? 2 : 3)">
+                        @* HERO KPI + BEFORE -> AFTER *@
+                        <div class="nshm-card">
+                            <div class="@GetHeroBoxClass()">
+                                <div class="nshm-hero-label">
+                                    @(ActiveDeltaCount > 0 ? L.T("attr.heroTitleDelta") : L.T("attr.heroTitleBase"))
+                                </div>
+                                <div class="@GetHeroValueClass()">
+                                    @if (ActiveDeltaCount > 0)
+                                    {
+                                        @($"{(_attributePageModel.PageCalculateInfo.ImprovePercent >= 0 ? "+" : "")}{_attributePageModel.PageCalculateInfo.ImprovePercent:P3}")
+                                    }
+                                    else
+                                    {
+                                        @_attributePageModel.PageCalculateInfo.CriticalDamageFunValue.ToString("N2")
+                                    }
+                                </div>
+                                <div class="nshm-hero-sub">
+                                    @(ActiveDeltaCount > 0
+                                        ? L.T("attr.heroDeltaSub", L.T(_attributePageModel.LastEnemy))
+                                        : L.T("attr.heroBaseSub"))
+                                </div>
+
+                                <div class="nshm-compare-grid">
+                                    <div class="nshm-compare-row nshm-compare-head">
+                                        <span>@L.T("attr.compareColMetric")</span>
+                                        <span class="nshm-num-right">@L.T("attr.compareColBefore")</span>
+                                        <span class="nshm-num-right">@L.T("attr.compareColAfter")</span>
+                                    </div>
+                                    <div class="nshm-compare-row">
+                                        <span><strong>@L.T("attr.compareExpected")</strong></span>
+                                        <span class="nshm-num-right">@_beforeExpectedDamage.ToString("N2")</span>
+                                        <span class="nshm-num-right"><strong>@_attributePageModel.PageCalculateInfo.CriticalDamageFunValue.ToString("N2")</strong></span>
+                                    </div>
+                                    <div class="nshm-compare-row">
+                                        <span>@L.T("attr.compareNonCrit")</span>
+                                        <span class="nshm-num-right">@_beforeNonCritDamage.ToString("N2")</span>
+                                        <span class="nshm-num-right">@_attributePageModel.PageCalculateInfo.NonCriticalDamageFunValue.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* REAL-COMBAT CAP GAUGES & CRIT BREAKDOWN *@
+                        <div class="nshm-card">
+                            <div class="nshm-card-title mb-3">
+                                <MudIcon Icon="@Icons.Material.Rounded.Speed" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                <span>@L.T("attr.gaugesTitle")</span>
+                            </div>
+
+                            <div class="nshm-gauge-list">
+                                @* Hit Rate *@
+                                <div class="nshm-gauge-item">
+                                    <div class="nshm-gauge-head">
+                                        <span class="nshm-gauge-label">@L.T("attr.gaugeHit")</span>
+                                        <span class="nshm-gauge-value">
+                                            <span>@_attributePageModel.PageCalculateInfo.HitRate.ToString("P2")</span>
+                                            <span class="@(IsHitCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-warning")">
+                                                @(IsHitCapReached ? L.T("attr.capReached") : L.T("attr.capMissing", MissingHitToFull))
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <MudProgressLinear Value="@(_attributePageModel.PageCalculateInfo.HitRate * 100.0)"
+                                                       Color="@(IsHitCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Warning)"
+                                                       Rounded="true" Size="Size.Medium" />
+                                </div>
+
+                                @* Defense Penetration *@
+                                <div class="nshm-gauge-item">
+                                    <div class="nshm-gauge-head">
+                                        <span class="nshm-gauge-label">@L.T("attr.gaugeDefPen")</span>
+                                        <span class="nshm-gauge-value">
+                                            <span>@_defensePenetration.ToString("P2")</span>
+                                            <span class="@(IsDefCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                @(IsDefCapReached ? L.T("attr.capReached") : L.T("attr.capRemainDef", RemainingDefense))
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <MudProgressLinear Value="@(_defensePenetration * 100.0)"
+                                                       Color="@(IsDefCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Primary)"
+                                                       Rounded="true" Size="Size.Medium" />
+                                </div>
+
+                                @* Elemental Penetration *@
+                                <div class="nshm-gauge-item">
+                                    <div class="nshm-gauge-head">
+                                        <span class="nshm-gauge-label">@L.T("attr.gaugeElePen")</span>
+                                        <span class="nshm-gauge-value">
+                                            <span>@_elementalPenetration.ToString("P2")</span>
+                                            <span class="@(IsEleCapReached ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                                @(IsEleCapReached ? L.T("attr.capReached") : L.T("attr.capRemainEle", RemainingElementRes))
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <MudProgressLinear Value="@(_elementalPenetration * 100.0)"
+                                                       Color="@(IsEleCapReached ? MudBlazor.Color.Success : MudBlazor.Color.Info)"
+                                                       Rounded="true" Size="Size.Medium" />
+                                </div>
+                            </div>
+
+                            <MudDivider Class="my-4" />
+
+                            <div class="nshm-field-caption mb-2">@L.T("attr.gaugeCritTitle")</div>
+                            <div class="nshm-crit-split">
+                                <div class="nshm-mini-metric">
+                                    <div class="nshm-mini-metric-label">
+                                        <span>@L.T("attr.critOnHitLabel")</span>
+                                        <MudTooltip Text="@L.T("attr.critOnHitHint")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <div class="nshm-mini-metric-val">@_attributePageModel.PageCalculateInfo.CalCriticalRate.ToString("P2")</div>
+                                </div>
+                                <div class="nshm-mini-metric">
+                                    <div class="nshm-mini-metric-label">
+                                        <span>@L.T("attr.critOverallLabel")</span>
+                                        <MudTooltip Text="@L.T("attr.critOverallHint")">
+                                            <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" Style="font-size:14px;opacity:0.65;cursor:help;" />
+                                        </MudTooltip>
+                                    </div>
+                                    <div class="nshm-mini-metric-val">@_overallCritRate.ToString("P2")</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* TOP 3 MARGINAL STAT PRIORITY *@
+                        <div class="nshm-card">
+                            <div class="nshm-card-title">
+                                <MudIcon Icon="@Icons.Material.Rounded.Leaderboard" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                                <span>@L.T("attr.topPriorityTitle")</span>
+                            </div>
+                            <div class="nshm-card-desc mb-3">@L.T("attr.topPriorityDesc")</div>
+
+                            <div class="nshm-priority-list">
+                                @for (int idx = 0; idx < _topMarginalStats.Count; idx++)
+                                {
+                                    var item = _topMarginalStats[idx];
+                                    <div class="nshm-priority-row">
+                                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                            <span class="@(idx == 0 ? "nshm-rank-badge rank-1" : "nshm-rank-badge")">#@(idx + 1)</span>
+                                            <MudText Typo="Typo.body2" Style="font-weight:600;">@L.T(item.LabelKey)</MudText>
+                                        </MudStack>
+                                        <span class="@(idx == 0 ? "nshm-pill nshm-pill-success" : "nshm-pill nshm-pill-info")">
+                                            @($"+{item.GainPermille:F3}‰")
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </MudStack>
+                </div>
+            </MudItem>
+
+            @* ================= BOTTOM FULL-WIDTH ANALYTICS TABS ================= *@
+            <MudItem xs="12">
+                <div class="nshm-card">
+                    <div class="nshm-card-title mb-2">
+                        <MudIcon Icon="@Icons.Material.Rounded.Insights" Size="Size.Small" Color="MudBlazor.Color.Primary" />
+                        <span>@L.T("attr.analyticsTitle")</span>
+                    </div>
+
+                    <MudTabs Color="MudBlazor.Color.Primary" Rounded="true" ApplyEffectsToContainer="true" ActivePanelIndexChanged="OnAnalyticsTabChanged">
+                        <MudTabPanel Text="@L.T("attr.tabChart")">
+                            <MudGrid Class="pt-4">
+                                <MudItem xs="12">
+                                    <ApexChart TItem="DataPoint" @ref="_dataChart" Options="_options" Width="@("100%")" Height="360" Title="@GetTitle()">
+                                        @foreach (var (key, value) in _pointDictionary)
                                         {
-                                            <MudChip Size="Size.Small" Color="MudBlazor.Color.Success">
-                                                @(context.EquippedTier == InternalArtTier.LingYun ? L.T("ia.statusEquippedLingYun") : L.T("ia.statusEquippedNormal"))
-                                            </MudChip>
+                                            <ApexPointSeries TItem="DataPoint"
+                                                             Items="value"
+                                                             Name="@L.T(key)"
+                                                             XValue="@(e => e.X)"
+                                                             YValue="@(e => Convert.ToDecimal(e.Y * 1000))"
+                                                             SeriesType="SeriesType.Line" />
                                         }
-                                        else
-                                        {
-                                            <MudText Typo="Typo.caption">@L.T("ia.statusUnequipped")</MudText>
-                                        }
-                                    </MudTd>
-                                </RowTemplate>
-                            </MudTable>
-                        </MudItem>
-                    </MudGrid>
-                </MudTabPanel>
-            </MudTabs>
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+                                    </ApexChart>
+                                </MudItem>
+                                <MudItem xs="12" Class="d-flex justify-end">
+                                    <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Primary" Size="Size.Small"
+                                               StartIcon="@Icons.Material.Rounded.ZoomOutMap" OnClick="ReRenderChart">
+                                        @L.T("attr.resetZoom")
+                                    </MudButton>
+                                </MudItem>
+                            </MudGrid>
+                        </MudTabPanel>
+
+                        <MudTabPanel Text="@L.T("ia.tabRanking")">
+                            <MudGrid Class="pt-4" Spacing="3">
+                                <MudItem xs="12">
+                                    <div class="nshm-input-group">
+                                        <div class="nshm-group-header">
+                                            <span class="nshm-group-title">@L.T("ia.swapTitle")</span>
+                                            <span class="@(_swapDeltaPct > 0.0005 ? "nshm-pill nshm-pill-success" : _swapDeltaPct < -0.0005 ? "nshm-pill nshm-pill-danger" : "nshm-pill nshm-pill-neutral")">
+                                                @L.T("ia.swapResultChip", $"{(_swapDeltaPct >= 0 ? "+" : "")}{_swapDeltaPct * 100.0:F2}%")
+                                            </span>
+                                        </div>
+                                        <MudGrid Spacing="2" Class="align-center">
+                                            <MudItem xs="12" sm="4">
+                                                <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@(v => { _swapFromArtId = v; RecalculateInternalArtSwap(); })"
+                                                           Label="@L.T("ia.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                    @foreach (var eq in EquippedPersonalArtIds)
+                                                    {
+                                                        var def = InternalArtCatalog.InternalArts.FirstOrDefault(a => a.Id == eq);
+                                                        if (def != null)
+                                                        {
+                                                            <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
+                                                        }
+                                                    }
+                                                </MudSelect>
+                                            </MudItem>
+                                            <MudItem xs="12" sm="4">
+                                                <MudSelect T="string" Value="@_swapToArtId" ValueChanged="@(v => { _swapToArtId = v; RecalculateInternalArtSwap(); })"
+                                                           Label="@L.T("ia.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                                    @foreach (var art in PersonalInternalArts)
+                                                    {
+                                                        <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                                    }
+                                                </MudSelect>
+                                            </MudItem>
+                                            <MudItem xs="12" sm="4">
+                                                <MudSelect T="InternalArtTier" Value="@_swapToTier" ValueChanged="@(t => { _swapToTier = t; RecalculateInternalArtSwap(); })"
+                                                           Label="@L.T("ia.swapToTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                                                </MudSelect>
+                                            </MudItem>
+                                        </MudGrid>
+                                    </div>
+                                </MudItem>
+
+                                <MudItem xs="12">
+                                    <MudTable Items="@_internalArtRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Hover="true" Elevation="0">
+                                        <HeaderContent>
+                                            <MudTh>@L.T("ia.colName")</MudTh>
+                                            <MudTh>@L.T("ia.colElement")</MudTh>
+                                            <MudTh>@L.T("ia.colSummary")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("ia.colNormalGain")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("ia.colLingYunGain")</MudTh>
+                                            <MudTh Style="text-align:right">@L.T("ia.colStatus")</MudTh>
+                                        </HeaderContent>
+                                        <RowTemplate Context="iaRow">
+                                            <MudTd><strong>@L.T(iaRow.LabelKey)</strong></MudTd>
+                                            <MudTd>@L.T(iaRow.ElementKey)</MudTd>
+                                            <MudTd>@L.T(iaRow.SummaryKey)</MudTd>
+                                            <MudTd Style="text-align:right">
+                                                <MudText Color="@(iaRow.NormalGainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)" Style="font-weight:600;">
+                                                    @($"+{iaRow.NormalGainPct * 100.0:F2}%")
+                                                </MudText>
+                                            </MudTd>
+                                            <MudTd Style="text-align:right">
+                                                <MudText Color="@(iaRow.LingYunGainPct > 0 ? MudBlazor.Color.Info : MudBlazor.Color.Default)" Style="font-weight:600;">
+                                                    @($"+{iaRow.LingYunGainPct * 100.0:F2}%")
+                                                </MudText>
+                                            </MudTd>
+                                            <MudTd Style="text-align:right">
+                                                @if (iaRow.IsEquipped)
+                                                {
+                                                    <span class="nshm-pill nshm-pill-success">
+                                                        @(iaRow.EquippedTier == InternalArtTier.LingYun ? L.T("ia.statusEquippedLingYun") : L.T("ia.statusEquippedNormal"))
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.caption">@L.T("ia.statusUnequipped")</MudText>
+                                                }
+                                            </MudTd>
+                                        </RowTemplate>
+                                    </MudTable>
+                                </MudItem>
+                            </MudGrid>
+                        </MudTabPanel>
+                    </MudTabs>
+                </div>
+            </MudItem>
+        </MudGrid>
+    </EditForm>
+</div>
 
 @code {
+    private sealed record MarginalStatItem(string LabelKey, double GainPermille);
+
     private readonly DialogParameters<TipsDialog> _tipsDialogParameters = new();
     private readonly DialogOptions _tipsDialogOptions = new();
     private AttributePageModel _attributePageModel = new();
+    private EditContext _editContext = null!;
     private readonly Dictionary<string, List<DataPoint>> _pointDictionary = new();
     private static readonly string[] LabelArray =
     [
@@ -371,41 +772,21 @@
     ];
     private string[] _optionArray = [];
     private const int BaseIncreaseNum = 100;
-    private ApexChart<DataPoint> _dataChart = new();
-    private ApexChartOptions<DataPoint> _options = null!;
-    private string _styleStr { get; set; } = string.Empty;
-    [Inject] private IBrowserViewportService BrowserViewportService { get; set; } = null!;
+    private const double Rate1 = 468.0;
+    private const double Rate2 = 0.35;
 
-    #region Lifecycle
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        GetInfo();
-        InitParameters();
-        LocalStorage.SetItemAsString(ConstText.LastVisitName, "attribute");
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await BrowserViewportService.SubscribeAsync(this, fireImmediately: true);
-        }
-
-        await base.OnAfterRenderAsync(firstRender);
-    }
-
-    #endregion
-
-    #region Storage & Init
-
-    private void SaveInfo()
-    {
-        LocalStorage.SetItem(nameof(_attributePageModel), _attributePageModel);
-    }
-
+    private ApexChart<DataPoint>? _dataChart;
+    private ApexChartOptions<DataPoint> _options = new();
+    private bool _chartMounted;
     private bool _denseMode;
+
+    private double _beforeNonCritDamage;
+    private double _beforeExpectedDamage;
+    private double _defensePenetration;
+    private double _elementalPenetration;
+    private double _overallCritRate;
+    private List<MarginalStatItem> _topMarginalStats = new();
+
     private List<InternalArtRankingRow> _internalArtRanking = new();
     private string? _swapFromArtId;
     private string? _swapToArtId;
@@ -420,6 +801,83 @@
             .Where(s => !string.IsNullOrEmpty(s.ArtId) && s.Tier != InternalArtTier.None)
             .Select(s => s.ArtId!)
             .Distinct(StringComparer.OrdinalIgnoreCase);
+
+    private int TotalHit => _attributePageModel.PageCalculateInfo.BaseHit + _attributePageModel.PageCalculateInfo.IncreaseHit;
+    private int TotalBreakDefense => _attributePageModel.PageCalculateInfo.BaseBreakDefense + _attributePageModel.PageCalculateInfo.IncreaseBreakDefense;
+    private int TotalIgnoreElement => _attributePageModel.PageCalculateInfo.BaseIgnoreAntiElement + _attributePageModel.PageCalculateInfo.IncreaseIgnoreAntiElement;
+
+    private int MissingHitToFull => Math.Max((_attributePageModel.PageEnemyInfo?.FullHit ?? 0) - TotalHit, 0);
+    private int RemainingDefense => Math.Max((_attributePageModel.PageEnemyInfo?.Defense ?? 0) - TotalBreakDefense, 0);
+    private int RemainingElementRes => Math.Max((_attributePageModel.PageEnemyInfo?.AntiElementAttack ?? 0) - TotalIgnoreElement, 0);
+
+    private bool IsHitCapReached => _attributePageModel.PageCalculateInfo.HitRate >= 0.999999 || MissingHitToFull == 0;
+    private bool IsDefCapReached => RemainingDefense == 0;
+    private bool IsEleCapReached => RemainingElementRes == 0;
+
+    private int ActiveDeltaCount
+    {
+        get
+        {
+            var c = _attributePageModel.PageCalculateInfo;
+            int count = 0;
+            if (c.IncreaseAttack != 0) count++;
+            if (c.IncreaseBreakDefense != 0) count++;
+            if (c.IncreaseElementAttack != 0) count++;
+            if (c.IncreaseIgnoreAntiElement != 0) count++;
+            if (c.IncreaseRestraint != 0) count++;
+            if (c.IncreaseHit != 0) count++;
+            if (c.IncreaseCriticalHits != 0) count++;
+            if (Math.Abs(c.IncreaseCriticalRate) > 1e-9) count++;
+            if (Math.Abs(c.IncreaseZtCriticalHitsRate) > 1e-9) count++;
+            if (Math.Abs(c.IncreaseRestrainedRate) > 1e-9) count++;
+            return count;
+        }
+    }
+
+    #region Lifecycle
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        GetInfo();
+        InitParameters();
+        _editContext = new EditContext(_attributePageModel);
+        _editContext.OnFieldChanged += HandleFieldChanged;
+        ThemeState.OnChange += HandleThemeChanged;
+        LocalStorage.SetItemAsString(ConstText.LastVisitName, "attribute");
+        ComputeCoreMetrics();
+        BuildMarginalSeries();
+        RecalculateInternalArts();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _chartMounted = true;
+            await UpdateChartSafeAsync();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    public void Dispose()
+    {
+        if (_editContext != null)
+        {
+            _editContext.OnFieldChanged -= HandleFieldChanged;
+        }
+        ThemeState.OnChange -= HandleThemeChanged;
+    }
+
+    #endregion
+
+    #region Storage & Init
+
+    private void SaveInfo()
+    {
+        LocalStorage.SetItem(nameof(_attributePageModel), _attributePageModel);
+    }
 
     private void GetInfo()
     {
@@ -469,19 +927,16 @@
         _attributePageModel.PageCalculateInfo.BaseBreakAirShield = 0;
         _attributePageModel.PageCalculateInfo.IncreaseBreakAirShield = 0;
         _attributePageModel.PageEnemyInfo.AirShield = 0;
-        RecalculateInternalArts();
 
         _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips));
         _tipsDialogOptions.CloseButton = true;
 
-        StateHasChanged();
-
         foreach (var label in LabelArray)
         {
-            _pointDictionary.Add(label, new List<DataPoint>());
+            _pointDictionary[label] = new List<DataPoint>();
             for (int i = 1; i <= 20; i++)
             {
-                _pointDictionary[label].Add(new DataPoint()
+                _pointDictionary[label].Add(new DataPoint
                 {
                     X = BaseIncreaseNum * i,
                     Y = 0
@@ -489,8 +944,17 @@
             }
         }
 
+        BuildChartOptions();
+    }
+
+    private void BuildChartOptions()
+    {
         _options = new ApexChartOptions<DataPoint>
         {
+            Theme = new Theme
+            {
+                Mode = ThemeState.IsDarkMode ? Mode.Dark : Mode.Light
+            },
             Yaxis =
             [
                 new YAxis
@@ -501,61 +965,68 @@
                     }
                 }
             ],
-            Chart = new Chart()
+            Chart = new Chart
             {
-                Toolbar = new Toolbar()
+                Background = "transparent",
+                Toolbar = new Toolbar
                 {
                     Show = false
                 }
             },
-            Stroke = new Stroke { Curve = Curve.Straight, Width = 2 },
-            Markers = new Markers { Shape = ShapeEnum.Circle, Size = 4, FillOpacity = new Opacity(0.8d) },
+            Stroke = new Stroke { Curve = Curve.Smooth, Width = 2 },
+            Markers = new Markers { Shape = ShapeEnum.Circle, Size = 3, FillOpacity = new Opacity(0.85d) }
         };
-
-        _dataChart.RenderAsync();
     }
 
     #endregion
 
-    private async Task Calculate(EditContext context)
+    #region Dynamic Live Calculation (Zero Core Logic Drift)
+
+    private async void HandleFieldChanged(object? sender, FieldChangedEventArgs e)
     {
         try
         {
-            double rate2 = 0.35;
-            double rate1 = 468;
-
-            var calculateInfo = _attributePageModel.PageCalculateInfo;
-            var enemyInfo = _attributePageModel.PageEnemyInfo;
-
-            calculateInfo.BaseBreakAirShield = 0;
-            calculateInfo.IncreaseBreakAirShield = 0;
-            enemyInfo.AirShield = 0;
-
-            double baseDamageBefore = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack, calculateInfo.BaseRestraint, calculateInfo.BaseElementAttack, calculateInfo.BaseBreakDefense, rate1, rate2, 0, calculateInfo.BaseIgnoreAntiElement, enemyInfo);
-            double nonCritDamageBefore = CalculatorUtility.CalculateNonCriticalDamage(baseDamageBefore, calculateInfo.BaseRestrainedRate / 100.0);
-            double baseCriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(nonCritDamageBefore, calculateInfo.BaseHit, (calculateInfo.BaseCriticalRate - 100.0) / 100.0, calculateInfo.BaseCriticalHits, calculateInfo.BaseZtCriticalHitsRate / 100.0, enemyInfo, out _);
-
-            int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
-            int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
-            int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
-            int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
-            int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
-            int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
-            int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
-            double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
-            double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
-            double totalRestrainedRate = (calculateInfo.BaseRestrainedRate + calculateInfo.IncreaseRestrainedRate) / 100.0;
-
-            calculateInfo.BaseDamageFunValue = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
-            calculateInfo.NonCriticalDamageFunValue = CalculatorUtility.CalculateNonCriticalDamage(calculateInfo.BaseDamageFunValue, totalRestrainedRate);
-            calculateInfo.CriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out double newRate);
-            calculateInfo.ImprovePercent = baseCriticalDamageFunValue <= 0 ? 0 : (calculateInfo.CriticalDamageFunValue - baseCriticalDamageFunValue) / baseCriticalDamageFunValue;
-            calculateInfo.HitRate = CalculatorUtility.CalculateHitRate(totalHit, enemyInfo.Block, enemyInfo.FullHitCoe);
-            calculateInfo.CalCriticalRate = newRate;
-
-            await DrawChart(rate1, rate2, enemyInfo);
+            ComputeCoreMetrics();
+            BuildMarginalSeries();
             RecalculateInternalArts();
             SaveInfo();
+            await UpdateChartSafeAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Live calculation error: " + ex.Message);
+        }
+    }
+
+    private async void HandleThemeChanged()
+    {
+        BuildChartOptions();
+        await InvokeAsync(StateHasChanged);
+        await UpdateChartSafeAsync();
+    }
+
+    private async Task SubmitFormManually()
+    {
+        if (_editContext.Validate())
+        {
+            await CalculateAndSave(_editContext);
+        }
+        else
+        {
+            await WarningTips();
+        }
+    }
+
+    private async Task CalculateAndSave(EditContext context)
+    {
+        try
+        {
+            ComputeCoreMetrics();
+            BuildMarginalSeries();
+            RecalculateInternalArts();
+            SaveInfo();
+            await UpdateChartSafeAsync();
             Snackbar.Add(L.T("msg.success"), Severity.Success);
         }
         catch (Exception)
@@ -563,6 +1034,147 @@
             Snackbar.Add(L.T("msg.exception"), Severity.Warning);
         }
     }
+
+    private void ComputeCoreMetrics()
+    {
+        var calculateInfo = _attributePageModel.PageCalculateInfo;
+        var enemyInfo = _attributePageModel.PageEnemyInfo;
+
+        calculateInfo.BaseBreakAirShield = 0;
+        calculateInfo.IncreaseBreakAirShield = 0;
+        enemyInfo.AirShield = 0;
+
+        double baseDamageBefore = CalculatorUtility.CalculateBaseDamage(
+            calculateInfo.BaseAttack, calculateInfo.BaseRestraint, calculateInfo.BaseElementAttack,
+            calculateInfo.BaseBreakDefense, Rate1, Rate2, 0, calculateInfo.BaseIgnoreAntiElement, enemyInfo);
+        _beforeNonCritDamage = CalculatorUtility.CalculateNonCriticalDamage(baseDamageBefore, calculateInfo.BaseRestrainedRate / 100.0);
+        _beforeExpectedDamage = CalculatorUtility.CalculateCriticalDamage(
+            _beforeNonCritDamage, calculateInfo.BaseHit, (calculateInfo.BaseCriticalRate - 100.0) / 100.0,
+            calculateInfo.BaseCriticalHits, calculateInfo.BaseZtCriticalHitsRate / 100.0, enemyInfo, out _);
+
+        int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
+        int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
+        int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
+        int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
+        int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
+        int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
+        int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
+        double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
+        double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
+        double totalRestrainedRate = (calculateInfo.BaseRestrainedRate + calculateInfo.IncreaseRestrainedRate) / 100.0;
+
+        calculateInfo.BaseDamageFunValue = CalculatorUtility.CalculateBaseDamage(
+            totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+        calculateInfo.NonCriticalDamageFunValue = CalculatorUtility.CalculateNonCriticalDamage(calculateInfo.BaseDamageFunValue, totalRestrainedRate);
+        calculateInfo.CriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(
+            calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out double newRate);
+        calculateInfo.ImprovePercent = _beforeExpectedDamage <= 0 ? 0 : (calculateInfo.CriticalDamageFunValue - _beforeExpectedDamage) / _beforeExpectedDamage;
+        calculateInfo.HitRate = CalculatorUtility.CalculateHitRate(totalHit, enemyInfo.Block, enemyInfo.FullHitCoe);
+        calculateInfo.CalCriticalRate = newRate;
+
+        _defensePenetration = CalculatorUtility.CalculateDefensePenetration(totalBreakDefense, enemyInfo.Defense, enemyInfo.DefenseCoe);
+        _elementalPenetration = CalculatorUtility.CalculateElementalPenetration(totalIgnoreAntiElement, enemyInfo.AntiElementAttack, enemyInfo.AntiElementCoe);
+        _overallCritRate = CalculatorUtility.CalculateOverallCriticalRate(totalHit, totalCriticalHits, totalZtCritRate, enemyInfo);
+    }
+
+    private void BuildMarginalSeries()
+    {
+        var calculateInfo = _attributePageModel.PageCalculateInfo;
+        var enemyInfo = _attributePageModel.PageEnemyInfo;
+
+        int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
+        int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
+        int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
+        int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
+        int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
+        int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
+        int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
+        double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
+        double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
+
+        double oldAttack = calculateInfo.BaseDamageFunValue;
+        double oldElement = calculateInfo.BaseDamageFunValue;
+        double oldBreakDefense = calculateInfo.BaseDamageFunValue;
+        double oldHit = calculateInfo.CriticalDamageFunValue;
+        double oldCritical = calculateInfo.CriticalDamageFunValue;
+        double oldRestraint = calculateInfo.BaseDamageFunValue;
+        double oldIgnoreElement = calculateInfo.BaseDamageFunValue;
+
+        for (int i = 1; i <= 20; i++)
+        {
+            int delta = i * BaseIncreaseNum;
+
+            var calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack + delta, totalRestraint, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[0]][i - 1].Y = oldAttack <= 0 ? 0 : (calculateDamage - oldAttack) / oldAttack;
+            oldAttack = calculateDamage;
+
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack + delta, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[1]][i - 1].Y = oldElement <= 0 ? 0 : (calculateDamage - oldElement) / oldElement;
+            oldElement = calculateDamage;
+
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense + delta, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[2]][i - 1].Y = oldBreakDefense <= 0 ? 0 : (calculateDamage - oldBreakDefense) / oldBreakDefense;
+            oldBreakDefense = calculateDamage;
+
+            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit + delta, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out _);
+            _pointDictionary[LabelArray[3]][i - 1].Y = oldHit <= 0 ? 0 : (calculateDamage - oldHit) / oldHit;
+            oldHit = calculateDamage;
+
+            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits + delta, totalZtCritRate, enemyInfo, out _);
+            _pointDictionary[LabelArray[4]][i - 1].Y = oldCritical <= 0 ? 0 : (calculateDamage - oldCritical) / oldCritical;
+            oldCritical = calculateDamage;
+
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint + delta, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[5]][i - 1].Y = oldRestraint <= 0 ? 0 : (calculateDamage - oldRestraint) / oldRestraint;
+            oldRestraint = calculateDamage;
+
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, Rate1, Rate2, 0, totalIgnoreAntiElement + delta, enemyInfo);
+            _pointDictionary[LabelArray[6]][i - 1].Y = oldIgnoreElement <= 0 ? 0 : (calculateDamage - oldIgnoreElement) / oldIgnoreElement;
+            oldIgnoreElement = calculateDamage;
+        }
+
+        _topMarginalStats = LabelArray
+            .Select(label => new MarginalStatItem(label, _pointDictionary[label][0].Y * 1000.0))
+            .OrderByDescending(x => x.GainPermille)
+            .Take(3)
+            .ToList();
+    }
+
+    private async Task UpdateChartSafeAsync()
+    {
+        if (!_chartMounted || _dataChart == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _dataChart.UpdateSeriesAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Chart update skipped: " + ex.Message);
+        }
+    }
+
+    private async Task OnAnalyticsTabChanged(int tabIndex)
+    {
+        if (tabIndex == 0)
+        {
+            await UpdateChartSafeAsync();
+        }
+    }
+
+    private async Task ReRenderChart()
+    {
+        await UpdateChartSafeAsync();
+    }
+
+    private string GetTitle() => L.T("attr.chartTitle", BaseIncreaseNum);
+
+    #endregion
+
+    #region Internal Arts Handlers
 
     private void OnInternalArtSlotChanged(int index, string? artId)
     {
@@ -658,108 +1270,31 @@
             catalog);
     }
 
-    #region Chart
-
-    private async Task DrawChart(double rate1, double rate2, EnemyInfo enemyInfo)
-    {
-        var calculateInfo = _attributePageModel.PageCalculateInfo;
-
-        int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
-        int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
-        int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
-        int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
-        int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
-        int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
-        int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
-        double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
-        double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
-
-        double oldAttack = calculateInfo.BaseDamageFunValue;
-        double oldElement = calculateInfo.BaseDamageFunValue;
-        double oldBreakDefense = calculateInfo.BaseDamageFunValue;
-        double oldHit = calculateInfo.CriticalDamageFunValue;
-        double oldCritical = calculateInfo.CriticalDamageFunValue;
-        double oldRestraint = calculateInfo.BaseDamageFunValue;
-        double oldIgnoreElement = calculateInfo.BaseDamageFunValue;
-
-        for (int i = 1; i <= 20; i++)
-        {
-            int delta = i * BaseIncreaseNum;
-
-            var calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack + delta, totalRestraint, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[0]][i - 1].Y = oldAttack <= 0 ? 0 : (calculateDamage - oldAttack) / oldAttack;
-            oldAttack = calculateDamage;
-
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack + delta, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[1]][i - 1].Y = oldElement <= 0 ? 0 : (calculateDamage - oldElement) / oldElement;
-            oldElement = calculateDamage;
-
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense + delta, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[2]][i - 1].Y = oldBreakDefense <= 0 ? 0 : (calculateDamage - oldBreakDefense) / oldBreakDefense;
-            oldBreakDefense = calculateDamage;
-
-            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit + delta, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out _);
-            _pointDictionary[LabelArray[3]][i - 1].Y = oldHit <= 0 ? 0 : (calculateDamage - oldHit) / oldHit;
-            oldHit = calculateDamage;
-
-            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits + delta, totalZtCritRate, enemyInfo, out _);
-            _pointDictionary[LabelArray[4]][i - 1].Y = oldCritical <= 0 ? 0 : (calculateDamage - oldCritical) / oldCritical;
-            oldCritical = calculateDamage;
-
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint + delta, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[5]][i - 1].Y = oldRestraint <= 0 ? 0 : (calculateDamage - oldRestraint) / oldRestraint;
-            oldRestraint = calculateDamage;
-
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement + delta, enemyInfo);
-            _pointDictionary[LabelArray[6]][i - 1].Y = oldIgnoreElement <= 0 ? 0 : (calculateDamage - oldIgnoreElement) / oldIgnoreElement;
-            oldIgnoreElement = calculateDamage;
-        }
-
-        await _dataChart.UpdateSeriesAsync();
-        StateHasChanged();
-    }
-
-    private string GetTitle()
-    {
-        return L.T("attr.chartTitle", BaseIncreaseNum);
-    }
-
-    private async Task ReRenderChart()
-    {
-        await _dataChart.UpdateSeriesAsync().ConfigureAwait(false);
-    }
-
-    public async ValueTask DisposeAsync() => await BrowserViewportService.UnsubscribeAsync(this);
-
-    public Task NotifyBrowserViewportChangeAsync(BrowserViewportEventArgs browserViewportEventArgs)
-    {
-        var width = browserViewportEventArgs.BrowserWindowSize.Width;
-        _styleStr = width <= 600 ? "margin-left:2%;margin-right:2%" : width <= 1280 ? "margin-left:10%;margin-right:10%" : "margin-left:15%;margin-right:15%";
-
-        return InvokeAsync(StateHasChanged);
-    }
-
-    public Guid Id { get; }
-
     #endregion
 
-    #region UI Actions
+    #region UI Actions & Helpers
 
-    private Task WarningTips()
+    private async Task ResetDeltaInputs()
     {
-        Snackbar.Add(L.T("msg.warning"), Severity.Warning);
-
-        return Task.CompletedTask;
+        var c = _attributePageModel.PageCalculateInfo;
+        c.IncreaseAttack = 0;
+        c.IncreaseBreakDefense = 0;
+        c.IncreaseElementAttack = 0;
+        c.IncreaseIgnoreAntiElement = 0;
+        c.IncreaseRestraint = 0;
+        c.IncreaseHit = 0;
+        c.IncreaseCriticalHits = 0;
+        c.IncreaseCriticalRate = 0;
+        c.IncreaseZtCriticalHitsRate = 0;
+        c.IncreaseRestrainedRate = 0;
+        ComputeCoreMetrics();
+        BuildMarginalSeries();
+        RecalculateInternalArts();
+        SaveInfo();
+        await UpdateChartSafeAsync();
     }
 
-    private void ShowTips()
-    {
-        Dialog.Show<TipsDialog>(L.T("common.help"), _tipsDialogParameters, _tipsDialogOptions);
-    }
-
-    #endregion
-
-    private void OnSelectionChanged(string value)
+    private async Task OnSelectionChanged(string value)
     {
         _attributePageModel.LastEnemy = value;
         if (!GameConfig.EnemyData.TryGetValue(_attributePageModel.LastEnemy, out var enemy))
@@ -772,7 +1307,44 @@
             _attributePageModel.PageEnemyInfo = (EnemyInfo)enemy.Clone();
             _attributePageModel.PageEnemyInfo.AirShield = 0;
         }
+        ComputeCoreMetrics();
+        BuildMarginalSeries();
         RecalculateInternalArts();
+        SaveInfo();
+        await UpdateChartSafeAsync();
     }
 
+    private string GetDeltaCssClass(double value) =>
+        value > 1e-9 ? "nshm-delta-pos" : value < -1e-9 ? "nshm-delta-neg" : string.Empty;
+
+    private string GetHeroBoxClass()
+    {
+        if (ActiveDeltaCount == 0) return "nshm-hero-kpi";
+        double pct = _attributePageModel.PageCalculateInfo.ImprovePercent;
+        if (pct > 1e-6) return "nshm-hero-kpi is-positive";
+        if (pct < -1e-6) return "nshm-hero-kpi is-negative";
+        return "nshm-hero-kpi";
+    }
+
+    private string GetHeroValueClass()
+    {
+        if (ActiveDeltaCount == 0) return "nshm-hero-value is-neutral";
+        double pct = _attributePageModel.PageCalculateInfo.ImprovePercent;
+        if (pct > 1e-6) return "nshm-hero-value is-positive";
+        if (pct < -1e-6) return "nshm-hero-value is-negative";
+        return "nshm-hero-value is-neutral";
+    }
+
+    private Task WarningTips()
+    {
+        Snackbar.Add(L.T("msg.warning"), Severity.Warning);
+        return Task.CompletedTask;
+    }
+
+    private void ShowTips()
+    {
+        Dialog.Show<TipsDialog>(L.T("common.help"), _tipsDialogParameters, _tipsDialogOptions);
+    }
+
+    #endregion
 }

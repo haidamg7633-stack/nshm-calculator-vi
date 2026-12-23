@@ -1,10 +1,12 @@
 ﻿@inject ILocalizationService L
 
-<MudNavMenu>
-    <MudNavGroup Icon="@Icons.Material.Filled.Calculate" Title="@L.T("nav.groupActive")" Expanded="true">
-        <MudNavLink Icon="@Icons.Material.Filled.Calculate" Href="" Match="NavLinkMatch.All">@L.T("nav.attribute")</MudNavLink>
-        <MudNavLink Icon="@Icons.Material.Filled.TrendingUp" Href="ki-update" Match="NavLinkMatch.Prefix">@L.T("nav.kiUpdate")</MudNavLink>
-    </MudNavGroup>
-    <MudNavLink Icon="@Icons.Material.Filled.Home" Href="home" Match="NavLinkMatch.All">@L.T("nav.home")</MudNavLink>
-    <MudNavLink Icon="@Icons.Material.Filled.Settings" Href="settings" Match="NavLinkMatch.All">@L.T("nav.settings")</MudNavLink>
+<MudNavMenu Class="nshm-nav-menu pa-3" Rounded="true" Color="MudBlazor.Color.Primary">
+    <div class="nshm-nav-section-label">@L.T("nav.groupActive")</div>
+    <MudNavLink Icon="@Icons.Material.Rounded.Analytics" Href="" Match="NavLinkMatch.All">@L.T("nav.attribute")</MudNavLink>
+    <MudNavLink Icon="@Icons.Material.Rounded.AutoGraph" Href="ki-update" Match="NavLinkMatch.Prefix">@L.T("nav.kiUpdate")</MudNavLink>
+
+    <MudDivider Class="my-3" />
+
+    <MudNavLink Icon="@Icons.Material.Rounded.Home" Href="home" Match="NavLinkMatch.All">@L.T("nav.home")</MudNavLink>
+    <MudNavLink Icon="@Icons.Material.Rounded.Settings" Href="settings" Match="NavLinkMatch.All">@L.T("nav.settings")</MudNavLink>
 </MudNavMenu>

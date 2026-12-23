@@ -6,76 +6,102 @@
 @using NshmCalculator.Shared
 @using NshmCalculator.Shared.Models.CalculatorModel.KI
 @using NshmCalculator.Shared.Models.PageModel
+@implements IDisposable
 @inject ISyncLocalStorageService LocalStorage
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 @inject IJSRuntime JS
 @inject ILocalizationService L
+@inject UiThemeState ThemeState
 
 <PageTitle>@L.T("settings.pageTitle")</PageTitle>
 
-<MudGrid>
+<div class="nshm-page-header">
+    <div>
+        <MudText Typo="Typo.h4" Class="nshm-page-title">@L.T("settings.header")</MudText>
+        <MudText Typo="Typo.body2" Class="nshm-page-subtitle">@L.T("settings.subtitle")</MudText>
+    </div>
+</div>
+
+<MudGrid Spacing="3">
     <MudItem xs="12">
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-3">@L.T("settings.displaySection")</MudText>
-            <MudGrid>
-                <MudItem xs="12">
-                    <MudSwitch T="bool" @bind-Value="@_autoRedirect" CheckedChanged="@OnAutoRedirectChanged" Color="MudBlazor.Color.Info" UnCheckedColor="MudBlazor.Color.Dark" Label="@L.T("settings.autoRedirectLabel")" />
-                </MudItem>
-                <MudItem xs="12">
-                    <MudAlert Severity="Severity.Info" Dense="true">@L.T("settings.autoRedirectInfo")</MudAlert>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudSwitch T="bool" @bind-Value="@_denseMode" CheckedChanged="@OnDenseModeChanged" Color="MudBlazor.Color.Info" UnCheckedColor="MudBlazor.Color.Dark" Label="@L.T("settings.denseModeLabel")" />
-                </MudItem>
-                <MudItem xs="12">
-                    <MudAlert Severity="Severity.Info" Dense="true">@L.T("settings.denseModeInfo")</MudAlert>
-                </MudItem>
-            </MudGrid>
-        </MudPaper>
+        <div class="nshm-card">
+            <div class="nshm-card-title mb-3">
+                <MudIcon Icon="@Icons.Material.Rounded.DisplaySettings" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" />
+                <span>@L.T("settings.displaySection")</span>
+            </div>
+
+            <MudStack Spacing="2">
+                <div class="nshm-input-group">
+                    <MudSwitch T="bool" Checked="@ThemeState.IsDarkMode" CheckedChanged="@OnDarkModeChanged" Color="MudBlazor.Color.Primary" Label="@L.T("settings.darkModeLabel")" />
+                    <div class="nshm-card-desc">@L.T("settings.darkModeInfo")</div>
+                </div>
+
+                <div class="nshm-input-group">
+                    <MudSwitch T="bool" @bind-Value="@_autoRedirect" CheckedChanged="@OnAutoRedirectChanged" Color="MudBlazor.Color.Primary" Label="@L.T("settings.autoRedirectLabel")" />
+                    <div class="nshm-card-desc">@L.T("settings.autoRedirectInfo")</div>
+                </div>
+
+                <div class="nshm-input-group">
+                    <MudSwitch T="bool" @bind-Value="@_denseMode" CheckedChanged="@OnDenseModeChanged" Color="MudBlazor.Color.Primary" Label="@L.T("settings.denseModeLabel")" />
+                    <div class="nshm-card-desc">@L.T("settings.denseModeInfo")</div>
+                </div>
+            </MudStack>
+        </div>
     </MudItem>
 
-    <MudItem xs="12">
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-3">@L.T("settings.backupSection")</MudText>
-            <MudStack Row="true" Spacing="3" Class="flex-wrap mb-3">
-                <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" StartIcon="@Icons.Material.Filled.Download" OnClick="ExportBackupJson">
+    <MudItem xs="12" md="6">
+        <div class="nshm-card" style="height:100%;">
+            <div class="nshm-card-title mb-2">
+                <MudIcon Icon="@Icons.Material.Rounded.CloudSync" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" />
+                <span>@L.T("settings.backupSection")</span>
+            </div>
+            <div class="nshm-card-desc mb-4">@L.T("settings.backupInfo")</div>
+
+            <MudStack Row="true" Spacing="2" Class="flex-wrap">
+                <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" StartIcon="@Icons.Material.Rounded.Download" OnClick="ExportBackupJson">
                     @L.T("settings.exportBtn")
                 </MudButton>
                 <MudFileUpload T="IBrowserFile" Accept=".json,application/json" FilesChanged="ImportBackupJson">
                     <ButtonTemplate>
-                        <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="MudBlazor.Color.Info" StartIcon="@Icons.Material.Filled.Upload" for="@context.Id">
+                        <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="MudBlazor.Color.Primary" StartIcon="@Icons.Material.Rounded.Upload" for="@context.Id">
                             @L.T("settings.importBtn")
                         </MudButton>
                     </ButtonTemplate>
                 </MudFileUpload>
             </MudStack>
-            <MudAlert Severity="Severity.Info" Dense="true">@L.T("settings.backupInfo")</MudAlert>
+
             @if (_importErrors.Count > 0)
             {
-                <MudAlert Severity="Severity.Error" Class="mt-3">
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mt-3">
                     @foreach (var err in _importErrors)
                     {
                         <div>@err</div>
                     }
                 </MudAlert>
             }
-        </MudPaper>
+        </div>
     </MudItem>
 
-    <MudItem xs="12">
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-3">@L.T("settings.clearSection")</MudText>
-            <MudStack Row="true" Spacing="4" Class="flex-wrap mb-3">
+    <MudItem xs="12" md="6">
+        <div class="nshm-card" style="height:100%;">
+            <div class="nshm-card-title mb-2">
+                <MudIcon Icon="@Icons.Material.Rounded.CleaningServices" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Error" />
+                <span>@L.T("settings.clearSection")</span>
+            </div>
+            <div class="nshm-card-desc mb-3">@L.T("settings.clearWarning")</div>
+
+            <MudStack Row="true" Spacing="3" Class="flex-wrap mb-4">
                 <MudCheckBox @bind-Value="_clearPve" Label="@L.T("settings.clearPve")" Color="MudBlazor.Color.Warning" Dense="true" />
                 <MudCheckBox @bind-Value="_clearKiUpdate" Label="@L.T("settings.clearKiUpdate")" Color="MudBlazor.Color.Warning" Dense="true" />
                 <MudCheckBox @bind-Value="_clearPrefs" Label="@L.T("settings.clearPrefs")" Color="MudBlazor.Color.Warning" Dense="true" />
             </MudStack>
-            <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline" Disabled="@(!_clearPve && !_clearKiUpdate && !_clearPrefs)" OnClick="ClearSelectedStorage">
+
+            <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Error" StartIcon="@Icons.Material.Rounded.DeleteOutline"
+                       Disabled="@(!_clearPve && !_clearKiUpdate && !_clearPrefs)" OnClick="ClearSelectedStorage">
                 @L.T("settings.clearBtn")
             </MudButton>
-            <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">@L.T("settings.clearWarning")</MudAlert>
-        </MudPaper>
+        </div>
     </MudItem>
 </MudGrid>
 
@@ -91,12 +117,29 @@
     {
         base.OnInitialized();
         InitStatus();
+        ThemeState.OnChange += HandleThemeChanged;
+    }
+
+    public void Dispose()
+    {
+        ThemeState.OnChange -= HandleThemeChanged;
+    }
+
+    private void HandleThemeChanged()
+    {
+        InvokeAsync(StateHasChanged);
     }
 
     private void InitStatus()
     {
         _autoRedirect = LocalStorage.ContainKey(ConstText.AutoRedirectName) && LocalStorage.GetItem<bool>(ConstText.AutoRedirectName);
         _denseMode = LocalStorage.ContainKey(ConstText.DenseModeName) && LocalStorage.GetItem<bool>(ConstText.DenseModeName);
+    }
+
+    private void OnDarkModeChanged(bool status)
+    {
+        ThemeState.SetDarkMode(status);
+        LocalStorage.SetItem(ConstText.DarkModeName, status);
     }
 
     private void OnAutoRedirectChanged(bool status)
@@ -222,9 +265,11 @@
         {
             LocalStorage.RemoveItem(ConstText.AutoRedirectName);
             LocalStorage.RemoveItem(ConstText.DenseModeName);
+            LocalStorage.RemoveItem(ConstText.DarkModeName);
             LocalStorage.RemoveItem(ConstText.LastVisitName);
             _autoRedirect = false;
             _denseMode = false;
+            ThemeState.SetDarkMode(false);
         }
 
         Snackbar.Add(L.T("settings.clearSuccess"), Severity.Success);
