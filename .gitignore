@@ -47,6 +47,7 @@ bld/
 !.vscode/extensions.json
 TestResults/
 [Pp]ublish/
+publish_out/
 *.nupkg
 *.snupkg
 *.swp

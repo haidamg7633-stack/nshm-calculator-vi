@@ -36,6 +36,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\NshmCalcuator\Shared\NshmCalcuator.Shared.csproj" />
+		<TrimmerRootAssembly Include="NshmCalculator.Shared" />
 	</ItemGroup>
 
 	<ItemGroup>

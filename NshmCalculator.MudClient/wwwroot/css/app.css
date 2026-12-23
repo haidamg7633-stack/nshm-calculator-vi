@@ -136,3 +136,91 @@ a, .btn-link {
 code {
     color: #c02d76;
 }
+
+/* ===== Vietnamese Layout Polish (giữ nguyên phong cách MudBlazor gốc) ===== */
+html, body {
+    overflow-x: hidden;
+}
+
+.mud-main-content {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Chống tràn/cắt chữ trên MudChip kết quả (tiếng Việt dài hơn chữ Hán) */
+.mud-chip {
+    height: auto !important;
+    min-height: 32px;
+    max-width: 100%;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.mud-chip .mud-chip-content {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    text-align: center;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Chống đè/cắt nhãn input & helper text */
+.mud-input-label {
+    max-width: calc(100% - 16px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mud-input-helper-text {
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.35;
+}
+
+.mud-input-slot input {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Menu điều hướng, tab, nút bấm, dropdown hiển thị rõ ràng với chuỗi tiếng Việt dài */
+.mud-nav-link .mud-nav-link-text {
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.35;
+}
+
+.mud-tab {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    min-width: 140px;
+}
+
+.mud-button-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+}
+
+.mud-popover .mud-list-item-text {
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Căn thẳng cột số liệu trong bảng kết quả & bảng Nội Công */
+.mud-table-cell,
+.mud-table-head .mud-table-cell {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+}
+
+.mud-table-container {
+    overflow-x: auto;
+}
+
+@media (max-width: 1366px) {
+    .mud-chip .mud-chip-content {
+        font-size: 0.85rem;
+    }
+}

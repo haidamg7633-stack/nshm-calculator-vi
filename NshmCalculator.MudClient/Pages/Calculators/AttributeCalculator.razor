@@ -62,13 +62,13 @@
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalHits" For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalHits)" Label="@L.T("stat.baseCrit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalRate)" Label="@L.T("stat.baseCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseCriticalRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseCriticalRate)" Label="@L.T("stat.baseCritDamage")" title="@L.T("stat.baseCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" Label="@L.T("stat.baseZtCritRate")" HelperText="@L.T("stat.baseZtCritRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseZtCriticalHitsRate)" Label="@L.T("stat.baseZtCritRate")" title="@L.T("stat.baseZtCritRate")" HelperText="@L.T("stat.baseZtCritRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseRestrainedRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseRestrainedRate)" Label="@L.T("stat.baseRestrainedRate")" HelperText="@L.T("stat.baseRestrainedRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.BaseRestrainedRate" For="@(() => _attributePageModel.PageCalculateInfo.BaseRestrainedRate)" Label="@L.T("stat.baseRestrainedRate")" title="@L.T("stat.baseRestrainedRate")" HelperText="@L.T("stat.baseRestrainedRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true" Light="true" />
@@ -136,13 +136,13 @@
                         <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalHits" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalHits)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCrit")" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseCriticalRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseCriticalRate)" HelperText="@L.T("stat.inputNumberOnly")" Label="@L.T("stat.incCritDamage")" title="@L.T("stat.incCritDamage")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate)" Label="@L.T("stat.incZtCritRate")" HelperText="@L.T("stat.baseZtCritRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseZtCriticalHitsRate)" Label="@L.T("stat.incZtCritRate")" title="@L.T("stat.incZtCritRate")" HelperText="@L.T("stat.baseZtCritRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="6" sm="4" md="3">
-                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseRestrainedRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseRestrainedRate)" Label="@L.T("stat.incRestrainedRate")" HelperText="@L.T("stat.baseRestrainedRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
+                        <MudTextField ShrinkLabel @bind-Value="_attributePageModel.PageCalculateInfo.IncreaseRestrainedRate" For="@(() => _attributePageModel.PageCalculateInfo.IncreaseRestrainedRate)" Label="@L.T("stat.incRestrainedRate")" title="@L.T("stat.incRestrainedRate")" HelperText="@L.T("stat.baseRestrainedRateHelper")" Adornment="Adornment.End" AdornmentText="%" AdornmentColor="MudBlazor.Color.Dark" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12">
                         <MudDivider FlexItem="true" Light="true" />

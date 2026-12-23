@@ -60,13 +60,13 @@ catch (Exception ex)
 var gameConfigJson = await client.GetStringAsync(ConstText.GameConfigPath + $"?t={timeTicks}");
 if (!string.IsNullOrEmpty(gameConfigJson))
 {
-    gameData = JsonSerializer.Deserialize<GameData>(gameConfigJson) ?? new GameData();
+    gameData = JsonSerializer.Deserialize(gameConfigJson, AppJsonContext.Default.GameData) ?? new GameData();
 }
 
-var newJson = await client.GetStringAsync(ConstText.UpdateLogPath + $"?t={timeTicks}"); //需要处理缓存未更新的情况
+var newJson = await client.GetStringAsync(ConstText.UpdateLogPath + $"?t={timeTicks}");
 if (!string.IsNullOrEmpty(newJson))
 {
-    var logs = JsonSerializer.Deserialize<UpdateLog[]>(newJson);
+    var logs = JsonSerializer.Deserialize(newJson, AppJsonContext.Default.UpdateLogArray);
     if (logs is { Length: > 0 })
     {
         updateLogs = logs;
@@ -76,7 +76,7 @@ if (!string.IsNullOrEmpty(newJson))
 var tipsJson = await client.GetStringAsync(ConstText.TipsJsonPath + $"?t={timeTicks}");
 if (!string.IsNullOrEmpty(tipsJson))
 {
-    var dic = JsonSerializer.Deserialize<Dictionary<string, string>>(tipsJson);
+    var dic = JsonSerializer.Deserialize(tipsJson, AppJsonContext.Default.DictionaryStringString);
     if (dic != null)
     {
         tipsDictionary = dic;
