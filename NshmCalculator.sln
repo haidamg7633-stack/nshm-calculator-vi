@@ -9,6 +9,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NshmCalculator.MudClient", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NshmCalculator.Test", "NshmCalculator.Test\NshmCalculator.Test.csproj", "{E9B952D7-E6D8-455E-A45B-69B99173B279}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0F6354E9-CE32-45B9-BCBA-47E20740B517}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NshmCalc.Tests", "tests\NshmCalc.Tests\NshmCalc.Tests.csproj", "{659B936F-0591-4544-AC16-DEC54A464508}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,11 +31,18 @@ Global
 		{E9B952D7-E6D8-455E-A45B-69B99173B279}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E9B952D7-E6D8-455E-A45B-69B99173B279}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E9B952D7-E6D8-455E-A45B-69B99173B279}.Release|Any CPU.Build.0 = Release|Any CPU
+		{659B936F-0591-4544-AC16-DEC54A464508}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{659B936F-0591-4544-AC16-DEC54A464508}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{659B936F-0591-4544-AC16-DEC54A464508}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{659B936F-0591-4544-AC16-DEC54A464508}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E192A3D5-6156-49B1-A9AD-8A16C3ACD1A4}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{659B936F-0591-4544-AC16-DEC54A464508} = {0F6354E9-CE32-45B9-BCBA-47E20740B517}
 	EndGlobalSection
 EndGlobal

@@ -10,42 +10,42 @@ namespace NshmCalculator.Shared.Models.BaseModel
         #region 玩家基础数值
 
         [Required]
-        [Range(1, 100000, ErrorMessage = "请输入1至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
         public int BaseAttack { get; set; }
 
         /// <summary>
         /// 玩家基础克制
         /// </summary>
         [Required]
-        [Range(1, 100000, ErrorMessage = "请输入1至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
         public int BaseRestraint { get; set; }
 
         /// <summary>
         /// 玩家基础属性（元素）攻击
         /// </summary>
         [Required]
-        [Range(1, 100000, ErrorMessage = "请输入1至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
         public int BaseElementAttack { get; set; }
 
         /// <summary>
         /// 玩家基础破防
         /// </summary>
         [Required]
-        [Range(1, 100000, ErrorMessage = "请输入1至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
         public int BaseBreakDefense { get; set; }
 
         /// <summary>
         /// 玩家基础命中
         /// </summary>
         [Required]
-        [Range(1, 100000, ErrorMessage = "请输入1至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
         public int BaseHit { get; set; }
 
         /// <summary>
         /// 玩家基础会心
         /// </summary>
         [Required]
-        [Range(1, 100000, ErrorMessage = "请输入1至100000内的整数")]
+        [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
         public int BaseCriticalHits { get; set; }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace NshmCalculator.Shared.Models.BaseModel
         /// 玩家周天会心率
         /// </summary>
         [Required]
-        [Range(0, 5, ErrorMessage = "请保证周天会心百分比在0.0-5.0范围内")]
+        [Range(0, 100, ErrorMessage = "请保证周天会心百分比在0.0-100.0范围内")]
         public double BaseZtCriticalHitsRate { get; set; }
         
         /// <summary>

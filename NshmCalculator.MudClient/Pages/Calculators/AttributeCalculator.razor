@@ -335,7 +335,7 @@
     #endregion
 
 
-    private Task Calculate(EditContext context)
+    private async Task Calculate(EditContext context)
     {
         try
         {
@@ -346,80 +346,98 @@
             var calculateInfo = _attributePageModel.PageCalculateInfo;
             var enemyInfo = _attributePageModel.PageEnemyInfo;
 
-            calculateInfo.BaseDamageFunValue = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack, calculateInfo.BaseRestraint, calculateInfo.BaseElementAttack, calculateInfo.BaseBreakDefense, rate1, rate2, calculateInfo.BaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement, enemyInfo);
-            calculateInfo.NonCriticalDamageFunValue = CalculatorUtility.CalculateNonCriticalDamage(calculateInfo.BaseDamageFunValue, calculateInfo.BaseRestrainedRate / 100.0);
+            // PvE 2.1 强制锁定气盾/破盾为 0
+            calculateInfo.BaseBreakAirShield = 0;
+            calculateInfo.IncreaseBreakAirShield = 0;
+            enemyInfo.AirShield = 0;
 
-            double baseCriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, calculateInfo.BaseHit, (calculateInfo.BaseCriticalRate - 100) / 100.0, calculateInfo.BaseCriticalHits, calculateInfo.BaseZtCriticalHitsRate / 100.0, enemyInfo, out _);
+            double baseDamageBefore = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack, calculateInfo.BaseRestraint, calculateInfo.BaseElementAttack, calculateInfo.BaseBreakDefense, rate1, rate2, 0, calculateInfo.BaseIgnoreAntiElement, enemyInfo);
+            double nonCritDamageBefore = CalculatorUtility.CalculateNonCriticalDamage(baseDamageBefore, calculateInfo.BaseRestrainedRate / 100.0);
+            double baseCriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(nonCritDamageBefore, calculateInfo.BaseHit, (calculateInfo.BaseCriticalRate - 100.0) / 100.0, calculateInfo.BaseCriticalHits, calculateInfo.BaseZtCriticalHitsRate / 100.0, enemyInfo, out _);
 
-            calculateInfo.BaseDamageFunValue = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack + calculateInfo.IncreaseAttack, calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint, calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack, calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense, rate1, rate2, calculateInfo.BaseBreakAirShield + calculateInfo.IncreaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement, enemyInfo);
-            calculateInfo.NonCriticalDamageFunValue = CalculatorUtility.CalculateNonCriticalDamage(calculateInfo.BaseDamageFunValue, (calculateInfo.BaseRestrainedRate + calculateInfo.IncreaseRestrainedRate) / 100.0);
-            calculateInfo.CriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, calculateInfo.BaseHit + calculateInfo.IncreaseHit, (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100) / 100.0, calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits, (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0, enemyInfo, out double newRate);
-            calculateInfo.ImprovePercent = baseCriticalDamageFunValue == 0 ? 0 : (calculateInfo.CriticalDamageFunValue - baseCriticalDamageFunValue) / baseCriticalDamageFunValue;
-            calculateInfo.HitRate = CalculatorUtility.CalculateHitRate(calculateInfo.BaseHit + calculateInfo.IncreaseHit, enemyInfo.Block, enemyInfo.FullHitCoe);
-            calculateInfo.CalCriticalRate = Math.Min(newRate, 1);
+            int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
+            int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
+            int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
+            int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
+            int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
+            int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
+            int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
+            double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
+            double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
+            double totalRestrainedRate = (calculateInfo.BaseRestrainedRate + calculateInfo.IncreaseRestrainedRate) / 100.0;
 
-            DrawChart(rate1, rate2, enemyInfo);
+            calculateInfo.BaseDamageFunValue = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            calculateInfo.NonCriticalDamageFunValue = CalculatorUtility.CalculateNonCriticalDamage(calculateInfo.BaseDamageFunValue, totalRestrainedRate);
+            calculateInfo.CriticalDamageFunValue = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out double newRate);
+            calculateInfo.ImprovePercent = baseCriticalDamageFunValue <= 0 ? 0 : (calculateInfo.CriticalDamageFunValue - baseCriticalDamageFunValue) / baseCriticalDamageFunValue;
+            calculateInfo.HitRate = CalculatorUtility.CalculateHitRate(totalHit, enemyInfo.Block, enemyInfo.FullHitCoe);
+            calculateInfo.CalCriticalRate = newRate;
+
+            await DrawChart(rate1, rate2, enemyInfo);
             SaveInfo();
             Snackbar.Add(ConstText.SuccessText, Severity.Success);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             Snackbar.Add(ConstText.ExceptionText, Severity.Warning);
         }
-
-        return Task.CompletedTask;
     }
 
     #region 图表相关
 
-    private async void DrawChart(double rate1, double rate2, EnemyInfo enemyInfo)
+    private async Task DrawChart(double rate1, double rate2, EnemyInfo enemyInfo)
     {
         var calculateInfo = _attributePageModel.PageCalculateInfo;
+
+        int totalAttack = calculateInfo.BaseAttack + calculateInfo.IncreaseAttack;
+        int totalRestraint = calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint;
+        int totalElementAttack = calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack;
+        int totalBreakDefense = calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense;
+        int totalIgnoreAntiElement = calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement;
+        int totalHit = calculateInfo.BaseHit + calculateInfo.IncreaseHit;
+        int totalCriticalHits = calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits;
+        double totalCritSubRate = (calculateInfo.BaseCriticalRate + calculateInfo.IncreaseCriticalRate - 100.0) / 100.0;
+        double totalZtCritRate = (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0;
 
         double oldAttack = calculateInfo.BaseDamageFunValue;
         double oldElement = calculateInfo.BaseDamageFunValue;
         double oldBreakDefense = calculateInfo.BaseDamageFunValue;
         double oldHit = calculateInfo.CriticalDamageFunValue;
-        double oldCritical = CalculatorUtility.CalculateCriticalDamageWithNonHit(calculateInfo.BaseDamageFunValue, calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits, (calculateInfo.BaseCriticalRate - 100) * 1.0 / 100, calculateInfo.BaseCriticalHits, calculateInfo.BaseZtCriticalHitsRate, enemyInfo);
+        double oldCritical = calculateInfo.CriticalDamageFunValue;
         double oldRestraint = calculateInfo.BaseDamageFunValue;
         double oldIgnoreElement = calculateInfo.BaseDamageFunValue;
 
-
         for (int i = 1; i <= 20; i++)
         {
-            var calculateDamage = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack + calculateInfo.IncreaseAttack + i * BaseIncreaseNum, calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint, calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack,
-                calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense, rate1, rate2, calculateInfo.BaseBreakAirShield + calculateInfo.IncreaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[0]][i - 1].Y = (calculateDamage - oldAttack) / oldAttack;
+            int delta = i * BaseIncreaseNum;
+
+            var calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack + delta, totalRestraint, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[0]][i - 1].Y = oldAttack <= 0 ? 0 : (calculateDamage - oldAttack) / oldAttack;
             oldAttack = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack + calculateInfo.IncreaseAttack, calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint, calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack + i * BaseIncreaseNum,
-                calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense, rate1, rate2, calculateInfo.BaseBreakAirShield + calculateInfo.IncreaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[1]][i - 1].Y = (calculateDamage - oldElement) / oldElement;
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack + delta, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[1]][i - 1].Y = oldElement <= 0 ? 0 : (calculateDamage - oldElement) / oldElement;
             oldElement = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack + calculateInfo.IncreaseAttack, calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint, calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack,
-                calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense + i * BaseIncreaseNum, rate1, rate2, calculateInfo.BaseBreakAirShield + calculateInfo.IncreaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[2]][i - 1].Y = (calculateDamage - oldBreakDefense) / oldBreakDefense;
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense + delta, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[2]][i - 1].Y = oldBreakDefense <= 0 ? 0 : (calculateDamage - oldBreakDefense) / oldBreakDefense;
             oldBreakDefense = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, calculateInfo.BaseHit + i * BaseIncreaseNum, (calculateInfo.BaseCriticalRate - 100) / 100.0, calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits, (calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate) / 100.0, enemyInfo, out _);
-            _pointDictionary[LabelArray[3]][i - 1].Y = (calculateDamage - oldHit) / oldHit;
+            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit + delta, totalCritSubRate, totalCriticalHits, totalZtCritRate, enemyInfo, out _);
+            _pointDictionary[LabelArray[3]][i - 1].Y = oldHit <= 0 ? 0 : (calculateDamage - oldHit) / oldHit;
             oldHit = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateCriticalDamageWithNonHit(calculateInfo.BaseDamageFunValue, calculateInfo.BaseCriticalHits + calculateInfo.IncreaseCriticalHits + i * BaseIncreaseNum, (calculateInfo.BaseCriticalRate - 100) * 1.0 / 100, calculateInfo.BaseCriticalHits, calculateInfo.BaseZtCriticalHitsRate + calculateInfo.IncreaseZtCriticalHitsRate, enemyInfo);
-            _pointDictionary[LabelArray[4]][i - 1].Y = (calculateDamage - oldCritical) / oldCritical;
+            calculateDamage = CalculatorUtility.CalculateCriticalDamage(calculateInfo.NonCriticalDamageFunValue, totalHit, totalCritSubRate, totalCriticalHits + delta, totalZtCritRate, enemyInfo, out _);
+            _pointDictionary[LabelArray[4]][i - 1].Y = oldCritical <= 0 ? 0 : (calculateDamage - oldCritical) / oldCritical;
             oldCritical = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack + calculateInfo.IncreaseAttack, calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint + i * BaseIncreaseNum, calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack,
-                calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense, rate1, rate2, calculateInfo.BaseBreakAirShield + calculateInfo.IncreaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement, enemyInfo);
-            _pointDictionary[LabelArray[5]][i - 1].Y = (calculateDamage - oldRestraint) / oldRestraint;
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint + delta, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement, enemyInfo);
+            _pointDictionary[LabelArray[5]][i - 1].Y = oldRestraint <= 0 ? 0 : (calculateDamage - oldRestraint) / oldRestraint;
             oldRestraint = calculateDamage;
 
-            calculateDamage = CalculatorUtility.CalculateBaseDamage(calculateInfo.BaseAttack + calculateInfo.IncreaseAttack, calculateInfo.BaseRestraint + calculateInfo.IncreaseRestraint, calculateInfo.BaseElementAttack + calculateInfo.IncreaseElementAttack,
-                calculateInfo.BaseBreakDefense + calculateInfo.IncreaseBreakDefense, rate1, rate2, calculateInfo.BaseBreakAirShield + calculateInfo.IncreaseBreakAirShield, calculateInfo.BaseIgnoreAntiElement + calculateInfo.IncreaseIgnoreAntiElement + i * BaseIncreaseNum, enemyInfo);
-            _pointDictionary[LabelArray[6]][i - 1].Y = (calculateDamage - oldIgnoreElement) / oldIgnoreElement;
+            calculateDamage = CalculatorUtility.CalculateBaseDamage(totalAttack, totalRestraint, totalElementAttack, totalBreakDefense, rate1, rate2, 0, totalIgnoreAntiElement + delta, enemyInfo);
+            _pointDictionary[LabelArray[6]][i - 1].Y = oldIgnoreElement <= 0 ? 0 : (calculateDamage - oldIgnoreElement) / oldIgnoreElement;
             oldIgnoreElement = calculateDamage;
-
         }
 
         await _dataChart.UpdateSeriesAsync();

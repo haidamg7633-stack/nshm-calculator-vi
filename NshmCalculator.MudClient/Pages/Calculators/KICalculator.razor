@@ -158,7 +158,7 @@
                 <MudItem xs="12">
                     <MudExpansionPanels MultiExpansion="true" Class="ma-4">
                         <MudExpansionPanel Text="最大基础词条加成参考（计算后显示）">
-                            <MudTable T="BaseAttributeImprove" Items="@GameConfig.ImproveScore" Bordered="true" Dense="true" Hover="true" Striped="true">
+                            <MudTable T="BaseAttributeImprove" Items="@_improveScores" Bordered="true" Dense="true" Hover="true" Striped="true">
                                 <HeaderContent>
                                     <MudTh>词条</MudTh>
                                     <MudTh>最大值</MudTh>
@@ -229,6 +229,7 @@
     private KIInfo _selectedItem { get; set; }
     private readonly int[] _options = [5, 10, 20];
     private List<KIInfo> _baseAtrributeKi { get; set; }
+    private List<BaseAttributeImprove> _improveScores { get; set; } = new();
 
     protected override void OnInitialized()
     {
@@ -241,13 +242,19 @@
     private void InitParameters()
     {
         TipsDictionary.TryGetValue("ki", out string? tips);
-        _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips));
-        _kiDialogParameter.Add(nameof(KIInfomationDialog.AttributeInfo), _kiPageModel.PageCalculateInfo);
+        _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips ?? string.Empty));
         _kiDialogParameter.Add(x => x.AttributeInfo, _kiPageModel.PageCalculateInfo);
         _kiDialogParameter.Add(x => x.OnHandle, EventCallback.Factory.Create<KIInfo>(this, HandleKI));
         _tipsDialogOptions.CloseButton = true;
         _baseAtrributeKi = new();
-        foreach (var baseAttributeImprove in GameConfig.ImproveScore)
+        _improveScores = GameConfig.ImproveScore.Select(s => new BaseAttributeImprove
+        {
+            Name = s.Name,
+            MaxValue = s.MaxValue,
+            AttackScore = 0,
+            ImprovePercent = 0
+        }).ToList();
+        foreach (var baseAttributeImprove in _improveScores)
         {
             var ki = new KIInfo(baseAttributeImprove);
             if (ki.Name == baseAttributeImprove.Name)
@@ -282,19 +289,22 @@
     {
         try
         {
+            _kiPageModel.PageCalculateInfo.BaseBreakAirShield = 0;
+            _kiPageModel.PageEnemyInfo.AirShield = 0;
+
             bool limitFlag = _kiPageModel.PageCalculateInfo.BaseHit + _kiPageModel.PageCalculateInfo.IncreaseHit > _kiPageModel.PageEnemyInfo.FullHit ||
                              _kiPageModel.PageCalculateInfo.BaseBreakDefense + _kiPageModel.PageCalculateInfo.IncreaseBreakDefense > _kiPageModel.PageEnemyInfo.Defense;
             KiEarningRate baseRate = CalculatorUtility.CalculatePerGains(_kiPageModel.PageCalculateInfo, _kiPageModel.PageEnemyInfo, _deliveryData, _kiPageModel.Version13Mode ? HitCalculateVersion.Version13 : HitCalculateVersion.Version11);
 
-            double increaseAttack = _kiPageModel.PageCalculateInfo.IncreaseStamina * 1.65 + _kiPageModel.PageCalculateInfo.IncreaseVitality * 1.65 + _kiPageModel.PageCalculateInfo.IncreaseStrength * 5 + _kiPageModel.PageCalculateInfo.IncreaseFullAttack + _kiPageModel.PageCalculateInfo.IncreaseHalfAttack * 0.5;
-            int increaseBreakDefense = _kiPageModel.PageCalculateInfo.IncreaseStrength * 2 + _kiPageModel.PageCalculateInfo.IncreaseBreakDefense;
-            double increaseHit = _kiPageModel.PageCalculateInfo.IncreaseHit + _kiPageModel.PageCalculateInfo.IncreaseLightness * 0.8;
-            double increaseCriticalHits = _kiPageModel.PageCalculateInfo.IncreaseLightness * 1.6 + _kiPageModel.PageCalculateInfo.IncreaseCriticalHits;
+            double increaseAttack = _kiPageModel.PageCalculateInfo.IncreaseStamina * 1.65 + _kiPageModel.PageCalculateInfo.IncreaseVitality * 1.65 + _kiPageModel.PageCalculateInfo.IncreaseStrength * CalculatorUtility.StrengthToAverageAttack + _kiPageModel.PageCalculateInfo.IncreaseFullAttack + _kiPageModel.PageCalculateInfo.IncreaseHalfAttack * 0.5;
+            int increaseBreakDefense = (int)Math.Round(_kiPageModel.PageCalculateInfo.IncreaseStrength * CalculatorUtility.StrengthToBreakDefense) + _kiPageModel.PageCalculateInfo.IncreaseBreakDefense;
+            double increaseHit = _kiPageModel.PageCalculateInfo.IncreaseHit + _kiPageModel.PageCalculateInfo.IncreaseLightness * CalculatorUtility.LightnessToHit;
+            double increaseCriticalHits = _kiPageModel.PageCalculateInfo.IncreaseLightness * CalculatorUtility.LightnessToCriticalHits + _kiPageModel.PageCalculateInfo.IncreaseCriticalHits;
 
             var results = CalculatorUtility.CalculateIncreaseRate(_kiPageModel.PageCalculateInfo, _kiPageModel.PageEnemyInfo, increaseAttack, increaseBreakDefense, _kiPageModel.PageCalculateInfo.IncreaseElementAttack, _kiPageModel.PageCalculateInfo.IncreaseRestraint, increaseHit, increaseCriticalHits, _kiPageModel.PageCalculateInfo.IncreaseCriticalRate, true, _kiPageModel.Version13Mode ? HitCalculateVersion.Version13 : HitCalculateVersion.Version11);
 
             _kiPageModel.PageCalculateInfo.Result = results.Item1;
-            _kiPageModel.PageCalculateInfo.Score = results.Item1 / baseRate.AttackAndRestraint;
+            _kiPageModel.PageCalculateInfo.Score = baseRate.AttackAndRestraint == 0 ? 0 : results.Item1 / baseRate.AttackAndRestraint;
 
             foreach (var kiInfo in _kiPageModel.KIInfos)
             {
@@ -308,7 +318,7 @@
 
             foreach (var kiInfo in _baseAtrributeKi)
             {
-                if (GameConfig.ImproveScore.FirstOrDefault(s => s.Name == kiInfo.Name) is { } improve)
+                if (_improveScores.FirstOrDefault(s => s.Name == kiInfo.Name) is { } improve)
                 {
                     improve.AttackScore = kiInfo.AttackScore;
                     improve.ImprovePercent = kiInfo.DamageIncreasePercent;
@@ -332,7 +342,7 @@
                                                                                    + ((kiInfo.IncreaseStamina + kiInfo.IncreaseVitality) * 1.65 + kiInfo.IncreaseFullAttack + kiInfo.IncreaseHalfAttack * 0.5 + kiInfo.IncreaseRestraint) * baseRate.AttackAndRestraint
                                                                                    + kiInfo.IncreaseBreakDefense * baseRate.BreakDefense + kiInfo.IncreaseElementAttack * baseRate.ElementAttack
                                                                                    + kiInfo.IncreaseCriticalHits * baseRate.CriticalHits + kiInfo.IncreaseHit * baseRate.Hit;
-        kiInfo.AttackScore = kiInfo.DamageIncreasePercent / baseRate.AttackAndRestraint;
+        kiInfo.AttackScore = baseRate.AttackAndRestraint == 0 ? 0 : kiInfo.DamageIncreasePercent / baseRate.AttackAndRestraint;
     }
 
     private Task WarningTips()

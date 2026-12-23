@@ -60,12 +60,9 @@
         <MudMessageBox @ref="mbox" Title="删除提示" CancelText="点错了">
             <MessageContent>
                 是否要删除名称为
-                <MudElement HtmlTag="a"
+                <MudElement HtmlTag="span"
                             Class="ms-1"
-                            Style="color:red;font-weight:bold;"
-                            href="https://github.com/MudBlazor/MudBlazor"
-                            target="blank"
-                            rel="noopener noreferrer">
+                            Style="color:red;font-weight:bold;">
                     @Info.Name
                 </MudElement>
                 的内功<p/>一旦删除则<b><i>无法恢复</i></b>，是否继续？

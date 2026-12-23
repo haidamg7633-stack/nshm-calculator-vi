@@ -64,14 +64,14 @@ public class AttributeCalculateInfo : PlayerBaseInfo
     /// 新增会伤率
     /// </summary>
     [Required]
-    [Range(0, 10, ErrorMessage = "请保证新增会伤百分比在0.0-10.0范围内")]
+    [Range(-100, 1000, ErrorMessage = "请保证新增会伤百分比在-100.0-1000.0范围内")]
     public double IncreaseCriticalRate { get; set; }
 
     /// <summary>
     /// 新增克制百分比
     /// </summary>
     [Required]
-    [Range(0, 100, ErrorMessage = "请保证新增克制百分比在0.0-100.0范围内")]
+    [Range(-100, 100, ErrorMessage = "请保证新增克制百分比在-100.0-100.0范围内")]
     public double IncreaseRestrainedRate { get; set; }
 
 
@@ -79,21 +79,21 @@ public class AttributeCalculateInfo : PlayerBaseInfo
     /// 新增破盾值
     /// </summary>
     [Required]
-    [Range(0, 10000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
     public int IncreaseBreakAirShield { get; set; }
 
     /// <summary>
     /// 新增忽视元素抗
     /// </summary>
     [Required]
-    [Range(0, 100000, ErrorMessage = "请输入0至100000内的整数")]
+    [Range(-100000, 100000, ErrorMessage = "请输入-100000至100000内的整数")]
     public int IncreaseIgnoreAntiElement { get; set; }
 
     /// <summary>
     /// 玩家周天会心率
     /// </summary>
     [Required]
-    [Range(0, 5, ErrorMessage = "请保证周天会心百分比在0.0-5.0范围内")]
+    [Range(-100, 100, ErrorMessage = "请保证周天会心百分比在-100.0-100.0范围内")]
     public double IncreaseZtCriticalHitsRate { get; set; }
 
     #endregion

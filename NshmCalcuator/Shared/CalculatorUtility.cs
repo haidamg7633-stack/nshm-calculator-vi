@@ -6,6 +6,45 @@ namespace NshmCalculator.Shared;
 
 public static class CalculatorUtility
 {
+    #region 2.1 主属性转化常数
+
+    /// <summary>
+    /// 1点气海/力量转换平均攻击（最小/最大攻 5:7 比例 → 14/3 ≈ 4.6667）
+    /// </summary>
+    public const double StrengthToAverageAttack = 14.0 / 3.0;
+
+    /// <summary>
+    /// 1点气海/力量转换破防
+    /// </summary>
+    public const double StrengthToBreakDefense = 2.0;
+
+    /// <summary>
+    /// 1点身法转换命中（5/6 ≈ 0.8333）
+    /// </summary>
+    public const double LightnessToHit = 5.0 / 6.0;
+
+    /// <summary>
+    /// 1点身法转换格挡（5/6 ≈ 0.8333，防御属性）
+    /// </summary>
+    public const double LightnessToBlock = 5.0 / 6.0;
+
+    /// <summary>
+    /// 1点身法转换会心
+    /// </summary>
+    public const double LightnessToCriticalHits = 1.6;
+
+    /// <summary>
+    /// 碎梦被动：1点身法额外转换会心（可选）
+    /// </summary>
+    public const double SuiMengLightnessExtraCrit = 0.6;
+
+    /// <summary>
+    /// 2.1 PvE 锁定防御穿透上限偏移为 0.0（满破防即 100% 穿透）
+    /// </summary>
+    public const double Pve21DefenseLimitRate = 0.0;
+
+    #endregion
+
     /// <summary>
     /// 分离玩家/敌方基础面板后的计算增伤率方法
     /// </summary>
@@ -17,7 +56,6 @@ public static class CalculatorUtility
     /// <param name="restraint">新增首领克制数值</param>
     /// <param name="hit">新增命中</param>
     /// <param name="criticalHits">新增会心数值</param>
-    /// <param name="breakAirShield">新增破盾</param>
     /// <param name="criticalRate">新增会伤率</param>
     /// <param name="fixHitMode">命中限制模式</param>
     /// <param name="version">算法版本</param>
@@ -29,45 +67,56 @@ public static class CalculatorUtility
     {
         (double, double) rate = (0, 0); //分别为提升百分比和命中率
 
-        int defenseSubBase = enemyInfo.Defense - baseInfo.BaseBreakDefense >= 0
-            ? enemyInfo.Defense - baseInfo.BaseBreakDefense
-            : 0; //由于破防超过防御部分无收益，故对破防数值进行预计算
-        int defenseSubFull = enemyInfo.Defense - baseInfo.BaseBreakDefense - breakDefense >= 0
-            ? enemyInfo.Defense - baseInfo.BaseBreakDefense - breakDefense
-            : 0;
+        int defenseSubBase = Math.Max(enemyInfo.Defense - baseInfo.BaseBreakDefense, 0); //由于破防超过防御部分无收益，故对破防数值进行预计算
+        int defenseSubFull = Math.Max(enemyInfo.Defense - baseInfo.BaseBreakDefense - breakDefense, 0);
 
         double remainAirShield = CalculateRemainAirShield(baseInfo.BaseBreakAirShield, enemyInfo.AirShield);
 
-        double b1 = (115 * (baseInfo.BaseCriticalHits - enemyInfo.AntiCriticalHits) + 90) * 1.0 /
-                    (baseInfo.BaseCriticalHits - enemyInfo.AntiCriticalHits + 940) / 100 +
-                    baseInfo.BaseZtCriticalHitsRate * 1.0 / 100; //暴击百分比
+        double critDiffBase = baseInfo.BaseCriticalHits - enemyInfo.AntiCriticalHits;
+        double b1Denom = critDiffBase + 940.0;
+        double b1 = b1Denom <= 0
+            ? Math.Clamp(baseInfo.BaseZtCriticalHitsRate * 1.0 / 100.0, 0.0, 1.0)
+            : Math.Clamp((115.0 * critDiffBase + 90.0) / b1Denom / 100.0 + baseInfo.BaseZtCriticalHitsRate * 1.0 / 100.0, 0.0, 1.0); //暴击百分比
+
         double b2 = CalculateHitRate(baseInfo.BaseHit, enemyInfo.Block, version, fixHitMode); //命中值
-        double b3 = (115 * (baseInfo.BaseCriticalHits - enemyInfo.AntiCriticalHits + criticalHits) + 90) * 1.0 /
-                    (baseInfo.BaseCriticalHits - enemyInfo.AntiCriticalHits + criticalHits + 940) / 100 +
-                    baseInfo.BaseZtCriticalHitsRate * 1.0 / 100; //新增后暴击百分比
+
+        double critDiffNew = critDiffBase + criticalHits;
+        double b3Denom = critDiffNew + 940.0;
+        double b3 = b3Denom <= 0
+            ? Math.Clamp(baseInfo.BaseZtCriticalHitsRate * 1.0 / 100.0, 0.0, 1.0)
+            : Math.Clamp((115.0 * critDiffNew + 90.0) / b3Denom / 100.0 + baseInfo.BaseZtCriticalHitsRate * 1.0 / 100.0, 0.0, 1.0); //新增后暴击百分比
+
         double b4 = CalculateHitRate(baseInfo.BaseHit + hit, enemyInfo.Block, version, fixHitMode); //新增后命中值
         double b5 = b4 - b2; //新增命中百分比
-        double b6 = (b2 * (1 + b3 * (baseInfo.BaseCriticalRate * 1.0 / 100 - 1)) + 0.5 - b2 / 2) /
-            (b2 * (1 + b1 * (baseInfo.BaseCriticalRate * 1.0 / 100 - 1)) + 0.5 - b2 / 2) - 1; //暴击提升率
-        double b7 = (2 * b5 * b1 * (baseInfo.BaseCriticalRate * 1.0 / 100 - 1) + b5) /
-                    (2 * b2 * b1 * (baseInfo.BaseCriticalRate * 1.0 / 100 - 1) + b2 + 1); //中间值
-        // ReSharper disable once UnusedVariable
-        double b8 = (2860 + enemyInfo.Defense) * 1.0 / (2860 + defenseSubBase); //破防收益
-        double b9 = (baseInfo.BaseAttack + baseInfo.BaseRestraint - remainAirShield - enemyInfo.AntiRestraint + 920) *
-            2860 * 1.0 /
-            (2860 + defenseSubBase) + baseInfo.BaseElementAttack - enemyInfo.AntiElementAttack; //等效元素攻击
-        double b10 = ((attack + restraint) * 2860 * 1.0 / (2860 + defenseSubBase) + elementAttack) / b9; //新增攻击率
-        double b12 = ((baseInfo.BaseAttack + baseInfo.BaseRestraint - remainAirShield - enemyInfo.AntiRestraint + 920) *
-                      2860 * 1.0 /
-                      (2860 + defenseSubBase) *
-                      (2860 + defenseSubBase) / (2860 + defenseSubFull) + baseInfo.BaseElementAttack -
-                      enemyInfo.AntiElementAttack) / b9 - 1; //破防收益率
-        double b13 =
-            (b2 * (1 + b1 * (baseInfo.BaseCriticalRate * 1.0 / 100 + criticalRate * 1.0 / 100 - 1)) + 0.5 - b2 / 2) /
-            (b2 * (1 + b1 * (baseInfo.BaseCriticalRate * 1.0 / 100 - 1)) + 0.5 - b2 / 2) - 1; //会伤收益率
 
-        rate.Item1 = (b6 + 1) * (b7 + 1) * (1 + b10) * (1 + b12) * (1 + b13) - 1;
-        rate.Item2 = fixHitMode ? Math.Min(1, b4) : b4;
+        double baseCritFactor = b2 * (1.0 + b1 * (baseInfo.BaseCriticalRate * 1.0 / 100.0 - 1.0)) + 0.5 - b2 / 2.0;
+        double b6 = baseCritFactor <= 0
+            ? 0.0
+            : (b2 * (1.0 + b3 * (baseInfo.BaseCriticalRate * 1.0 / 100.0 - 1.0)) + 0.5 - b2 / 2.0) / baseCritFactor - 1.0; //暴击提升率
+
+        double b7Denom = 2.0 * b2 * b1 * (baseInfo.BaseCriticalRate * 1.0 / 100.0 - 1.0) + b2 + 1.0;
+        double b7 = b7Denom <= 0
+            ? 0.0
+            : (2.0 * b5 * b1 * (baseInfo.BaseCriticalRate * 1.0 / 100.0 - 1.0) + b5) / b7Denom; //中间值
+
+        double b9 = (baseInfo.BaseAttack + baseInfo.BaseRestraint - remainAirShield - enemyInfo.AntiRestraint + 920.0) *
+            2860.0 / (2860.0 + defenseSubBase) + baseInfo.BaseElementAttack - enemyInfo.AntiElementAttack; //等效元素攻击
+
+        double b10 = b9 <= 0
+            ? 0.0
+            : ((attack + restraint) * 2860.0 / (2860.0 + defenseSubBase) + elementAttack) / b9; //新增攻击率
+
+        double b12 = b9 <= 0
+            ? 0.0
+            : ((baseInfo.BaseAttack + baseInfo.BaseRestraint - remainAirShield - enemyInfo.AntiRestraint + 920.0) *
+               2860.0 / (2860.0 + defenseSubFull) + baseInfo.BaseElementAttack - enemyInfo.AntiElementAttack) / b9 - 1.0; //破防收益率
+
+        double b13 = baseCritFactor <= 0
+            ? 0.0
+            : (b2 * (1.0 + b1 * (baseInfo.BaseCriticalRate * 1.0 / 100.0 + criticalRate * 1.0 / 100.0 - 1.0)) + 0.5 - b2 / 2.0) / baseCritFactor - 1.0; //会伤收益率
+
+        rate.Item1 = (b6 + 1.0) * (b7 + 1.0) * (1.0 + b10) * (1.0 + b12) * (1.0 + b13) - 1.0;
+        rate.Item2 = fixHitMode ? Math.Clamp(b4, 0.0, 1.0) : Math.Max(b4, 0.0);
 
         return rate;
     }
@@ -79,9 +128,11 @@ public static class CalculatorUtility
     /// <param name="enemyInfo">敌方数据</param>
     /// <param name="deliveryData">投放数据，目前为定值</param>
     /// <param name="version">算法版本</param>
+    /// <param name="includeSuiMengExtraCrit">是否计入碎梦身法额外 +0.6 会心被动</param>
     /// <returns>攻击克制,属性攻击,破防,命中,会心,会伤,气海,身法</returns>
     public static KiEarningRate CalculatePerGains(PlayerBaseInfo baseInfo, EnemyInfo enemyInfo,
-        DeliveryData deliveryData, HitCalculateVersion version = HitCalculateVersion.Version11)
+        DeliveryData deliveryData, HitCalculateVersion version = HitCalculateVersion.Version11,
+        bool includeSuiMengExtraCrit = false)
     {
         KiEarningRate rate = new KiEarningRate
         {
@@ -104,80 +155,52 @@ public static class CalculatorUtility
                            deliveryData.CriticalRate
         };
 
-        rate.Strength = rate.AttackAndRestraint * 5 + rate.BreakDefense * 2;
-        rate.Lightness = rate.Hit * 0.8 + rate.CriticalHits * 1.6;
+        double lightnessCritCoe = LightnessToCriticalHits + (includeSuiMengExtraCrit ? SuiMengLightnessExtraCrit : 0.0);
+        rate.Strength = rate.AttackAndRestraint * StrengthToAverageAttack + rate.BreakDefense * StrengthToBreakDefense;
+        rate.Lightness = rate.Hit * LightnessToHit + rate.CriticalHits * lightnessCritCoe;
 
         return rate;
     }
 
     /// <summary>
-    /// 获取无首领加成的伤害
+    /// 获取无首领加成的伤害（1.x 旧版兼容）
     /// </summary>
-    /// <param name="attackOfPlayer">玩家攻击</param>
-    /// <param name="restraintNum">玩家克制数值</param>
-    /// <param name="elementAttackOfPlayer">玩家元素攻击</param>
-    /// <param name="breakDefenseOfPlayer">玩家破防值</param>
-    /// <param name="defenseOfMonster">敌方防御</param>
-    /// <param name="resistOfMonster">敌方抵御</param>
-    /// <param name="rate1">系数1</param>
-    /// <param name="rate2">系数2</param>
-    /// <param name="breakAirShieldOfPlayer">玩家破盾</param>
-    /// <param name="airShieldOfMonster">敌方气盾</param>
-    /// <param name="airShieldEnable">是否计算破盾影响</param>
-    /// <param name="enemyAntiElement">敌方元素抗性</param>
     public static double CalculateBaseDamage(int attackOfPlayer, int restraintNum, int elementAttackOfPlayer,
         int breakDefenseOfPlayer, int defenseOfMonster, int resistOfMonster, double rate1, double rate2,
         int breakAirShieldOfPlayer = 0, int airShieldOfMonster = 0, bool airShieldEnable = false,
         int enemyAntiElement = 0)
     {
         double remainAirShield =
-            airShieldEnable ? CalculateRemainAirShield(breakAirShieldOfPlayer, airShieldOfMonster) : 0;
-        double resistanceRemission = enemyAntiElement * 1.0 / (enemyAntiElement + 530); //敌方元素抗性减免
-        int remainDefense = defenseOfMonster - breakDefenseOfPlayer; //敌方剩余防御，理论不会小于0，不做特别判断
-        if (remainDefense < 0)
-        {
-            remainDefense = 0;
-        }
+            airShieldEnable ? CalculateRemainAirShield(breakAirShieldOfPlayer, airShieldOfMonster) : 0.0;
+        int safeAntiElement = Math.Max(enemyAntiElement, 0);
+        double resistanceRemission = safeAntiElement * 1.0 / (safeAntiElement + 530.0); //敌方元素抗性减免
+        int remainDefense = Math.Max(defenseOfMonster - breakDefenseOfPlayer, 0);
 
-        double defenseRemission = remainDefense * 1.0 / (remainDefense + 2860); //防御减免
+        double defenseRemission = remainDefense * 1.0 / (remainDefense + 2860.0); //防御减免
 
         double baseDamage =
             ((rate1 + rate2 * (attackOfPlayer - remainAirShield + restraintNum - resistOfMonster)) *
-                (1 - defenseRemission) + rate2 * elementAttackOfPlayer * (1 - resistanceRemission)); //无首领克制加成的伤害
+                (1.0 - defenseRemission) + rate2 * elementAttackOfPlayer * (1.0 - resistanceRemission)); //无首领克制加成的伤害
 
         return baseDamage;
     }
 
     /// <summary>
-    /// 获取无首领加成的伤害（2.1后适用）
+    /// 获取无首领加成的伤害（2.1 PvE 适用）
     /// </summary>
-    /// <param name="attack">玩家攻击</param>
-    /// <param name="restraintNum">玩家克制数值</param>
-    /// <param name="elementAttack">玩家元素攻击</param>
-    /// <param name="breakDefense">玩家破防值</param>
-    /// <param name="rate1">系数1</param>
-    /// <param name="rate2">系数2</param>
-    /// <param name="breakAirShield"></param>
-    /// <param name="ignoreAntiElement"></param>
-    /// <param name="enemyInfo"></param>
-    /// <returns></returns>
     public static double CalculateBaseDamage(int attack, int restraintNum, int elementAttack, int breakDefense,
         double rate1, double rate2, int breakAirShield, int ignoreAntiElement, EnemyInfo enemyInfo)
     {
         double remainAirShield = CalculateRemainAirShield(breakAirShield, enemyInfo.AirShield);
-        double resistanceRemission =
-            Math.Max(
-                (enemyInfo.AntiElementAttack - ignoreAntiElement) * 1.0 /
-                (enemyInfo.AntiElementAttack - ignoreAntiElement + enemyInfo.AntiElementCoe), 0); //敌方元素抗性减免
-        int remainDefense = Math.Max(enemyInfo.Defense - breakDefense, 0);
+        double elementPenetration = CalculateElementalPenetration(ignoreAntiElement, enemyInfo.AntiElementAttack, enemyInfo.AntiElementCoe);
+        double defensePenetration = CalculateDefensePenetration(breakDefense, enemyInfo.Defense, enemyInfo.DefenseCoe);
 
-        double defenseRemission = remainDefense * 1.0 / (remainDefense + enemyInfo.DefenseCoe) + enemyInfo.DefenseCoe; //防御减免
+        double effectiveAttack = Math.Max(attack, 0) - remainAirShield + Math.Max(restraintNum, 0) - Math.Max(enemyInfo.AntiRestraint, 0);
+        double physicalDamage = Math.Max(rate1 + rate2 * effectiveAttack, 0.0) * defensePenetration;
+        double elementalDamage = Math.Max(elementAttack, 0) * rate2 * elementPenetration;
+        double baseDamage = physicalDamage + elementalDamage; //无首领克制加成的伤害
 
-        double baseDamage =
-            ((rate1 + rate2 * (attack - remainAirShield + restraintNum - enemyInfo.AntiRestraint)) *
-                (1 - defenseRemission) + rate2 * elementAttack * (1 - resistanceRemission)); //无首领克制加成的伤害
-
-        return Math.Max(baseDamage, 0);
+        return Math.Max(baseDamage, 0.0);
     }
 
     /// <summary>获取未会心伤害</summary>
@@ -185,144 +208,206 @@ public static class CalculatorUtility
     /// <param name="restrainedRate">首领克制百分比</param>
     public static double CalculateNonCriticalDamage(double baseDamage, double restrainedRate)
     {
-        return baseDamage * (1 + restrainedRate);
+        return Math.Max(baseDamage, 0.0) * Math.Max(1.0 + restrainedRate, 0.0);
     }
 
-
     /// <summary>
-    /// 获取会心伤害
+    /// 获取会心伤害（1.x 旧版兼容）
     /// </summary>
-    /// <param name="nonCriticalDamage">未会心伤害</param>
-    /// <param name="hitNum">命中</param>
-    /// <param name="blockOfMonster">敌方格挡</param>
-    /// <param name="criticalSubRate">会心伤害百分比-100%</param>
-    /// <param name="criticalHit">会心</param>
-    /// <param name="criticalDefenseOfMonster">敌方会心抵抗</param>
-    /// <param name="extraCriticalRate">内功提供的额外会心率</param>
-    /// <param name="calCriticalRate">计算的会心率结果</param>
-    /// <param name="version">算法版本</param>
     public static double CalculateCriticalDamage(double nonCriticalDamage, int hitNum, int blockOfMonster,
         double criticalSubRate, int criticalHit, int criticalDefenseOfMonster, double extraCriticalRate,
         out double calCriticalRate, HitCalculateVersion version = HitCalculateVersion.Version11)
     {
-        double hitRateOfPlayer = CalculateHitRate(hitNum, blockOfMonster, version, false); //玩家对敌方命中率
-        if (hitRateOfPlayer > 1)
-        {
-            hitRateOfPlayer = 1;
-        }
+        double hitRateOfPlayer = Math.Clamp(CalculateHitRate(hitNum, blockOfMonster, version, true), 0.0, 1.0); //玩家对敌方命中率
 
-        int remainCritical = (criticalHit - criticalDefenseOfMonster); //剩余会心
-        double criticalRate =
-            (115 * remainCritical + 90) * 1.0 / (remainCritical + 940) / 100 + extraCriticalRate; //会心率
+        int remainCritical = criticalHit - criticalDefenseOfMonster; //剩余会心
+        double denominator = remainCritical + 940.0;
+        double criticalRate = denominator <= 0
+            ? Math.Clamp(extraCriticalRate, 0.0, 1.0)
+            : Math.Clamp((115.0 * remainCritical + 90.0) / denominator / 100.0 + extraCriticalRate, 0.0, 1.0); //会心率
         calCriticalRate = criticalRate;
-        double criticalDamage = nonCriticalDamage * hitRateOfPlayer * (1 + criticalSubRate * criticalRate) +
-                                0.5 * nonCriticalDamage * (1 - hitRateOfPlayer); //会心伤害【未计算技能倍数】
+        double criticalDamage = nonCriticalDamage * hitRateOfPlayer * (1.0 + criticalSubRate * criticalRate) +
+                                0.5 * nonCriticalDamage * (1.0 - hitRateOfPlayer); //会心伤害【未计算技能倍数】
 
         return criticalDamage;
     }
 
     /// <summary>
-    /// 1.3版本后通用的会心伤害计算方法
+    /// 2.1 PvE 通用的会心伤害期望计算方法
     /// </summary>
-    /// <param name="nonCriticalDamage">未会心伤害</param>
-    /// <param name="hitNum">命中</param>
-    /// <param name="criticalSubRate">会心伤害百分比-100%</param>
-    /// <param name="criticalHit">会心</param>
-    /// <param name="extraCriticalRate">内功提供的额外会心率</param>
-    /// <param name="enemy">敌方信息</param>
-    /// <param name="calCriticalRate">计算的会心率结果</param>
-    /// <returns></returns>
     public static double CalculateCriticalDamage(double nonCriticalDamage, int hitNum, double criticalSubRate,
         int criticalHit, double extraCriticalRate, EnemyInfo enemy, out double calCriticalRate)
     {
-        double hitRateOfPlayer = CalculateHitRate(hitNum, enemy.Block, enemy.FullHitCoe); //玩家对敌方命中率
-        int remainCritical = Math.Max(criticalHit - enemy.AntiCriticalHits, 0); //剩余会心 
-        double criticalRate =
-            (115 * remainCritical - enemy.CriticalHitLeftCoe) * 1.0 / (remainCritical + enemy.CriticalHitRightCoe) / 100 + extraCriticalRate; //会心率
-        calCriticalRate = Math.Max(criticalRate, 0); //是否会超过1
-        double criticalDamage = nonCriticalDamage * hitRateOfPlayer * (1 + criticalSubRate * criticalRate) +
-                                0.5 * nonCriticalDamage * (1 - hitRateOfPlayer); //会心伤害【未计算技能倍数】
+        double hitRateOfPlayer = CalculateHitRate(hitNum, enemy.Block, enemy.FullHitCoe); //玩家对敌方命中率 [0, 1]
+        double criticalRate = CalculateCriticalRate(criticalHit, extraCriticalRate, enemy); //命中时实际会心率 [0, 1]
+        calCriticalRate = criticalRate;
 
-        return criticalDamage;
+        double safeNonCrit = Math.Max(nonCriticalDamage, 0.0);
+        double safeCritSubRate = Math.Max(criticalSubRate, 0.0);
+        double criticalDamage = safeNonCrit * hitRateOfPlayer * (1.0 + safeCritSubRate * criticalRate) +
+                                0.5 * safeNonCrit * (1.0 - hitRateOfPlayer); //会心伤害【未计算技能倍数】
+
+        return Math.Max(criticalDamage, 0.0);
     }
 
-
     /// <summary>
-    /// 计算会心提升收益时的会心伤害计算方法（与通用计算方法有一定出入）
+    /// 计算纯会心期望伤害（满命中基准，用于独立评估会心收益）
     /// </summary>
-    /// <param name="nonCriticalDamage">未会心伤害</param>
-    /// <param name="criticalHit">新会心</param>
-    /// <param name="subCriticalDamageRate">会伤-100%</param>
-    /// <param name="oldCriticalHit">基础会心</param>
-    /// <param name="extraCriticalRate">内功提供的额外会心率</param>
-    /// <param name="enemy">敌方信息</param>
-    /// <returns></returns>
     public static double CalculateCriticalDamageWithNonHit(double nonCriticalDamage, double criticalHit, double subCriticalDamageRate,
         double oldCriticalHit, double extraCriticalRate, EnemyInfo enemy)
     {
-        double oldCriticalHitRate =
-            (115 * (oldCriticalHit - enemy.AntiCriticalHits) - enemy.CriticalHitLeftCoe) * 1.0 /
-            ((oldCriticalHit - enemy.AntiCriticalHits) + enemy.CriticalHitRightCoe) / 100 + extraCriticalRate * 1.0 / 100; //旧会心率
-        double newCriticalHitRate =
-            (115 * (criticalHit - enemy.AntiCriticalHits) - enemy.CriticalHitLeftCoe) * 1.0 /
-            ((criticalHit - enemy.AntiCriticalHits) + enemy.CriticalHitRightCoe) / 100 + extraCriticalRate * 1.0 / 100; //旧会心率
+        double safeNonCrit = Math.Max(nonCriticalDamage, 0.0);
+        double safeSubCritRate = Math.Max(subCriticalDamageRate, 0.0);
+        double newCriticalHitRate = CalculateCriticalRate(criticalHit, extraCriticalRate * 1.0 / 100.0, enemy);
 
-        return nonCriticalDamage * newCriticalHitRate * (1 + subCriticalDamageRate * oldCriticalHitRate) +
-               0.5 * nonCriticalDamage * (1 - newCriticalHitRate);
+        return safeNonCrit * (1.0 + safeSubCritRate * newCriticalHitRate);
     }
 
     #region 特定数值计算方法
 
     /// <summary>
-    /// 计算命中率（不处理满命中后的情况，需要由调用方自行处理）
+    /// 2.1 PvE 防御减免率（锁定 DefenseLimitRate = 0.0）
     /// </summary>
-    /// <param name="fullHit">玩家命中</param>
-    /// <param name="block">敌方格挡</param>
-    /// <param name="versionEnum">算法版本</param>
-    /// <param name="fixMode">最大值是否限制为1，用于兼容部分计算器的情况</param>
-    /// <returns>命中率</returns>
+    public static double CalculateDefenseRemission(int breakDefense, int targetDefense, int defenseCoe)
+    {
+        int safeBreak = Math.Max(breakDefense, 0);
+        int safeDefense = Math.Max(targetDefense, 0);
+        int remainDefense = Math.Max(safeDefense - safeBreak, 0);
+        if (remainDefense == 0)
+        {
+            return Pve21DefenseLimitRate;
+        }
+
+        double denominator = remainDefense + Math.Max(defenseCoe, 0);
+        if (denominator <= 0)
+        {
+            return 0.0;
+        }
+
+        return Math.Clamp(remainDefense * 1.0 / denominator + Pve21DefenseLimitRate, 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// 2.1 PvE 防御穿透率（1 - 防御减免率；满破防时严格等于 1.0）
+    /// </summary>
+    public static double CalculateDefensePenetration(int breakDefense, int targetDefense, int defenseCoe)
+    {
+        return Math.Clamp(1.0 - CalculateDefenseRemission(breakDefense, targetDefense, defenseCoe), 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// 2.1 PvE 元素抗性减免率（先截断剩余元素抗 >= 0，杜绝除 0 与符号翻转）
+    /// </summary>
+    public static double CalculateElementalResistanceRemission(int ignoreAntiElement, int targetAntiElement, int antiElementCoe)
+    {
+        int safeIgnore = Math.Max(ignoreAntiElement, 0);
+        int safeAntiElement = Math.Max(targetAntiElement, 0);
+        int remainAntiElement = Math.Max(safeAntiElement - safeIgnore, 0);
+        if (remainAntiElement == 0)
+        {
+            return 0.0;
+        }
+
+        double denominator = remainAntiElement + Math.Max(antiElementCoe, 0);
+        if (denominator <= 0)
+        {
+            return 0.0;
+        }
+
+        return Math.Clamp(remainAntiElement * 1.0 / denominator, 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// 2.1 PvE 元素穿透率（1 - 元素抗性减免率；满忽视时严格等于 1.0）
+    /// </summary>
+    public static double CalculateElementalPenetration(int ignoreAntiElement, int targetAntiElement, int antiElementCoe)
+    {
+        return Math.Clamp(1.0 - CalculateElementalResistanceRemission(ignoreAntiElement, targetAntiElement, antiElementCoe), 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// 2.1 PvE 命中时会心率（CritRateOnHit），严格限幅 [0, 1]
+    /// </summary>
+    public static double CalculateCriticalRate(double criticalHit, double extraCriticalRate, EnemyInfo enemy)
+    {
+        double safeCrit = Math.Max(criticalHit, 0.0);
+        int safeAntiCrit = Math.Max(enemy.AntiCriticalHits, 0);
+        double remainCritical = Math.Max(safeCrit - safeAntiCrit, 0.0);
+        double denominator = remainCritical + Math.Max(enemy.CriticalHitRightCoe, 0);
+        double baseRate = denominator <= 0
+            ? 0.0
+            : Math.Max((115.0 * remainCritical - enemy.CriticalHitLeftCoe) / denominator / 100.0, 0.0);
+
+        return Math.Clamp(baseRate + extraCriticalRate, 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// 2.1 PvE 综合会心率（CritRateOverall = HitRate * CritRateOnHit），严格限幅 [0, 1]
+    /// </summary>
+    public static double CalculateOverallCriticalRate(double hit, double criticalHit, double extraCriticalRate, EnemyInfo enemy)
+    {
+        double hitRate = CalculateHitRate(hit, enemy.Block, enemy.FullHitCoe);
+        double critRateOnHit = CalculateCriticalRate(criticalHit, extraCriticalRate, enemy);
+        return Math.Clamp(hitRate * critRateOnHit, 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// 计算命中率（1.x 旧版兼容）
+    /// </summary>
     public static double CalculateHitRate(double fullHit, int block, HitCalculateVersion versionEnum, bool fixMode)
     {
-        double rate = 0;
+        double safeHit = Math.Max(fullHit, 0.0);
+        int safeBlock = Math.Max(block, 0);
+        double rate = 0.0;
         switch (versionEnum)
         {
             case HitCalculateVersion.Version11:
-                rate = (95 + 143 * fullHit * 1.0 / (fullHit + 713) - 143 * block * 1.0 / (block + 713)) / 100;
+                rate = (95.0 + 143.0 * safeHit / (safeHit + 713.0) - 143.0 * safeBlock / (safeBlock + 713.0)) / 100.0;
                 break;
             case HitCalculateVersion.Version13:
-                rate = (95 + 141.9 * (fullHit - block) * 1.0 / (fullHit - block + 3640)) / 100;
+                double denom = safeHit - safeBlock + 3640.0;
+                rate = denom <= 0 ? 0.0 : (95.0 + 141.9 * (safeHit - safeBlock) / denom) / 100.0;
                 break;
         }
 
-        return fixMode ? Math.Min(1, rate) : rate;
+        return fixMode ? Math.Clamp(rate, 0.0, 1.0) : Math.Max(rate, 0.0);
     }
 
     /// <summary>
-    /// 1.3版本后通用的命中率计算方法
+    /// 2.1 PvE 通用命中率计算方法，防护分母 <= 0 并严格限幅 [0, 1]
     /// </summary>
-    /// <param name="hit">玩家命中</param>
-    /// <param name="block">怪物格挡</param>
-    /// <param name="hitCoe">命中公式系数</param>
-    /// <returns></returns>
     public static double CalculateHitRate(double hit, int block, int hitCoe)
     {
-        double rate = (95 + 143 * (hit - block) * 1.0 / (hit - block + hitCoe)) / 100;
-        return Math.Min(1, rate);
+        double safeHit = Math.Max(hit, 0.0);
+        int safeBlock = Math.Max(block, 0);
+        int safeHitCoe = Math.Max(hitCoe, 0);
+        double delta = safeHit - safeBlock;
+        double denominator = delta + safeHitCoe;
+        if (denominator <= 0)
+        {
+            return 0.0;
+        }
+
+        double rate = (95.0 + 143.0 * delta / denominator) / 100.0;
+        return Math.Clamp(rate, 0.0, 1.0);
     }
 
     /// <summary>
-    /// 剩余气盾计算方法
+    /// 剩余气盾计算方法（敌方气盾 <= 0 时直接返回 0，不扣除任何攻击）
     /// </summary>
-    /// <param name="breakAirShieldOfPlayer">玩家破盾</param>
-    /// <param name="airShieldOfMonster">敌方气盾</param>
-    /// <returns>剩余气盾</returns>
     public static double CalculateRemainAirShield(int breakAirShieldOfPlayer, int airShieldOfMonster)
     {
-        return breakAirShieldOfPlayer >= airShieldOfMonster
-            ? 0
-            : breakAirShieldOfPlayer * 1.0 <= airShieldOfMonster * 1.0 / 3
-                ? airShieldOfMonster - 2 * breakAirShieldOfPlayer
-                : 0.5 * (airShieldOfMonster - breakAirShieldOfPlayer);
+        if (airShieldOfMonster <= 0)
+        {
+            return 0.0;
+        }
+
+        int safeBreak = Math.Max(breakAirShieldOfPlayer, 0);
+        return safeBreak >= airShieldOfMonster
+            ? 0.0
+            : safeBreak * 1.0 <= airShieldOfMonster * 1.0 / 3.0
+                ? airShieldOfMonster - 2.0 * safeBreak
+                : 0.5 * (airShieldOfMonster - safeBreak);
     }
 
     #endregion
