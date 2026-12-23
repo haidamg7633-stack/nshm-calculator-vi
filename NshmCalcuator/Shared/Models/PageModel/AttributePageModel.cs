@@ -1,5 +1,6 @@
 ﻿using NshmCalculator.Shared.Models.BaseModel;
 using NshmCalculator.Shared.Models.CalculatorModel;
+using NshmCalculator.Shared.Models.CalculatorModel.KI;
 using System.ComponentModel.DataAnnotations;
 
 namespace NshmCalculator.Shared.Models.PageModel;
@@ -29,4 +30,9 @@ public class AttributePageModel
     /// 最近一次使用的首领名称
     /// </summary>
     public string LastEnemy { get; set; }
+
+    /// <summary>
+    /// Cấu hình 6 ô Nội Công PvE 2.1 (+ Linh Vận & Linh Tê đồng đội)
+    /// </summary>
+    public InternalArtSetup InternalArtSetup { get; set; } = new();
 }

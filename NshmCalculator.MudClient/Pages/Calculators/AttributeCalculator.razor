@@ -2,11 +2,13 @@
 @page "/attribute"
 
 @using Blazored.LocalStorage
+@using Size = MudBlazor.Size
 @using NshmCalculator.MudClient.Components
 @using NshmCalculator.MudClient.Utilities
 @using NshmCalculator.Shared
 @using NshmCalculator.Shared.Models.BaseModel
 @using NshmCalculator.Shared.Models.BaseModel.Enums
+@using NshmCalculator.Shared.Models.CalculatorModel.KI
 @using NshmCalculator.Shared.Models.PageModel
 @implements IBrowserViewportObserver
 @implements IAsyncDisposable
@@ -17,6 +19,7 @@
 @* ReSharper disable once CollectionNeverUpdated.Local *@
 @inject Dictionary<string, string> TipsDictionary
 @inject GameData GameConfig
+@inject InternalArtConfig InternalArtCatalog
 @inject ILocalizationService L
 
 
@@ -158,8 +161,70 @@
         </MudPaper>
     </MudItem>
     <MudItem xs="12">
+        <MudExpansionPanels Elevation="1" Class="mt-2">
+            <MudExpansionPanel Text="@L.T("ia.panelTitle")">
+                <MudGrid Spacing="2">
+                    @for (int i = 0; i < _attributePageModel.InternalArtSetup.EquippedSlots.Count; i++)
+                    {
+                        int slotIdx = i;
+                        var slot = _attributePageModel.InternalArtSetup.EquippedSlots[slotIdx];
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                <MudSelect T="string" Value="@slot.ArtId" ValueChanged="@(v => OnInternalArtSlotChanged(slotIdx, v))"
+                                           Label="@L.T("ia.slotLabel", slotIdx + 1)" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                    @foreach (var art in PersonalInternalArts)
+                                    {
+                                        <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                    }
+                                </MudSelect>
+                                <MudSelect T="InternalArtTier" Value="@slot.Tier" ValueChanged="@(t => OnInternalArtTierChanged(slotIdx, t))"
+                                           Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Style="max-width:118px" Disabled="@string.IsNullOrEmpty(slot.ArtId)">
+                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                                    <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                                </MudSelect>
+                            </MudStack>
+                        </MudItem>
+                    }
+
+                    <MudItem xs="12">
+                        <MudDivider Class="my-1" />
+                    </MudItem>
+
+                    <MudItem xs="6" sm="3">
+                        <MudSelect T="InternalArtTier" Value="@_attributePageModel.InternalArtSetup.TeamLingXiTier" ValueChanged="OnTeamLingXiChanged"
+                                   Label="@L.T("ia.teamLingXiLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.None">@L.T("ia.tierNone")</MudSelectItem>
+                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="6" sm="3">
+                        <MudSelect T="int" Value="@_attributePageModel.InternalArtSetup.MetalZhouTianTier" ValueChanged="OnMetalTierChanged"
+                                   Label="@L.T("ia.metalTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                            @foreach (int tier in new[] { 0, 1, 2, 3 })
+                            {
+                                <MudSelectItem T="int" Value="@tier">@L.T("ia.metalTierOption", tier)</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="6" sm="3">
+                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.BasePanelAttackPct * 100.0, 2)"
+                                      ValueChanged="@(v => OnBasePanelAttackPctChanged(v / 100.0))"
+                                      Label="@L.T("ia.basePanelAtkPctLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="6" sm="3">
+                        <MudTextField T="double" Value="@Math.Round(_attributePageModel.InternalArtSetup.SkillTagShare * 100.0, 1)"
+                                      ValueChanged="@(v => OnSkillTagShareChanged(v / 100.0))"
+                                      Label="@L.T("ia.skillTagShareLabel")" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                </MudGrid>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+    </MudItem>
+
+    <MudItem xs="12">
         <MudPaper Class="align-center justify-center py-8 mt-4">
-            <MudTabs Color="MudBlazor.Color.Default" MaxHeight="500">
+            <MudTabs Color="MudBlazor.Color.Default" MaxHeight="720">
                 <MudTabPanel Text="@L.T("attr.tabResult")">
                     <MudGrid Class="justify-center py-8">
                         <MudItem xs="6" sm="4" md="3" Class="d-flex align-center justify-center">
@@ -196,6 +261,91 @@
                         </MudItem>
                         <MudItem xs="12" Class="d-flex align-center justify-center">
                             <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" Class="d-flex" ButtonType="ButtonType.Button" OnClick="ReRenderChart">@L.T("attr.resetZoom")</MudButton>
+                        </MudItem>
+                    </MudGrid>
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("ia.tabRanking")">
+                    <MudGrid Class="pa-4" Spacing="2">
+                        <MudItem xs="12">
+                            <MudPaper Outlined="true" Class="pa-3">
+                                <MudText Typo="Typo.subtitle2" Class="mb-2">@L.T("ia.swapTitle")</MudText>
+                                <MudGrid Spacing="2" Class="align-center">
+                                    <MudItem xs="12" sm="3">
+                                        <MudSelect T="string" Value="@_swapFromArtId" ValueChanged="@(v => { _swapFromArtId = v; RecalculateInternalArtSwap(); })"
+                                                   Label="@L.T("ia.swapFromLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                            @foreach (var eq in EquippedPersonalArtIds)
+                                            {
+                                                var def = InternalArtCatalog.InternalArts.FirstOrDefault(a => a.Id == eq);
+                                                if (def != null)
+                                                {
+                                                    <MudSelectItem T="string" Value="@def.Id">@L.T(def.LabelKey)</MudSelectItem>
+                                                }
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="3">
+                                        <MudSelect T="string" Value="@_swapToArtId" ValueChanged="@(v => { _swapToArtId = v; RecalculateInternalArtSwap(); })"
+                                                   Label="@L.T("ia.swapToLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Clearable="true">
+                                            @foreach (var art in PersonalInternalArts)
+                                            {
+                                                <MudSelectItem T="string" Value="@art.Id">@L.T(art.LabelKey)</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="6" sm="2">
+                                        <MudSelect T="InternalArtTier" Value="@_swapToTier" ValueChanged="@(t => { _swapToTier = t; RecalculateInternalArtSwap(); })"
+                                                   Label="@L.T("ia.swapToTierLabel")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.Normal">@L.T("ia.tierNormal")</MudSelectItem>
+                                            <MudSelectItem T="InternalArtTier" Value="InternalArtTier.LingYun">@L.T("ia.tierLingYun")</MudSelectItem>
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="6" sm="4" Class="d-flex justify-end">
+                                        <MudChip Color="@(_swapDeltaPct > 0.0005 ? MudBlazor.Color.Success : _swapDeltaPct < -0.0005 ? MudBlazor.Color.Error : MudBlazor.Color.Default)">
+                                            @L.T("ia.swapResultChip", $"{(_swapDeltaPct >= 0 ? "+" : "")}{_swapDeltaPct * 100.0:F2}%")
+                                        </MudChip>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudPaper>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudTable Items="@_internalArtRanking" Breakpoint="Breakpoint.None" Dense="true" Striped="true" Elevation="0">
+                                <HeaderContent>
+                                    <MudTh>@L.T("ia.colName")</MudTh>
+                                    <MudTh>@L.T("ia.colElement")</MudTh>
+                                    <MudTh>@L.T("ia.colSummary")</MudTh>
+                                    <MudTh Style="text-align:right">@L.T("ia.colNormalGain")</MudTh>
+                                    <MudTh Style="text-align:right">@L.T("ia.colLingYunGain")</MudTh>
+                                    <MudTh Style="text-align:right">@L.T("ia.colStatus")</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd><strong>@L.T(context.LabelKey)</strong></MudTd>
+                                    <MudTd>@L.T(context.ElementKey)</MudTd>
+                                    <MudTd>@L.T(context.SummaryKey)</MudTd>
+                                    <MudTd Style="text-align:right">
+                                        <MudText Color="@(context.NormalGainPct > 0 ? MudBlazor.Color.Success : MudBlazor.Color.Default)">
+                                            @($"+{context.NormalGainPct * 100.0:F2}%")
+                                        </MudText>
+                                    </MudTd>
+                                    <MudTd Style="text-align:right">
+                                        <MudText Color="@(context.LingYunGainPct > 0 ? MudBlazor.Color.Info : MudBlazor.Color.Default)">
+                                            @($"+{context.LingYunGainPct * 100.0:F2}%")
+                                        </MudText>
+                                    </MudTd>
+                                    <MudTd Style="text-align:right">
+                                        @if (context.IsEquipped)
+                                        {
+                                            <MudChip Size="Size.Small" Color="MudBlazor.Color.Success">
+                                                @(context.EquippedTier == InternalArtTier.LingYun ? L.T("ia.statusEquippedLingYun") : L.T("ia.statusEquippedNormal"))
+                                            </MudChip>
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.caption">@L.T("ia.statusUnequipped")</MudText>
+                                        }
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
                         </MudItem>
                     </MudGrid>
                 </MudTabPanel>
@@ -256,6 +406,20 @@
     }
 
     private bool _denseMode;
+    private List<InternalArtRankingRow> _internalArtRanking = new();
+    private string? _swapFromArtId;
+    private string? _swapToArtId;
+    private InternalArtTier _swapToTier = InternalArtTier.Normal;
+    private double _swapDeltaPct;
+
+    private IEnumerable<InternalArtDefinition> PersonalInternalArts =>
+        InternalArtCatalog.InternalArts.Where(a => !a.IsTeamBuff);
+
+    private IEnumerable<string> EquippedPersonalArtIds =>
+        _attributePageModel.InternalArtSetup.EquippedSlots
+            .Where(s => !string.IsNullOrEmpty(s.ArtId) && s.Tier != InternalArtTier.None)
+            .Select(s => s.ArtId!)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
     private void GetInfo()
     {
@@ -269,6 +433,8 @@
             Console.WriteLine("AttributeCalculator LocalStorage error: " + e);
             _attributePageModel = new AttributePageModel();
         }
+        _attributePageModel.InternalArtSetup ??= new InternalArtSetup();
+        _attributePageModel.InternalArtSetup.EnsureSixSlots();
     }
 
     private void InitParameters()
@@ -303,6 +469,7 @@
         _attributePageModel.PageCalculateInfo.BaseBreakAirShield = 0;
         _attributePageModel.PageCalculateInfo.IncreaseBreakAirShield = 0;
         _attributePageModel.PageEnemyInfo.AirShield = 0;
+        RecalculateInternalArts();
 
         _tipsDialogParameters.Add(nameof(TipsDialog.ContentText), new MarkupString(tips));
         _tipsDialogOptions.CloseButton = true;
@@ -387,6 +554,7 @@
             calculateInfo.CalCriticalRate = newRate;
 
             await DrawChart(rate1, rate2, enemyInfo);
+            RecalculateInternalArts();
             SaveInfo();
             Snackbar.Add(L.T("msg.success"), Severity.Success);
         }
@@ -394,6 +562,100 @@
         {
             Snackbar.Add(L.T("msg.exception"), Severity.Warning);
         }
+    }
+
+    private void OnInternalArtSlotChanged(int index, string? artId)
+    {
+        _attributePageModel.InternalArtSetup.EnsureSixSlots();
+        _attributePageModel.InternalArtSetup.EquippedSlots[index].ArtId = artId;
+        if (!string.IsNullOrEmpty(artId) && _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier == InternalArtTier.None)
+        {
+            _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier = InternalArtTier.Normal;
+        }
+        RecalculateInternalArts();
+        SaveInfo();
+    }
+
+    private void OnInternalArtTierChanged(int index, InternalArtTier tier)
+    {
+        _attributePageModel.InternalArtSetup.EnsureSixSlots();
+        _attributePageModel.InternalArtSetup.EquippedSlots[index].Tier = tier;
+        RecalculateInternalArts();
+        SaveInfo();
+    }
+
+    private void OnTeamLingXiChanged(InternalArtTier tier)
+    {
+        _attributePageModel.InternalArtSetup.TeamLingXiTier = tier;
+        RecalculateInternalArts();
+        SaveInfo();
+    }
+
+    private void OnMetalTierChanged(int tier)
+    {
+        _attributePageModel.InternalArtSetup.MetalZhouTianTier = tier;
+        RecalculateInternalArts();
+        SaveInfo();
+    }
+
+    private void OnBasePanelAttackPctChanged(double val)
+    {
+        _attributePageModel.InternalArtSetup.BasePanelAttackPct = Math.Clamp(val, -0.5, 2.0);
+        RecalculateInternalArts();
+        SaveInfo();
+    }
+
+    private void OnSkillTagShareChanged(double val)
+    {
+        _attributePageModel.InternalArtSetup.SkillTagShare = Math.Clamp(val, 0.0, 1.0);
+        RecalculateInternalArts();
+        SaveInfo();
+    }
+
+    private void RecalculateInternalArts()
+    {
+        if (InternalArtCatalog.InternalArts.Length == 0 || _attributePageModel.PageEnemyInfo == null)
+        {
+            _internalArtRanking = new List<InternalArtRankingRow>();
+            _swapDeltaPct = 0.0;
+            return;
+        }
+
+        _internalArtRanking = InternalArtUtility.EvaluateAllInternalArtsRanking(
+            _attributePageModel.PageCalculateInfo,
+            _attributePageModel.PageEnemyInfo,
+            _attributePageModel.InternalArtSetup,
+            InternalArtCatalog.InternalArts);
+        RecalculateInternalArtSwap();
+    }
+
+    private void RecalculateInternalArtSwap()
+    {
+        if (InternalArtCatalog.InternalArts.Length == 0 || _attributePageModel.PageEnemyInfo == null)
+        {
+            _swapDeltaPct = 0.0;
+            return;
+        }
+
+        var catalog = InternalArtCatalog.InternalArts.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var candidate = _attributePageModel.InternalArtSetup.EquippedSlots
+            .Where(s => string.IsNullOrEmpty(_swapFromArtId) || !string.Equals(s.ArtId, _swapFromArtId, StringComparison.OrdinalIgnoreCase))
+            .Select(s => s.Clone())
+            .ToList();
+
+        if (!string.IsNullOrEmpty(_swapToArtId))
+        {
+            candidate.RemoveAll(s => string.Equals(s.ArtId, _swapToArtId, StringComparison.OrdinalIgnoreCase));
+            candidate.Add(new InternalArtSlotSelection { ArtId = _swapToArtId, Tier = _swapToTier });
+        }
+
+        _swapDeltaPct = InternalArtUtility.CompareSlotSets(
+            _attributePageModel.PageCalculateInfo,
+            _attributePageModel.PageEnemyInfo,
+            _attributePageModel.InternalArtSetup,
+            candidate,
+            _attributePageModel.InternalArtSetup.TeamLingXiTier,
+            catalog);
     }
 
     #region Chart
@@ -510,6 +772,7 @@
             _attributePageModel.PageEnemyInfo = (EnemyInfo)enemy.Clone();
             _attributePageModel.PageEnemyInfo.AirShield = 0;
         }
+        RecalculateInternalArts();
     }
 
 }

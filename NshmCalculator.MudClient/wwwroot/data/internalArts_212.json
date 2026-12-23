@@ -1,0 +1,156 @@
+{
+  "Version": "2.1.2",
+  "InternalVersion": 20261223002,
+  "InternalArts": [
+    {
+      "Id": "riyue_liangyi",
+      "LabelKey": "ia.name.riyue_liangyi",
+      "ElementKey": "ia.elem.fireMetal",
+      "SummaryKey": "ia.sum.riyue_liangyi",
+      "ImpactType": 2,
+      "IsTeamBuff": false,
+      "Normal": { "PhysDmgBonusPct": 0.05, "EleDmgBonusPct": 0.05, "DefaultUptime": 1.0 },
+      "LingYun": { "PhysDmgBonusPct": 0.075, "EleDmgBonusPct": 0.075, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "pofu",
+      "LabelKey": "ia.name.pofu",
+      "ElementKey": "ia.elem.fire",
+      "SummaryKey": "ia.sum.pofu",
+      "ImpactType": 0,
+      "IsTeamBuff": false,
+      "Normal": { "PanelAttackPct": 0.08, "DefaultUptime": 1.0 },
+      "LingYun": { "PanelAttackPct": 0.10, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "kunwu_duanyu",
+      "LabelKey": "ia.name.kunwu_duanyu",
+      "ElementKey": "ia.elem.fire",
+      "SummaryKey": "ia.sum.kunwu_duanyu",
+      "ImpactType": 1,
+      "IsTeamBuff": false,
+      "Normal": { "CritDmgBonusPct": 0.14, "DefaultUptime": 1.0 },
+      "LingYun": { "CritDmgBonusPct": 0.192, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "po_chongyun",
+      "LabelKey": "ia.name.po_chongyun",
+      "ElementKey": "ia.elem.wood",
+      "SummaryKey": "ia.sum.po_chongyun",
+      "ImpactType": 4,
+      "IsTeamBuff": false,
+      "Normal": { "RestraintPct": 0.0375, "ExtraProcDpsShare": 0.014, "DefaultUptime": 1.0 },
+      "LingYun": { "RestraintPct": 0.045, "ExtraProcDpsShare": 0.0168, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "miezhen",
+      "LabelKey": "ia.name.miezhen",
+      "ElementKey": "ia.elem.metal",
+      "SummaryKey": "ia.sum.tag_skill",
+      "ImpactType": 3,
+      "IsTeamBuff": false,
+      "Normal": { "SkillGroupDmgBonusPct": 0.12, "DefaultUptime": 1.0 },
+      "LingYun": { "SkillGroupDmgBonusPct": 0.15, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "dianminglu",
+      "LabelKey": "ia.name.dianminglu",
+      "ElementKey": "ia.elem.fire",
+      "SummaryKey": "ia.sum.tag_skill",
+      "ImpactType": 3,
+      "IsTeamBuff": false,
+      "Normal": { "SkillGroupDmgBonusPct": 0.12, "DefaultUptime": 1.0 },
+      "LingYun": { "SkillGroupDmgBonusPct": 0.15, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "duanjinge",
+      "LabelKey": "ia.name.duanjinge",
+      "ElementKey": "ia.elem.fireMetal",
+      "SummaryKey": "ia.sum.tag_skill",
+      "ImpactType": 3,
+      "IsTeamBuff": false,
+      "Normal": { "SkillGroupDmgBonusPct": 0.12, "DefaultUptime": 1.0 },
+      "LingYun": { "SkillGroupDmgBonusPct": 0.15, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "linfeng_jueren",
+      "LabelKey": "ia.name.linfeng_jueren",
+      "ElementKey": "ia.elem.metal",
+      "SummaryKey": "ia.sum.linfeng_jueren",
+      "ImpactType": 4,
+      "IsTeamBuff": false,
+      "Normal": { "CritFlat": 400, "ExtraProcDpsShare": 0.017, "DefaultUptime": 1.0 },
+      "LingYun": { "CritFlat": 600, "ExtraProcDpsShare": 0.0255, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "tongwei",
+      "LabelKey": "ia.name.tongwei",
+      "ElementKey": "ia.elem.wood",
+      "SummaryKey": "ia.sum.tongwei",
+      "ImpactType": 4,
+      "IsTeamBuff": false,
+      "Normal": { "RestraintFlat": 600, "ExtraProcDpsShare": 0.011, "DefaultUptime": 1.0 },
+      "LingYun": { "RestraintFlat": 750, "ExtraProcDpsShare": 0.0154, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "guantianqiong",
+      "LabelKey": "ia.name.guantianqiong",
+      "ElementKey": "ia.elem.metal",
+      "SummaryKey": "ia.sum.guantianqiong",
+      "ImpactType": 1,
+      "IsTeamBuff": false,
+      "Normal": { "CritFlat": 320, "CritDmgBonusPct": 0.06, "DefaultUptime": 1.0, "ExcludesMetalZhouTianCritDmg": true },
+      "LingYun": { "CritFlat": 460, "CritDmgBonusPct": 0.06, "DefaultUptime": 1.0, "ExcludesMetalZhouTianCritDmg": true }
+    },
+    {
+      "Id": "fenhui",
+      "LabelKey": "ia.name.fenhui",
+      "ElementKey": "ia.elem.fire",
+      "SummaryKey": "ia.sum.fenhui",
+      "ImpactType": 4,
+      "IsTeamBuff": false,
+      "Normal": { "RestraintPct": 0.0266667, "ExtraProcDpsShare": 0.010, "DefaultUptime": 1.0 },
+      "LingYun": { "RestraintPct": 0.0333333, "ExtraProcDpsShare": 0.012, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "mingyou",
+      "LabelKey": "ia.name.mingyou",
+      "ElementKey": "ia.elem.metalEarth",
+      "SummaryKey": "ia.sum.mingyou",
+      "ImpactType": 1,
+      "IsTeamBuff": false,
+      "Normal": { "BreakDefenseFlat": 600, "RestraintFlat": 480, "ElementalAttackFlat": 360, "DefaultUptime": 0.595 },
+      "LingYun": { "BreakDefenseFlat": 750, "RestraintFlat": 600, "ElementalAttackFlat": 480, "DefaultUptime": 0.595 }
+    },
+    {
+      "Id": "liaoye",
+      "LabelKey": "ia.name.liaoye",
+      "ElementKey": "ia.elem.fire",
+      "SummaryKey": "ia.sum.liaoye",
+      "ImpactType": 2,
+      "IsTeamBuff": false,
+      "Normal": { "PhysDmgBonusPct": 0.0455, "EleDmgBonusPct": 0.0455, "DefaultUptime": 1.0 },
+      "LingYun": { "PhysDmgBonusPct": 0.056, "EleDmgBonusPct": 0.056, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "xiaogange",
+      "LabelKey": "ia.name.xiaogange",
+      "ElementKey": "ia.elem.metalEarth",
+      "SummaryKey": "ia.sum.xiaogange",
+      "ImpactType": 2,
+      "IsTeamBuff": false,
+      "Normal": { "RestraintPct": 0.064, "DefaultUptime": 1.0 },
+      "LingYun": { "RestraintPct": 0.08, "DefaultUptime": 1.0 }
+    },
+    {
+      "Id": "lingxi",
+      "LabelKey": "ia.name.lingxi",
+      "ElementKey": "ia.elem.waterWood",
+      "SummaryKey": "ia.sum.lingxi",
+      "ImpactType": 1,
+      "IsTeamBuff": true,
+      "Normal": { "CritDmgBonusPct": 0.04, "DefaultUptime": 1.0 },
+      "LingYun": { "CritDmgBonusPct": 0.05, "DefaultUptime": 1.0 }
+    }
+  ]
+}

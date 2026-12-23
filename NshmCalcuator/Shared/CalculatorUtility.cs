@@ -191,14 +191,29 @@ public static class CalculatorUtility
     public static double CalculateBaseDamage(int attack, int restraintNum, int elementAttack, int breakDefense,
         double rate1, double rate2, int breakAirShield, int ignoreAntiElement, EnemyInfo enemyInfo)
     {
+        return CalculateBaseDamageWithStreamBonuses(
+            attack, restraintNum, elementAttack, breakDefense,
+            rate1, rate2, breakAirShield, ignoreAntiElement, enemyInfo,
+            physDmgBonusPct: 0.0, eleDmgBonusPct: 0.0);
+    }
+
+    /// <summary>
+    /// Tính sát thương cơ sở 2 luồng PvE 2.1 có hỗ trợ hệ số tăng thương độc lập theo từng luồng
+    /// (Nội/Ngoại & Nguyên Tố, dùng cho Nội Công như Nhật Nguyệt Lưỡng Nghi, Liêu Dã).
+    /// </summary>
+    public static double CalculateBaseDamageWithStreamBonuses(
+        int attack, int restraintNum, int elementAttack, int breakDefense,
+        double rate1, double rate2, int breakAirShield, int ignoreAntiElement, EnemyInfo enemyInfo,
+        double physDmgBonusPct, double eleDmgBonusPct)
+    {
         double remainAirShield = CalculateRemainAirShield(breakAirShield, enemyInfo.AirShield);
         double elementPenetration = CalculateElementalPenetration(ignoreAntiElement, enemyInfo.AntiElementAttack, enemyInfo.AntiElementCoe);
         double defensePenetration = CalculateDefensePenetration(breakDefense, enemyInfo.Defense, enemyInfo.DefenseCoe);
 
         double effectiveAttack = Math.Max(attack, 0) - remainAirShield + Math.Max(restraintNum, 0) - Math.Max(enemyInfo.AntiRestraint, 0);
-        double physicalDamage = Math.Max(rate1 + rate2 * effectiveAttack, 0.0) * defensePenetration;
-        double elementalDamage = Math.Max(elementAttack, 0) * rate2 * elementPenetration;
-        double baseDamage = physicalDamage + elementalDamage; //无首领克制加成的伤害
+        double physicalDamage = Math.Max(rate1 + rate2 * effectiveAttack, 0.0) * defensePenetration * Math.Max(1.0 + physDmgBonusPct, 0.0);
+        double elementalDamage = Math.Max(elementAttack, 0) * rate2 * elementPenetration * Math.Max(1.0 + eleDmgBonusPct, 0.0);
+        double baseDamage = physicalDamage + elementalDamage;
 
         return Math.Max(baseDamage, 0.0);
     }
@@ -208,7 +223,15 @@ public static class CalculatorUtility
     /// <param name="restrainedRate">首领克制百分比</param>
     public static double CalculateNonCriticalDamage(double baseDamage, double restrainedRate)
     {
-        return Math.Max(baseDamage, 0.0) * Math.Max(1.0 + restrainedRate, 0.0);
+        return CalculateNonCriticalDamageWithSkillBonus(baseDamage, restrainedRate, skillDmgBonusPct: 0.0);
+    }
+
+    /// <summary>
+    /// Tính sát thương không Chí Mạng có nhân độc lập hệ số Tăng Thương Kỹ Năng (cho Diệt Trận / Điểm Danh Lô / Đoạn Kim Qua).
+    /// </summary>
+    public static double CalculateNonCriticalDamageWithSkillBonus(double baseDamage, double restrainedRate, double skillDmgBonusPct)
+    {
+        return Math.Max(baseDamage, 0.0) * Math.Max(1.0 + restrainedRate, 0.0) * Math.Max(1.0 + skillDmgBonusPct, 0.0);
     }
 
     /// <summary>
