@@ -1,6 +1,6 @@
 # CHANGELOG_STEP2 — Gói gọn phạm vi PvE 2.1 & Vá toàn bộ lỗi công thức/logic
 
-> Thực hiện ở **Bước 2** trên nền commit `e2c5543` (`V1.4.1`) tại `D:\nshm_calc_21_vi\`.  
+> Thực hiện ở **Bước 2** trên nền commit `e2c5543` (`V1.4.1`).  
 > Giữ nguyên 100% bố cục UI, CSS và chuỗi tiếng Trung gốc (chưa Việt hóa — để dành riêng cho Bước 3).
 
 ---

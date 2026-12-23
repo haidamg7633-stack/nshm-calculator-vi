@@ -1,7 +1,7 @@
 # AUDIT_BASELINE_21 — Khảo sát kỹ thuật nền NshmCalculator 2.1
 
-> Tài liệu lập ở **Bước 1** trên mã nguồn sạch xuất từ `D:\nshm_formula_ref\repo_src\` tại tag **`V1.4.1`** (commit `7885ed3`).  
-> Mọi số dòng dưới đây đã được xác minh trực tiếp trên cây mã nguồn tại `D:\nshm_calc_21_vi\`.
+> Tài liệu lập ở **Bước 1** trên mã nguồn sạch xuất từ kho gốc `dellbeat/NshmCalculator` tại tag **`V1.4.1`** (commit `7885ed3`).  
+> Mọi số dòng dưới đây đã được xác minh trực tiếp trên cây mã nguồn dự án.
 
 ---
 

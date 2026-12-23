@@ -39,6 +39,7 @@ bld/
 *.user
 *.userosscache
 *.sln.docstates
+.idea/
 .vs/
 .vscode/*
 !.vscode/settings.json
@@ -53,3 +54,7 @@ publish_out/
 *.swp
 Thumbs.db
 .DS_Store
+
+# Environment & secrets
+.env
+.env.*
