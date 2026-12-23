@@ -1,4 +1,4 @@
-# NshmCalculator 2.1 PvE — Bản Việt hóa Chuẩn VNG
+# NshmCalculator 2.1 PvE — Bản Việt hóa 
 
 ## 1. Giới thiệu & Phạm vi
 
