@@ -103,7 +103,7 @@
         bool autoRedirect = LocalStorage.ContainKey(ConstText.AutoRedirectName) && LocalStorage.GetItem<bool>(ConstText.AutoRedirectName);
         if (autoRedirect && !string.IsNullOrEmpty(route) && AllowedRoutes.Contains(route))
         {
-            NavigationManager.NavigateTo(route == "attribute" ? "/" : $"/{route}");
+            NavigationManager.NavigateTo(route == "attribute" ? "" : route);
         }
     }
 

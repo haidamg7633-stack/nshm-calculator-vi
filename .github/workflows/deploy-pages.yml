@@ -1,0 +1,85 @@
+name: Deploy Blazor WASM to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8.0 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Blazor WebAssembly (Release)
+        run: dotnet publish NshmCalculator.MudClient/NshmCalculator.MudClient.csproj -c Release -o release
+
+      - name: Configure GitHub Pages base href, .nojekyll, and SPA 404 fallback
+        shell: bash
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          set -euo pipefail
+
+          # 1. Cập nhật <base href> sang /<ten-repo>/ trên bản publish (không sửa index.html gốc)
+          sed -i "s|<base href=\"/\" />|<base href=\"/${REPO_NAME}/\" />|g" release/wwwroot/index.html
+
+          # Đồng bộ base path cho Service Worker bản publish nếu có
+          if [ -f release/wwwroot/service-worker.js ]; then
+            sed -i "s|const base = \"/\";|const base = \"/${REPO_NAME}/\";|g" release/wwwroot/service-worker.js
+          fi
+
+          # 2. Tạo .nojekyll để GitHub Pages giữ nguyên thư mục _framework/ và _content/
+          touch release/wwwroot/.nojekyll
+
+          # 3. Tạo 404.html từ index.html để tránh 404 khi F5 tại các route con
+          cp release/wwwroot/index.html release/wwwroot/404.html
+
+          # Kiểm tra các tệp JSON Việt hóa và dữ liệu PvE 2.1 có mặt đầy đủ trong bản publish
+          for f in \
+            "release/wwwroot/index.html" \
+            "release/wwwroot/404.html" \
+            "release/wwwroot/.nojekyll" \
+            "release/wwwroot/Localization/vi_VN.json" \
+            "release/wwwroot/data/gameData.json" \
+            "release/wwwroot/data/tipsContent.json" \
+            "release/wwwroot/data/updatelog.json"; do
+            if [ ! -e "$f" ]; then
+              echo "ERROR: Missing required file in publish output: $f"
+              exit 1
+            fi
+          done
+
+          echo "Verified base href in release/wwwroot/index.html:"
+          grep '<base href=' release/wwwroot/index.html
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: release/wwwroot
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

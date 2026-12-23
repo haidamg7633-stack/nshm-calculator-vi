@@ -20,11 +20,11 @@ public static class ConstText
 
     public const string AutoRedirectName = "autoRedirect";
 
-    public const string UpdateLogPath = "../data/updatelog.json";
+    public const string UpdateLogPath = "data/updatelog.json";
 
-    public const string TipsJsonPath = "../data/tipsContent.json";
+    public const string TipsJsonPath = "data/tipsContent.json";
 
-    public const string GameConfigPath = "../data/gameData.json";
+    public const string GameConfigPath = "data/gameData.json";
 
     public const string LocalizationPath = "Localization/vi_VN.json";
 }
